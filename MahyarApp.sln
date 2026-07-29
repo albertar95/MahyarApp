@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35931.197 d17.13
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Src", "Src", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentation", "{36ED56ED-2CE6-4726-9F5C-66BCE177F500}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Test", "Test", "{9978C971-630B-4FA3-B52C-ECD628A07B35}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mahyar.Documentation", "Documentations\Mahyar.Documentation.csproj", "{34403035-32DD-456B-82F3-53AEB677ABAF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{34403035-32DD-456B-82F3-53AEB677ABAF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{34403035-32DD-456B-82F3-53AEB677ABAF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{34403035-32DD-456B-82F3-53AEB677ABAF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{34403035-32DD-456B-82F3-53AEB677ABAF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{34403035-32DD-456B-82F3-53AEB677ABAF} = {36ED56ED-2CE6-4726-9F5C-66BCE177F500}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {ECEB4A38-5E5A-49CC-B675-C4B908718985}
+	EndGlobalSection
+EndGlobal

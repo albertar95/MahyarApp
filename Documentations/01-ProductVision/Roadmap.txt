@@ -1,0 +1,64 @@
+﻿Phase 0
+Vision
+Mission
+Research
+
+↓
+
+Phase 1
+Business Analysis
+
+↓
+
+Phase 2
+Domain Analysis (DDD)
+
+↓
+
+Phase 3
+System Analysis
+
+↓
+
+Phase 4
+Software Architecture
+
+↓
+
+Phase 5
+UI/UX Design
+
+↓
+
+Phase 6
+Database Design
+
+↓
+
+Phase 7
+API Design
+
+↓
+
+Phase 8
+Development
+
+↓
+
+Phase 9
+Testing
+
+↓
+
+Phase 10
+Deployment
+
+↓
+
+Phase 11
+Monitoring
+
+↓
+
+Phase 12
+Growth
