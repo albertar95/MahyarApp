@@ -1,0 +1,69 @@
+﻿Mahyar Core Values
+
+1. Sincerity (Ikhlas)
+
+Every decision must be made with sincerity and the intention of serving Allah and His Book.
+
+---
+
+2. Authenticity
+
+All Quranic content, translations, tafsir, hadith, and references must come from reliable and verifiable sources.
+
+---
+
+3. Trust
+
+Users should always be able to trust the accuracy, transparency, and integrity of Mahyar.
+
+---
+
+4. Simplicity
+
+Powerful features should remain easy to use for everyone.
+
+---
+
+5. Accessibility
+
+Knowledge of the Quran should be available to everyone regardless of age, language, education, or financial ability.
+
+---
+
+6. Excellence
+
+Every feature should meet a high standard of quality, performance, and user experience.
+
+---
+
+7. Continuous Learning
+
+Mahyar grows through continuous learning, user feedback, and ongoing improvement.
+
+---
+
+8. Respect
+
+Respect for the Quran, Islamic scholarship, differences of opinion among recognized scholars, and every user.
+
+---
+
+9. Innovation with Responsibility
+
+Use modern technologies such as Artificial Intelligence only when they genuinely help users understand the Quran while preserving authenticity.
+
+---
+
+10. Impact Before Profit
+
+The primary measure of success is positive spiritual and educational impact, not revenue.
+
+---
+
+Decision Rule
+
+Before implementing any feature, ask:
+
+"Will this feature help users understand, reflect upon, or live by the Quran more effectively?"
+
+If the answer is no, it should not become part of Mahyar.

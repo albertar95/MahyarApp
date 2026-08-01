@@ -1,0 +1,26 @@
+﻿Mahyar Mission
+
+Mission Statement
+
+Mahyar exists to make the Holy Quran easier to understand, explore, and live by, using modern technology while preserving authenticity, accuracy, and respect for Islamic sources.
+
+Our Mission
+
+Every day, Mahyar strives to:
+
+- Provide a beautiful and intuitive Quran experience.
+- Deliver authentic translations, tafsir, and reliable Islamic references.
+- Help users discover relevant verses through powerful search and intelligent assistance.
+- Encourage reflection instead of passive reading.
+- Support learners at every level, from beginners to researchers.
+- Keep the majority of the platform freely accessible.
+- Build technology that serves faith rather than distracting from it.
+- Continuously improve through knowledge, user feedback, and innovation.
+
+Core Commitment
+
+Every feature added to Mahyar must answer one question:
+
+"Does this help people understand the Quran better and become closer to Allah?"
+
+If the answer is no, the feature does not belong in Mahyar.

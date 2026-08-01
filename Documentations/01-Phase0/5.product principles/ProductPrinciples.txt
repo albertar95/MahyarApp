@@ -1,0 +1,154 @@
+﻿Mahyar Product Principles
+
+Purpose
+
+These principles define the non-negotiable rules that guide every product, design, and engineering decision in Mahyar.
+
+If a feature violates these principles, it should not become part of Mahyar.
+
+---
+
+Principle 1
+
+Allah Comes First
+
+Technology is only a tool.
+
+The ultimate purpose of Mahyar is to help people build a stronger relationship with Allah through the Quran.
+
+---
+
+Principle 2
+
+The Quran Is the Center
+
+Every major feature must directly support one or more of the following:
+
+- Reading
+- Understanding
+- Reflection (Tadabbur)
+- Memorization
+- Learning
+- Applying Quranic guidance
+
+If a feature does not contribute to these goals, it should be reconsidered.
+
+---
+
+Principle 3
+
+Authenticity Above Everything
+
+All Quranic content, translations, tafsir, hadith, and references must come from authentic and clearly cited sources.
+
+Mahyar must never sacrifice authenticity for popularity or convenience.
+
+---
+
+Principle 4
+
+AI Is an Assistant, Not an Authority
+
+Artificial Intelligence should help users navigate knowledge.
+
+It must never replace authentic Islamic sources, issue religious rulings (fatwas), or present generated opinions as unquestionable truth.
+
+Whenever AI is used, users should be able to distinguish between AI-generated assistance and verified Islamic sources.
+
+---
+
+Principle 5
+
+Simplicity Creates Focus
+
+The interface should be calm, elegant, and free from unnecessary complexity.
+
+Every screen should encourage focus on the Quran rather than distract from it.
+
+---
+
+Principle 6
+
+Every Feature Must Create Value
+
+No feature should exist simply because other applications have it.
+
+Every feature must solve a real problem or provide meaningful spiritual or educational value.
+
+---
+
+Principle 7
+
+Accessibility for Everyone
+
+Knowledge of the Quran should be available regardless of language, age, education, disability, or financial ability.
+
+The majority of Mahyar's core features should remain freely accessible.
+
+---
+
+Principle 8
+
+Respect Diversity Within Authentic Scholarship
+
+Where authentic scholarly opinions differ, Mahyar should present them transparently without creating division or disrespect.
+
+---
+
+Principle 9
+
+Quality Before Quantity
+
+A small number of excellent features is better than many unfinished or low-quality ones.
+
+Mahyar grows through excellence, not feature count.
+
+---
+
+Principle 10
+
+Privacy Is a Trust
+
+User data belongs to the user.
+
+Collect only what is necessary.
+
+Protect it with the highest standards.
+
+Never misuse personal information.
+
+---
+
+Principle 11
+
+Build for the Long Term
+
+Every technical and product decision should support sustainability, scalability, and maintainability.
+
+Avoid shortcuts that create long-term technical debt.
+
+---
+
+Principle 12
+
+Impact Before Profit
+
+Revenue supports the mission.
+
+It is never the mission itself.
+
+Success is measured by lives positively influenced through the Quran, not only by downloads, subscriptions, or income.
+
+---
+
+Final Decision Rule
+
+Before implementing any feature, ask these five questions:
+
+1. Does it help users connect with the Quran?
+2. Is it authentic and trustworthy?
+3. Does it simplify rather than complicate?
+4. Does it provide real value?
+5. Would we still build it if it generated no revenue?
+
+If the answer to any of these questions is "No", the feature should be redesigned or rejected.
