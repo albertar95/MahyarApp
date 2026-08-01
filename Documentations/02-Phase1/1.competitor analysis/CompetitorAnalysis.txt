@@ -1,0 +1,156 @@
+﻿# Competitor Analysis
+
+**Project:** Mahyar
+
+## Objective
+
+The purpose of this competitor analysis is not to build another Quran application, but to identify market gaps and opportunities that can position Mahyar as a unique and impactful product.
+
+---
+
+# Direct Competitors
+
+| Product | Strengths | Weaknesses | Lessons for Mahyar |
+|---------|-----------|------------|--------------------|
+| Quran.com | Authentic content, multiple translations, excellent search, clean UI | More of a reference library than a daily companion | Being a reference is not enough; user engagement is equally important. |
+| Quranly | Habit building, daily goals, reminders, progress tracking | Limited research and study features | Habit formation should become one of Mahyar's core pillars. |
+| Tarteel AI | AI-powered recitation and memorization assistance | Focused mainly on memorization | AI should be more than a chatbot—it can become a personal Quran coach. |
+| Ayat | Rich scholarly resources, multiple Tafsir collections | Outdated user interface | Strong content should always be paired with an excellent user experience. |
+| Quran Noor | Extensive Persian resources, Tafsir, trusted content | Traditional interface and UX | Combine scholarly content with modern product design. |
+
+---
+
+# Indirect Competitors
+
+These products are not Quran applications, but they offer valuable ideas for product design and user experience.
+
+| Product | What Mahyar Can Learn |
+|----------|-----------------------|
+| Notion | Information organization and clean user experience |
+| Obsidian | Knowledge graph and linking between concepts |
+| Duolingo | Gamified learning and habit formation |
+| YouVersion Bible | Daily reading plans and community engagement |
+| ChatGPT | Natural conversation and intelligent question answering |
+
+---
+
+# Current Market Situation
+
+After analyzing existing Quran applications, it is clear that most products focus on the following features:
+
+- Quran text
+- Translations
+- Audio recitations
+- Bookmarks
+- Basic search
+- Tafsir
+
+---
+
+# Market Gaps
+
+The following areas remain largely underserved:
+
+- Quranic reflection (Tadabbur)
+- Semantic and conceptual search
+- Personal spiritual growth plans
+- AI-assisted Quran understanding with authentic references
+- Personalized learning paths
+- Progress tracking for spiritual development
+- Modern and distraction-free user experience
+- Intelligent personalization
+- Knowledge graph connecting verses, Tafsir, Hadith, and topics
+
+---
+
+# Common Weaknesses
+
+## 1. Information-Centered Design
+
+Most applications function as digital libraries rather than personal companions.
+
+---
+
+## 2. Lack of Continuous Engagement
+
+Users often lose motivation after a few days because there is little reason to return consistently.
+
+---
+
+## 3. No Guided Learning Journey
+
+Applications rarely guide users through structured learning or spiritual growth.
+
+---
+
+## 4. Traditional Search
+
+Most search systems rely only on keywords instead of understanding concepts and meanings.
+
+---
+
+## 5. Isolated Content
+
+Verses, Tafsir, Hadith, and related topics are usually disconnected from one another.
+
+---
+
+## 6. Limited AI Adoption
+
+Artificial Intelligence is either absent or used only as a secondary feature instead of becoming a meaningful assistant.
+
+---
+
+# Market Opportunities
+
+Mahyar has the opportunity to differentiate itself by focusing on:
+
+- AI-powered Quran assistant with authentic references
+- Quran Knowledge Graph
+- Semantic search
+- Connected verses, Tafsir, Hadith, and topics
+- Personalized reading and learning plans
+- Guided Quranic reflection (Tadabbur)
+- Learning paths for different user levels
+- Modern, minimal, and distraction-free UX
+- Personal notes, highlights, and knowledge connections
+- Cross-device synchronization
+
+---
+
+# Mahyar's Competitive Advantage
+
+Mahyar is **not** intended to become another Quran Reader.
+
+Its vision is to become **an intelligent companion for understanding and living by the Quran.**
+
+The product is built around three fundamental pillars:
+
+## Read
+
+A beautiful, fast, and enjoyable Quran reading experience.
+
+## Understand
+
+Helping users understand the Quran through authentic translations, Tafsir, semantic search, connected knowledge, and responsible AI.
+
+## Live
+
+Helping users apply Quranic guidance in their daily lives through reflection, learning plans, reminders, and personal spiritual growth.
+
+---
+
+# Conclusion
+
+The market is already saturated with applications focused on displaying Quran text, translations, and audio recitations.
+
+Competing by simply adding more translations or additional reciters is unlikely to create a sustainable competitive advantage.
+
+The real opportunity lies in building a platform that helps users:
+
+- Understand the Quran.
+- Reflect upon its meanings.
+- Apply its teachings in everyday life.
+- Maintain a lifelong relationship with the Quran.
+
+This is the position Mahyar aims to occupy.

@@ -1,0 +1,129 @@
+﻿Mahyar Personas
+
+Persona 1 – The Daily Muslim
+
+Goal
+
+Read the Quran every day and maintain a consistent relationship with it.
+
+Needs
+
+- Beautiful Quran reading experience
+- Bookmarks
+- Daily reading plan
+- Reading history
+- Audio recitation
+- Night mode
+
+---
+
+Persona 2 – The Seeker
+
+Goal
+
+Find answers to life's questions through the Quran.
+
+Needs
+
+- Topic-based search
+- AI-assisted guidance
+- Verse explanations
+- Related verses
+- Authentic references
+
+---
+
+Persona 3 – The New Learner
+
+Goal
+
+Learn the Quran from the beginning.
+
+Needs
+
+- Simple explanations
+- Learning roadmap
+- Pronunciation support
+- Basic concepts
+- Beginner-friendly interface
+
+---
+
+Persona 4 – The Researcher
+
+Goal
+
+Conduct deep study and research on Quranic topics.
+
+Needs
+
+- Advanced search
+- Multiple translations
+- Tafsir comparison
+- Hadith references
+- Cross references
+- Powerful filtering
+
+---
+
+Persona 5 – The Teacher
+
+Goal
+
+Teach the Quran effectively.
+
+Needs
+
+- Lesson preparation
+- Sharing verses
+- Notes
+- Collections
+- Classroom tools
+
+---
+
+Persona 6 – The Memorizer (Hafiz)
+
+Goal
+
+Memorize and review the Quran.
+
+Needs
+
+- Memorization plans
+- Progress tracking
+- Review schedule
+- Audio repetition
+- Mistake tracking
+
+---
+
+Persona 7 – The Curious Non-Muslim
+
+Goal
+
+Understand what the Quran says without bias.
+
+Needs
+
+- Neutral explanations
+- Reliable translations
+- Historical context
+- Frequently asked questions
+- Easy navigation
+
+---
+
+Persona 8 – The Busy Professional
+
+Goal
+
+Stay connected with the Quran despite limited time.
+
+Needs
+
+- Short daily reminders
+- Continue where I left off
+- Quick search
+- Daily reflection
+- Personalized recommendations
