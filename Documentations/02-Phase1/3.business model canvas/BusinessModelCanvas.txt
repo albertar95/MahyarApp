@@ -1,0 +1,105 @@
+﻿# Business Model Canvas
+
+**Project:** Mahyar
+
+---
+
+# 1. Customer Segments
+
+- Muslims seeking a better Quran experience
+- Quran learners
+- Students and researchers
+- Teachers and educators
+- Huffaz (Quran memorizers)
+- New Muslims
+- Non-Muslims interested in understanding the Quran
+
+---
+
+# 2. Value Proposition
+
+Mahyar is an intelligent companion that helps people read, understand, reflect upon, and live by the Quran through authentic knowledge and modern technology.
+
+---
+
+# 3. Channels
+
+- Google Play
+- Apple App Store
+- Progressive Web App (PWA)
+- Official Website
+- Telegram
+- Instagram
+- Educational workshops
+- Word of mouth
+
+---
+
+# 4. Customer Relationships
+
+- Free access to core features
+- Personalized learning experience
+- Daily engagement through reading plans
+- Community feedback
+- Continuous product improvement
+
+---
+
+# 5. Revenue Streams
+
+Primary focus is impact, not profit.
+
+Potential revenue sources:
+
+- Premium features
+- Donations
+- Sponsorships
+- Institutional licensing
+- Educational services
+
+---
+
+# 6. Key Activities
+
+- Product development
+- Content management
+- AI development
+- Research and verification
+- User support
+- Continuous improvement
+
+---
+
+# 7. Key Resources
+
+- Quranic content
+- Authentic Tafsir and Hadith
+- Development team
+- AI technologies
+- Cloud infrastructure
+- Product documentation
+- User community
+
+---
+
+# 8. Key Partners
+
+- Islamic scholars
+- Content providers
+- Universities
+- Cloud providers
+- Open-source community
+- Translation contributors
+
+---
+
+# 9. Cost Structure
+
+- Software development
+- Cloud hosting
+- AI infrastructure
+- Content licensing
+- Design and UX
+- Marketing
+- Maintenance
+- Security

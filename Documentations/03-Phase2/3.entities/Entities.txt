@@ -1,0 +1,583 @@
+﻿# Mahyar Domain Model - Entities, Value Objects & Aggregates
+
+## 1. Quran Content Context
+
+This Context owns the core Quranic content.
+
+### Entities
+
+Quran
+ └── Surah
+      └── Verse
+
+Juz
+Hizb
+Page
+Ruku
+
+### Value Objects
+
+SurahNumber
+VerseNumber
+JuzNumber
+HizbNumber
+PageNumber
+RevelationInfo
+
+### Aggregate
+
+Initial proposal:
+
+Surah (Aggregate Root)
+ └── Verse
+
+Important:
+Quran should not necessarily be implemented as an Aggregate Root that contains the entire Quran.
+
+We should not load the entire Quran just to access a single Verse.
+
+Therefore, Surah is currently considered the more practical Aggregate Root.
+
+---
+
+# 2. Knowledge Context
+
+This is one of the most important Contexts in Mahyar.
+
+### Entities
+
+Translation
+Tafsir
+Hadith
+Scholar
+Source
+Topic
+Reference
+
+### Value Objects
+
+Language
+SourceType
+Citation
+PublicationInfo
+TranslatorInfo
+ScholarInfo
+ContentVersion
+
+### Aggregates
+
+Translation
+Tafsir
+Hadith
+Topic
+
+Example:
+
+Tafsir
+ ├── Author
+ ├── Source
+ └── Content
+
+Topic
+ └── TopicRelation
+
+Important:
+Topic should not own all Verse relationships.
+
+The relationship between Topic and Verse should probably be modeled as an association/domain relationship.
+
+---
+
+# 3. Reading Context
+
+This Context manages the user's reading experience.
+
+### Entities
+
+ReadingSession
+ReadingPlan
+ReadingGoal
+
+### Value Objects
+
+ReadingProgress
+ReadingRange
+ReadingDuration
+ReadingTarget
+ReadingDate
+
+### Aggregates
+
+ReadingPlan
+ ├── ReadingGoal
+ └── ReadingProgress
+
+ReadingSession
+
+ReadingSession should be an independent Aggregate because it has its own lifecycle:
+
+Started
+Paused
+Resumed
+Completed
+
+---
+
+# 4. Personal Study Context
+
+This Context manages the user's personal interaction with Quranic content.
+
+### Entities
+
+Bookmark
+Collection
+Note
+Highlight
+Reflection
+
+### Value Objects
+
+VerseReference
+NoteContent
+HighlightRange
+CollectionName
+ReflectionContent
+
+### Aggregates
+
+Collection
+ └── Bookmark
+
+Note
+
+Reflection
+
+Example:
+
+Reflection
+ ├── VerseReference
+ └── ReflectionContent
+
+---
+
+# 5. Learning Context
+
+This Context manages structured Quranic learning.
+
+### Entities
+
+LearningJourney
+LearningPath
+Lesson
+StudyPlan
+LearningGoal
+Progress
+Achievement
+
+### Value Objects
+
+LearningLevel
+GoalTarget
+ProgressPercentage
+CompletionStatus
+Duration
+
+### Aggregates
+
+LearningJourney
+ ├── LearningPath
+ ├── LearningGoal
+ └── Progress
+
+Lesson
+
+Lesson can be an independent Aggregate.
+
+---
+
+# 6. Memorization Context
+
+Memorization is separated from Learning because Quran memorization contains its own domain logic.
+
+### Entities
+
+MemorizationPlan
+MemorizationSession
+Revision
+Mistake
+
+### Value Objects
+
+MemorizationRange
+RevisionSchedule
+MistakeType
+MemorizationProgress
+
+### Aggregates
+
+MemorizationPlan
+ ├── MemorizationRange
+ └── RevisionSchedule
+
+MemorizationSession
+
+---
+
+# 7. Search & Discovery Context
+
+Search should be treated differently.
+
+Search is primarily a Domain Capability rather than a traditional Entity-oriented domain.
+
+### Entities
+
+Search
+SearchHistory
+SearchQuery
+
+However, in the final architecture, these may be better represented as Query/Read Models rather than traditional Domain Entities.
+
+Possible models:
+
+SearchQuery
+SearchResult
+SearchFilter
+
+### Value Objects
+
+SearchText
+SearchFilter
+SearchScope
+SearchMode
+
+Search modes may include:
+
+Keyword
+Semantic
+Topic
+
+### Aggregate
+
+There may be no important Aggregate in the Search Context in the first version.
+
+Important:
+Not every Context needs to have an Aggregate.
+
+---
+
+# 8. AI Assistant Context
+
+This Context manages AI-powered Quran exploration.
+
+### Entities
+
+Conversation
+Question
+Answer
+Citation
+
+Important:
+
+AI Answer must not be modeled as Quranic truth.
+
+AI is an assistant, not an authority.
+
+### Value Objects
+
+QuestionText
+AnswerText
+CitationReference
+AIModel
+Confidence
+
+### Aggregate
+
+Conversation
+ └── Message
+
+A possible final model:
+
+Conversation
+ ├── UserMessage
+ ├── AssistantMessage
+ └── Citation
+
+---
+
+# 9. Identity Context
+
+### Entities
+
+User
+UserProfile
+
+### Value Objects
+
+UserId
+Email
+PhoneNumber
+DisplayName
+Language
+TimeZone
+
+### Aggregate
+
+User
+ └── UserProfile
+
+---
+
+# 10. Notification Context
+
+### Entities
+
+Notification
+Reminder
+NotificationPreference
+
+### Value Objects
+
+NotificationType
+ScheduledTime
+ReminderFrequency
+DeliveryChannel
+
+### Aggregate
+
+Reminder
+
+---
+
+# 11. Community Context
+
+This Context is optional and may be excluded from the MVP.
+
+### Entities
+
+Discussion
+Comment
+Reaction
+Report
+
+### Value Objects
+
+CommentContent
+ReportReason
+ReactionType
+
+### Aggregate
+
+Discussion
+ └── Comment
+
+---
+
+# 12. Content Management Context
+
+This Context is used by the Mahyar administration/content team.
+
+It is not primarily a user-facing domain.
+
+### Entities
+
+ContentItem
+ContentRevision
+Review
+Approval
+
+### Value Objects
+
+ContentStatus
+RevisionNumber
+ReviewResult
+
+### Aggregate
+
+ContentItem
+ └── ContentRevision
+
+---
+
+# Important DDD Principle
+
+Not everything that has a name is an Entity.
+
+For example:
+
+Verse
+
+is likely an Entity because it has an identity.
+
+But:
+
+VerseNumber
+
+does not have an independent identity.
+
+Therefore:
+
+VerseNumber = Value Object
+
+Similarly:
+
+ReadingProgress
+
+is likely a Value Object because it represents a value rather than an independently identifiable object.
+
+---
+
+# Initial Domain Model
+
+## QURAN
+
+Quran
+│
+├── Surah
+│ └── Verse
+│
+├── Juz
+├── Hizb
+├── Page
+└── Ruku
+
+
+## KNOWLEDGE
+
+Knowledge
+│
+├── Translation
+├── Tafsir
+├── Hadith
+├── Scholar
+├── Source
+└── Topic
+
+
+## READING
+
+Reading
+│
+├── ReadingPlan
+│ ├── ReadingGoal
+│ └── ReadingProgress
+│
+└── ReadingSession
+
+
+## PERSONAL STUDY
+
+Personal Study
+│
+├── Collection
+│ └── Bookmark
+├── Note
+├── Highlight
+└── Reflection
+
+
+## LEARNING
+
+Learning
+│
+├── LearningJourney
+│ ├── LearningPath
+│ ├── LearningGoal
+│ └── Progress
+│
+└── Lesson
+
+
+## MEMORIZATION
+
+Memorization
+│
+├── MemorizationPlan
+│ └── RevisionSchedule
+│
+└── MemorizationSession
+
+
+## AI
+
+AI
+│
+└── Conversation
+     └── Message
+          └── Citation
+
+
+## IDENTITY
+
+Identity
+│
+└── User
+     └── UserProfile
+
+
+## NOTIFICATION
+
+Notification
+│
+└── Reminder
+
+
+## COMMUNITY
+
+Community
+│
+└── Discussion
+     └── Comment
+
+
+## CONTENT MANAGEMENT
+
+Content Management
+│
+└── ContentItem
+     └── ContentRevision
+
+
+---
+
+# Current Aggregate Roots
+
+Surah
+
+Translation
+
+Tafsir
+
+Hadith
+
+Topic
+
+ReadingPlan
+
+ReadingSession
+
+Collection
+
+Note
+
+Reflection
+
+LearningJourney
+
+Lesson
+
+MemorizationPlan
+
+MemorizationSession
+
+Conversation
+
+User
+
+Reminder
+
+Discussion
+
+ContentItem
+
+
+---

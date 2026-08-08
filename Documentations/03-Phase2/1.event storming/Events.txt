@@ -1,0 +1,261 @@
+﻿# Mahyar Event Storming
+
+========================================
+USER CONTEXT
+========================================
+
+User Registered
+
+User Logged In
+
+User Logged Out
+
+User Profile Updated
+
+User Preferences Updated
+
+User Language Changed
+
+User Theme Changed
+
+User Account Deleted
+
+User Subscription Activated
+
+User Subscription Renewed
+
+User Subscription Expired
+
+========================================
+QURAN CONTEXT
+========================================
+
+Surah Opened
+
+Verse Opened
+
+Verse Read
+
+Reading Started
+
+Reading Paused
+
+Reading Resumed
+
+Reading Completed
+
+Reading Progress Updated
+
+Translation Selected
+
+Reciter Selected
+
+Audio Playback Started
+
+Audio Playback Paused
+
+Audio Playback Completed
+
+Word Meaning Viewed
+
+Verse Shared
+
+Verse Copied
+
+========================================
+BOOKMARK CONTEXT
+========================================
+
+Verse Bookmarked
+
+Bookmark Removed
+
+Bookmark Folder Created
+
+Bookmark Folder Renamed
+
+Bookmark Folder Deleted
+
+Bookmark Moved
+
+========================================
+NOTE CONTEXT
+========================================
+
+Note Created
+
+Note Updated
+
+Note Deleted
+
+Verse Highlighted
+
+Highlight Removed
+
+========================================
+SEARCH CONTEXT
+========================================
+
+Search Performed
+
+Topic Search Performed
+
+Semantic Search Performed
+
+Search Suggestion Selected
+
+Search History Cleared
+
+========================================
+LEARNING CONTEXT
+========================================
+
+Learning Journey Started
+
+Learning Journey Completed
+
+Lesson Started
+
+Lesson Completed
+
+Daily Goal Set
+
+Daily Goal Completed
+
+Study Plan Created
+
+Study Plan Updated
+
+Study Plan Completed
+
+Study Reminder Triggered
+
+========================================
+REFLECTION (TADABBUR)
+========================================
+
+Reflection Started
+
+Reflection Added
+
+Reflection Updated
+
+Reflection Deleted
+
+Reflection Shared
+
+========================================
+AI ASSISTANT
+========================================
+
+AI Conversation Started
+
+AI Question Asked
+
+AI Response Generated
+
+Related Verses Suggested
+
+Related Tafsir Suggested
+
+Related Hadith Suggested
+
+AI Conversation Ended
+
+========================================
+KNOWLEDGE GRAPH
+========================================
+
+Topic Opened
+
+Related Topic Explored
+
+Related Verse Opened
+
+Cross Reference Opened
+
+========================================
+MEMORIZATION
+========================================
+
+Memorization Plan Created
+
+Memorization Started
+
+Memorization Session Completed
+
+Revision Started
+
+Revision Completed
+
+Mistake Recorded
+
+Achievement Earned
+
+========================================
+NOTIFICATION
+========================================
+
+Notification Scheduled
+
+Notification Delivered
+
+Notification Opened
+
+Reminder Snoozed
+
+Reminder Dismissed
+
+========================================
+COMMUNITY
+========================================
+
+Comment Added
+
+Comment Edited
+
+Comment Deleted
+
+Reflection Liked
+
+Content Reported
+
+========================================
+ADMINISTRATION
+========================================
+
+Translation Published
+
+Translation Updated
+
+Translation Archived
+
+Tafsir Published
+
+Hadith Published
+
+Content Reviewed
+
+Content Approved
+
+Content Rejected
+
+========================================
+SYSTEM
+========================================
+
+Backup Completed
+
+Search Index Updated
+
+Recommendation Generated
+
+User Activity Recorded
+
+Analytics Generated
+
+System Error Logged
+
+Cache Refreshed
+
+Data Synchronized
