@@ -1,0 +1,2592 @@
+﻿1. Identity & User Management
+
+UC-01 — Register User
+
+Priority: MVP
+
+Actor: User
+
+Goal: Create a Mahyar account.
+
+Trigger: User chooses to register.
+
+Preconditions:
+
+- User does not already have an account with the selected identity.
+
+Main Flow:
+
+1. User enters registration information.
+2. System validates the information.
+3. System creates the User.
+4. System creates the User Profile.
+5. System initializes default preferences.
+6. System publishes "UserRegistered".
+
+Alternative / Exception Flows:
+
+- Invalid information → validation error.
+- Existing account → registration rejected.
+- External identity provider failure → registration cannot be completed.
+
+Business Rules:
+
+- User identity must be unique.
+- Sensitive authentication information must not be stored directly in the Domain.
+
+Input:
+
+- Email / external identity
+- Display name
+- Language
+- Time zone
+
+Output:
+
+- User identity
+- Initial profile
+
+Aggregate(s):
+
+- User
+
+Domain Events:
+
+- "UserRegistered"
+
+---
+
+UC-02 — Update User Profile
+
+Priority: MVP
+
+Actor: User
+
+Goal: Update personal profile information.
+
+Trigger: User changes profile information.
+
+Preconditions:
+
+- User is authenticated.
+
+Main Flow:
+
+1. Load User.
+2. Validate new profile information.
+3. Update profile.
+4. Persist changes.
+
+Alternative / Exception Flows:
+
+- Invalid information → reject update.
+- User not found → operation fails.
+
+Business Rules:
+
+- User cannot modify system-generated identifiers.
+
+Input:
+
+- Display name
+- Profile information
+
+Output:
+
+- Updated profile
+
+Aggregate(s):
+
+- User
+
+Domain Events:
+
+- "UserProfileUpdated"
+
+---
+
+UC-03 — Update User Preferences
+
+Priority: MVP
+
+Actor: User
+
+Goal: Customize the Mahyar experience.
+
+Trigger: User changes preferences.
+
+Preconditions:
+
+- User is authenticated.
+
+Main Flow:
+
+1. Load User.
+2. Validate preferences.
+3. Update preferences.
+4. Persist changes.
+
+Business Rules:
+
+- Preferences must contain supported values.
+
+Input:
+
+- Language
+- Theme
+- Reading preferences
+- Notification preferences
+
+Output:
+
+- Updated preferences
+
+Aggregate(s):
+
+- User
+
+Domain Events:
+
+- "UserPreferencesUpdated"
+
+---
+
+UC-04 — Login
+
+Priority: MVP
+
+Actor: User
+
+Goal: Authenticate with Mahyar.
+
+Trigger: User attempts to access an authenticated feature.
+
+Preconditions:
+
+- User has a valid account.
+
+Main Flow:
+
+1. User authenticates.
+2. Identity system validates credentials.
+3. Access token is issued.
+4. User enters the application.
+
+Business Rules:
+
+- Authentication must be handled by the Identity infrastructure.
+- Domain logic must not contain password handling.
+
+Input:
+
+- Authentication credentials / external identity
+
+Output:
+
+- Authenticated session
+
+Aggregate(s):
+
+- None in the Quran Domain.
+
+Domain Events:
+
+- None required initially.
+
+---
+
+2. Quran Reading
+
+UC-05 — Browse Surahs
+
+Priority: MVP
+
+Actor: User
+
+Goal: Browse available Quranic Surahs.
+
+Trigger: User opens Quran section.
+
+Preconditions:
+
+- Quran content is available.
+
+Main Flow:
+
+1. Request Surah list.
+2. System retrieves Quran read model.
+3. System returns Surahs.
+
+Alternative / Exception Flows:
+
+- Content unavailable → return appropriate error.
+
+Business Rules:
+
+- Canonical Quranic content is read-only for users.
+
+Input:
+
+- Optional filters.
+
+Output:
+
+- Surah list.
+
+Aggregate(s):
+
+- None for the read operation.
+
+Domain Events:
+
+- None.
+
+---
+
+UC-06 — Open Surah
+
+Priority: MVP
+
+Actor: User
+
+Goal: Read a Surah.
+
+Trigger: User selects a Surah.
+
+Preconditions:
+
+- Surah exists.
+
+Main Flow:
+
+1. Request Surah.
+2. Retrieve verses from Quran read model.
+3. Return verses.
+4. Frontend renders the Quran reader.
+
+Business Rules:
+
+- Canonical Quranic text cannot be modified by normal users.
+
+Input:
+
+- Surah number / ID.
+
+Output:
+
+- Surah
+- Verses
+- Structural metadata
+
+Aggregate(s):
+
+- None for reading.
+
+Domain Events:
+
+- "SurahOpened" may be treated as an analytics/application event rather than a Domain Event.
+
+---
+
+UC-07 — Open Verse
+
+Priority: MVP
+
+Actor: User
+
+Goal: View a specific verse and its available information.
+
+Trigger: User selects a verse.
+
+Preconditions:
+
+- Verse exists.
+
+Main Flow:
+
+1. Retrieve verse.
+2. Retrieve available translations.
+3. Retrieve relevant metadata.
+4. Display verse.
+
+Input:
+
+- Verse reference.
+
+Output:
+
+- Verse
+- Translations
+- Metadata
+
+Aggregate(s):
+
+- Quran Content Read Model.
+
+Domain Events:
+
+- None.
+
+---
+
+UC-08 — Select Translation
+
+Priority: MVP
+
+Actor: User
+
+Goal: Read a verse using a preferred translation.
+
+Trigger: User changes translation.
+
+Preconditions:
+
+- Translation exists and is available.
+
+Main Flow:
+
+1. User selects translation.
+2. System retrieves corresponding translation.
+3. Reader displays translated content.
+
+Business Rules:
+
+- Translation content must come from an approved source.
+
+Input:
+
+- Translation ID
+- Verse / Surah reference
+
+Output:
+
+- Translated content
+
+Aggregate(s):
+
+- Translation
+
+Domain Events:
+
+- None.
+
+---
+
+UC-09 — Play Recitation
+
+Priority: MVP
+
+Actor: User
+
+Goal: Listen to Quran recitation.
+
+Trigger: User presses play.
+
+Preconditions:
+
+- Recitation is available.
+
+Main Flow:
+
+1. Retrieve audio resource.
+2. Start playback.
+3. Track playback state if required.
+
+Input:
+
+- Surah / Verse reference
+- Reciter
+
+Output:
+
+- Audio stream
+
+Aggregate(s):
+
+- None.
+
+Domain Events:
+
+- None.
+
+---
+
+UC-10 — Copy Verse
+
+Priority: MVP
+
+Actor: User
+
+Goal: Copy Quranic text or translation.
+
+Trigger: User chooses Copy.
+
+Preconditions:
+
+- Verse is displayed.
+
+Main Flow:
+
+1. System provides copyable content.
+2. Client copies content.
+
+Business Rules:
+
+- Canonical text must remain unchanged.
+
+Input:
+
+- Verse reference.
+
+Output:
+
+- Copyable content.
+
+Aggregate(s):
+
+- None.
+
+Domain Events:
+
+- None.
+
+---
+
+UC-11 — Share Verse
+
+Priority: MVP
+
+Actor: User
+
+Goal: Share a verse.
+
+Trigger: User chooses Share.
+
+Preconditions:
+
+- Verse exists.
+
+Main Flow:
+
+1. Generate share representation.
+2. Include verse reference.
+3. Client invokes sharing mechanism.
+
+Input:
+
+- Verse reference
+- Optional translation
+
+Output:
+
+- Shareable content / link
+
+Aggregate(s):
+
+- None.
+
+Domain Events:
+
+- None.
+
+---
+
+3. Bookmark, Notes & Personal Study
+
+UC-12 — Bookmark Verse
+
+Priority: MVP
+
+Actor: User
+
+Goal: Save a verse for later.
+
+Trigger: User selects Bookmark.
+
+Preconditions:
+
+- User is authenticated.
+- Verse exists.
+
+Main Flow:
+
+1. Validate verse reference.
+2. Create Bookmark.
+3. Save bookmark.
+4. Publish "VerseBookmarked".
+
+Alternative / Exception Flows:
+
+- Bookmark already exists → prevent duplicate or make operation idempotent.
+
+Business Rules:
+
+- A user should not have duplicate bookmarks for the same target within the same collection.
+
+Input:
+
+- User ID
+- Verse reference
+- Optional Collection ID
+
+Output:
+
+- Bookmark
+
+Aggregate(s):
+
+- Collection / Bookmark
+
+Domain Events:
+
+- "VerseBookmarked"
+
+---
+
+UC-13 — Remove Bookmark
+
+Priority: MVP
+
+Actor: User
+
+Goal: Remove a saved verse.
+
+Trigger: User selects Remove Bookmark.
+
+Preconditions:
+
+- Bookmark exists.
+
+Main Flow:
+
+1. Find bookmark.
+2. Remove bookmark.
+3. Persist change.
+4. Publish "BookmarkRemoved".
+
+Business Rules:
+
+- User can only remove their own bookmark.
+
+Input:
+
+- Bookmark ID / Verse reference
+
+Output:
+
+- Updated collection
+
+Aggregate(s):
+
+- Collection
+
+Domain Events:
+
+- "BookmarkRemoved"
+
+---
+
+UC-14 — Create Collection
+
+Priority: MVP
+
+Actor: User
+
+Goal: Organize saved verses.
+
+Trigger: User creates a collection.
+
+Preconditions:
+
+- User is authenticated.
+
+Main Flow:
+
+1. Validate collection name.
+2. Create Collection.
+3. Save collection.
+
+Business Rules:
+
+- Collection name must be valid.
+- Collection belongs to one user.
+
+Input:
+
+- Collection name
+
+Output:
+
+- Collection
+
+Aggregate(s):
+
+- Collection
+
+Domain Events:
+
+- "CollectionCreated"
+
+---
+
+UC-15 — Move Bookmark
+
+Priority: MVP
+
+Actor: User
+
+Goal: Move a bookmark between collections.
+
+Trigger: User selects a different collection.
+
+Preconditions:
+
+- Bookmark exists.
+- Target collection belongs to user.
+
+Main Flow:
+
+1. Validate ownership.
+2. Remove bookmark from current collection.
+3. Add to target collection.
+4. Persist changes.
+
+Business Rules:
+
+- Users cannot modify another user's collections.
+
+Input:
+
+- Bookmark ID
+- Target Collection ID
+
+Output:
+
+- Updated collections
+
+Aggregate(s):
+
+- Collection
+
+Domain Events:
+
+- "BookmarkMoved"
+
+---
+
+UC-16 — Add Note to Verse
+
+Priority: MVP
+
+Actor: User
+
+Goal: Add a personal note to a verse.
+
+Trigger: User creates a note.
+
+Preconditions:
+
+- User is authenticated.
+- Verse exists.
+
+Main Flow:
+
+1. Validate VerseReference.
+2. Validate note content.
+3. Create Note.
+4. Save Note.
+5. Publish "NoteCreated".
+
+Business Rules:
+
+- Note belongs to its creator.
+- Note content must satisfy size and validation rules.
+
+Input:
+
+- Verse reference
+- Note content
+
+Output:
+
+- Note
+
+Aggregate(s):
+
+- Note
+
+Domain Events:
+
+- "NoteCreated"
+
+---
+
+UC-17 — Update Note
+
+Priority: MVP
+
+Actor: User
+
+Goal: Edit an existing note.
+
+Preconditions:
+
+- Note exists.
+- User owns the note.
+
+Main Flow:
+
+1. Load Note.
+2. Validate ownership.
+3. Update content.
+4. Save.
+5. Publish "NoteUpdated".
+
+Input:
+
+- Note ID
+- New content
+
+Output:
+
+- Updated Note
+
+Aggregate(s):
+
+- Note
+
+Domain Events:
+
+- "NoteUpdated"
+
+---
+
+UC-18 — Delete Note
+
+Priority: MVP
+
+Actor: User
+
+Goal: Delete a personal note.
+
+Preconditions:
+
+- Note exists.
+- User owns the note.
+
+Main Flow:
+
+1. Load Note.
+2. Validate ownership.
+3. Delete note.
+4. Publish "NoteDeleted".
+
+Input:
+
+- Note ID
+
+Output:
+
+- None
+
+Aggregate(s):
+
+- Note
+
+Domain Events:
+
+- "NoteDeleted"
+
+---
+
+UC-19 — Highlight Verse
+
+Priority: MVP
+
+Actor: User
+
+Goal: Highlight part of a verse.
+
+Preconditions:
+
+- Verse exists.
+- User is authenticated.
+
+Main Flow:
+
+1. Validate VerseReference.
+2. Validate highlight range.
+3. Create Highlight.
+4. Save highlight.
+
+Business Rules:
+
+- Highlight range must be valid for the selected content.
+
+Input:
+
+- Verse reference
+- Highlight range
+
+Output:
+
+- Highlight
+
+Aggregate(s):
+
+- Highlight
+
+Domain Events:
+
+- "VerseHighlighted"
+
+---
+
+UC-20 — Create Reflection
+
+Priority: V1+
+
+Actor: User
+
+Goal: Record a personal reflection about Quranic content.
+
+Preconditions:
+
+- User is authenticated.
+- Referenced Quranic content exists.
+
+Main Flow:
+
+1. User enters reflection.
+2. System validates reference and content.
+3. Create Reflection.
+4. Save Reflection.
+5. Publish "ReflectionCreated".
+
+Business Rules:
+
+- A personal reflection must be clearly separated from authoritative Quranic content.
+- User-generated reflection must never be presented as Tafsir.
+
+Input:
+
+- Verse / Topic reference
+- Reflection content
+
+Output:
+
+- Reflection
+
+Aggregate(s):
+
+- Reflection
+
+Domain Events:
+
+- "ReflectionCreated"
+
+---
+
+4. Reading Plans
+
+UC-21 — Create Reading Plan
+
+Priority: MVP
+
+Actor: User
+
+Goal: Create a structured Quran reading plan.
+
+Preconditions:
+
+- User is authenticated.
+
+Main Flow:
+
+1. User specifies target.
+2. System validates target.
+3. Create ReadingPlan.
+4. Generate schedule.
+5. Save plan.
+6. Publish "ReadingPlanCreated".
+
+Business Rules:
+
+- Plan target must be valid.
+- Generated schedule must not contain invalid Quranic ranges.
+
+Input:
+
+- Target
+- Start date
+- End date / frequency
+- Optional preferences
+
+Output:
+
+- ReadingPlan
+- Reading schedule
+
+Aggregate(s):
+
+- ReadingPlan
+
+Domain Services:
+
+- ReadingScheduleService
+
+Domain Events:
+
+- "ReadingPlanCreated"
+
+---
+
+UC-22 — Update Reading Plan
+
+Priority: MVP
+
+Actor: User
+
+Goal: Modify an active reading plan.
+
+Preconditions:
+
+- Plan exists.
+- User owns the plan.
+- Plan is not permanently completed.
+
+Main Flow:
+
+1. Load ReadingPlan.
+2. Validate requested changes.
+3. Recalculate schedule.
+4. Save changes.
+5. Publish "ReadingPlanUpdated".
+
+Input:
+
+- Plan ID
+- Updated target / schedule
+
+Output:
+
+- Updated ReadingPlan
+
+Aggregate(s):
+
+- ReadingPlan
+
+Domain Services:
+
+- ReadingScheduleService
+
+Domain Events:
+
+- "ReadingPlanUpdated"
+
+---
+
+UC-23 — Start Reading Session
+
+Priority: MVP
+
+Actor: User
+
+Goal: Start a reading session.
+
+Preconditions:
+
+- Reading content exists.
+
+Main Flow:
+
+1. Create ReadingSession.
+2. Associate it with user and reading target.
+3. Mark session as Started.
+4. Publish "ReadingSessionStarted".
+
+Input:
+
+- User ID
+- Reading target
+- Optional ReadingPlan ID
+
+Output:
+
+- ReadingSession
+
+Aggregate(s):
+
+- ReadingSession
+
+Domain Events:
+
+- "ReadingSessionStarted"
+
+---
+
+UC-24 — Complete Reading Session
+
+Priority: MVP
+
+Actor: User
+
+Goal: Record successful completion of a reading session.
+
+Preconditions:
+
+- Session is active.
+
+Main Flow:
+
+1. Load ReadingSession.
+2. Complete session.
+3. Calculate progress.
+4. Save changes.
+5. Publish "ReadingSessionCompleted".
+6. Update associated plan progress if applicable.
+
+Business Rules:
+
+- A completed session cannot be completed again.
+- Progress cannot exceed the defined target.
+
+Input:
+
+- ReadingSession ID
+
+Output:
+
+- Completed session
+- Updated progress
+
+Aggregate(s):
+
+- ReadingSession
+- ReadingPlan
+
+Domain Services:
+
+- ReadingPlanProgressCalculator
+
+Domain Events:
+
+- "ReadingSessionCompleted"
+- "ReadingProgressUpdated"
+- Possibly "ReadingGoalCompleted"
+
+---
+
+UC-25 — View Reading Progress
+
+Priority: MVP
+
+Actor: User
+
+Goal: See reading progress.
+
+Trigger: User opens progress page.
+
+Preconditions:
+
+- User is authenticated.
+
+Main Flow:
+
+1. Query reading history and plans.
+2. Calculate or retrieve progress.
+3. Return progress read model.
+
+Input:
+
+- User ID
+- Optional Plan ID
+
+Output:
+
+- Progress
+- Completed sessions
+- Remaining target
+
+Aggregate(s):
+
+- None for read operation.
+
+Domain Events:
+
+- None.
+
+---
+
+5. Learning
+
+UC-26 — Start Learning Journey
+
+Priority: V1+
+
+Actor: User
+
+Goal: Start a structured Quran learning journey.
+
+Preconditions:
+
+- User is authenticated.
+- Learning path is available.
+
+Main Flow:
+
+1. Determine learning level.
+2. Select learning path.
+3. Create LearningJourney.
+4. Initialize progress.
+5. Publish "LearningJourneyStarted".
+
+Input:
+
+- Learning goal
+- Learning level
+
+Output:
+
+- LearningJourney
+
+Aggregate(s):
+
+- LearningJourney
+
+Domain Services:
+
+- LearningPathRecommendationService
+
+Domain Events:
+
+- "LearningJourneyStarted"
+
+---
+
+UC-27 — Start Lesson
+
+Priority: V1+
+
+Actor: User
+
+Goal: Start a learning lesson.
+
+Preconditions:
+
+- Lesson exists.
+- Lesson is available to the user.
+
+Main Flow:
+
+1. Validate access.
+2. Start lesson.
+3. Track progress.
+
+Input:
+
+- Lesson ID
+
+Output:
+
+- Lesson content
+
+Aggregate(s):
+
+- Lesson / LearningJourney
+
+Domain Events:
+
+- "LessonStarted"
+
+---
+
+UC-28 — Complete Lesson
+
+Priority: V1+
+
+Actor: User
+
+Goal: Complete a lesson.
+
+Preconditions:
+
+- Lesson has been started.
+
+Main Flow:
+
+1. Validate completion criteria.
+2. Mark lesson completed.
+3. Update journey progress.
+4. Evaluate achievement.
+5. Publish events.
+
+Input:
+
+- Lesson ID
+
+Output:
+
+- Completion result
+- Updated progress
+
+Aggregate(s):
+
+- Lesson
+- LearningJourney
+
+Domain Events:
+
+- "LessonCompleted"
+- "AchievementEarned" when applicable
+
+---
+
+6. Memorization
+
+UC-29 — Create Memorization Plan
+
+Priority: Future / V1+
+
+Actor: User
+
+Goal: Create a Quran memorization plan.
+
+Preconditions:
+
+- User is authenticated.
+
+Main Flow:
+
+1. User selects memorization target.
+2. System validates range.
+3. Create MemorizationPlan.
+4. Generate revision schedule.
+5. Save plan.
+6. Publish "MemorizationPlanCreated".
+
+Input:
+
+- Memorization range
+- Schedule preferences
+
+Output:
+
+- MemorizationPlan
+
+Aggregate(s):
+
+- MemorizationPlan
+
+Domain Services:
+
+- MemorizationReviewService
+
+Domain Events:
+
+- "MemorizationPlanCreated"
+
+---
+
+UC-30 — Complete Memorization Session
+
+Priority: Future
+
+Actor: User
+
+Goal: Record a memorization session.
+
+Preconditions:
+
+- Memorization session exists.
+
+Main Flow:
+
+1. Start session.
+2. User completes practice.
+3. Record result.
+4. Record mistakes if applicable.
+5. Update progress.
+6. Publish completion event.
+
+Input:
+
+- Session ID
+- Performance result
+- Mistakes
+
+Output:
+
+- Session result
+- Updated progress
+
+Aggregate(s):
+
+- MemorizationSession
+- MemorizationPlan
+
+Domain Services:
+
+- MemorizationReviewService
+
+Domain Events:
+
+- "MemorizationSessionCompleted"
+- "MemorizationMistakeRecorded"
+
+---
+
+UC-31 — Schedule Revision
+
+Priority: Future
+
+Actor: System
+
+Goal: Determine the next revision schedule.
+
+Trigger: Memorization session completed.
+
+Preconditions:
+
+- Memorization history exists.
+
+Main Flow:
+
+1. Read memorization history.
+2. Analyze mistakes.
+3. Calculate next revision.
+4. Update schedule.
+
+Input:
+
+- Memorization history
+
+Output:
+
+- Next revision schedule
+
+Aggregate(s):
+
+- MemorizationPlan
+
+Domain Services:
+
+- MemorizationReviewService
+
+Domain Events:
+
+- None required initially.
+
+---
+
+7. Search & Discovery
+
+UC-32 — Keyword Search
+
+Priority: MVP
+
+Actor: User
+
+Goal: Find Quranic content using keywords.
+
+Preconditions:
+
+- Search index is available.
+
+Main Flow:
+
+1. User enters search text.
+2. System validates query.
+3. Search engine executes search.
+4. Results are ranked.
+5. Results are returned.
+
+Input:
+
+- SearchText
+- Filters
+
+Output:
+
+- SearchResult list
+
+Aggregate(s):
+
+- None.
+
+Domain Services:
+
+- Search infrastructure / application service.
+
+Domain Events:
+
+- "SearchPerformed" should initially be treated as an analytics/application event.
+
+---
+
+UC-33 — Semantic Search
+
+Priority: V1+
+
+Actor: User
+
+Goal: Find verses based on meaning rather than exact keywords.
+
+Preconditions:
+
+- Semantic index is available.
+
+Main Flow:
+
+1. User enters natural language query.
+2. Query is transformed into semantic representation.
+3. Search engine finds relevant content.
+4. Results are ranked.
+5. Results are returned.
+
+Input:
+
+- Natural language query
+
+Output:
+
+- Semantically related verses/content
+
+Aggregate(s):
+
+- None.
+
+Domain Services:
+
+- Semantic Search Service
+
+Domain Events:
+
+- None required.
+
+---
+
+UC-34 — Search by Topic
+
+Priority: MVP / V1+
+
+Actor: User
+
+Goal: Explore Quranic content through topics.
+
+Preconditions:
+
+- Topics have been indexed and validated.
+
+Main Flow:
+
+1. User selects or searches for Topic.
+2. System loads Topic.
+3. System returns related verses and content.
+
+Input:
+
+- Topic ID / Topic search text
+
+Output:
+
+- Topic
+- Related verses
+- Related content
+
+Aggregate(s):
+
+- Topic
+
+Domain Events:
+
+- None.
+
+---
+
+UC-35 — Explore Related Content
+
+Priority: V1+
+
+Actor: User
+
+Goal: Discover related Quranic knowledge.
+
+Trigger: User opens related content.
+
+Preconditions:
+
+- Relationship exists.
+
+Main Flow:
+
+1. Load current Verse/Topic.
+2. Find related content.
+3. Rank relationships.
+4. Return related content.
+
+Input:
+
+- Content reference
+
+Output:
+
+- Related verses
+- Topics
+- Tafsir
+- Hadith references
+
+Aggregate(s):
+
+- None.
+
+Domain Services:
+
+- Recommendation / Discovery Service
+
+Domain Events:
+
+- None.
+
+---
+
+8. Tafsir, Hadith & Knowledge
+
+UC-36 — View Translation
+
+Priority: MVP
+
+Actor: User
+
+Goal: View a trusted translation of a verse.
+
+Preconditions:
+
+- Translation is published.
+- Verse exists.
+
+Main Flow:
+
+1. Load translation.
+2. Verify publication status.
+3. Return translation.
+
+Input:
+
+- Verse reference
+- Translation ID
+
+Output:
+
+- Translation content
+
+Aggregate(s):
+
+- Translation
+
+Domain Events:
+
+- None.
+
+---
+
+UC-37 — View Tafsir
+
+Priority: MVP
+
+Actor: User
+
+Goal: Read Tafsir related to a verse.
+
+Preconditions:
+
+- Tafsir is published.
+- Verse exists.
+
+Main Flow:
+
+1. Find relevant Tafsir.
+2. Validate source.
+3. Return Tafsir content and citation.
+
+Business Rules:
+
+- Unapproved content must not be presented as authoritative content.
+
+Input:
+
+- Verse reference
+- Tafsir ID
+
+Output:
+
+- Tafsir
+- Author
+- Source
+- References
+
+Aggregate(s):
+
+- Tafsir
+
+Domain Events:
+
+- None.
+
+---
+
+UC-38 — View Related Hadith
+
+Priority: V1+
+
+Actor: User
+
+Goal: Discover Hadith related to Quranic content.
+
+Preconditions:
+
+- Hadith is published and referenced.
+
+Main Flow:
+
+1. Find Hadith references.
+2. Validate source.
+3. Return Hadith and citation.
+
+Input:
+
+- Verse / Topic reference
+
+Output:
+
+- Hadith
+- Source
+- Citation
+
+Aggregate(s):
+
+- Hadith
+
+Domain Events:
+
+- None.
+
+---
+
+9. AI Assistant
+
+UC-39 — Ask Quran Question
+
+Priority: V1+
+
+Actor: User
+
+Goal: Ask a question about the Quran.
+
+Preconditions:
+
+- User can access AI Assistant.
+- AI service is available.
+
+Main Flow:
+
+1. User enters question.
+2. System creates or retrieves Conversation.
+3. Question is stored.
+4. Relevant Quranic content is retrieved.
+5. Relevant Tafsir/Hadith sources are retrieved.
+6. AI generates candidate answer.
+7. Answer is validated.
+8. Citations are attached.
+9. Answer is returned.
+10. "AIQuestionAsked" and "AIAnswerGenerated" are published.
+
+Alternative / Exception Flows:
+
+- No reliable sources → system must clearly indicate insufficient evidence.
+- AI service unavailable → graceful failure.
+- Validation failure → answer is rejected or returned with appropriate limitation.
+
+Business Rules:
+
+- AI must not be treated as an authoritative religious source.
+- Claims presented as factual/religious should be traceable to sources when applicable.
+- System must distinguish Quran, Tafsir, Hadith, and AI-generated explanation.
+
+Input:
+
+- Question
+- Optional context
+- Conversation ID
+
+Output:
+
+- Answer
+- Citations
+- Related verses
+
+Aggregate(s):
+
+- Conversation
+
+Domain Services:
+
+- QuranAnswerValidationService
+
+Domain Events:
+
+- "AIQuestionAsked"
+- "AIAnswerGenerated"
+- "AIAnswerValidated"
+- "AIAnswerRejected"
+
+---
+
+UC-40 — Continue AI Conversation
+
+Priority: V1+
+
+Actor: User
+
+Goal: Continue an existing Quran-related conversation.
+
+Preconditions:
+
+- Conversation exists.
+- User owns or can access it.
+
+Main Flow:
+
+1. Load conversation.
+2. Add new question.
+3. Retrieve relevant context.
+4. Generate answer.
+5. Validate answer.
+6. Store response.
+
+Input:
+
+- Conversation ID
+- Question
+
+Output:
+
+- Assistant response
+- Citations
+
+Aggregate(s):
+
+- Conversation
+
+Domain Services:
+
+- QuranAnswerValidationService
+
+Domain Events:
+
+- "AIQuestionAsked"
+- "AIAnswerGenerated"
+
+---
+
+UC-41 — View AI Conversation History
+
+Priority: V1+
+
+Actor: User
+
+Goal: Review previous AI conversations.
+
+Preconditions:
+
+- User is authenticated.
+
+Main Flow:
+
+1. Query conversations.
+2. Filter by user.
+3. Return conversation list.
+
+Input:
+
+- User ID
+- Optional filters
+
+Output:
+
+- Conversation history
+
+Aggregate(s):
+
+- None for read operation.
+
+Domain Events:
+
+- None.
+
+---
+
+10. Notifications & Reminders
+
+UC-42 — Create Reading Reminder
+
+Priority: MVP
+
+Actor: User
+
+Goal: Receive reminders for Quran reading.
+
+Preconditions:
+
+- User is authenticated.
+- Reading plan may optionally exist.
+
+Main Flow:
+
+1. User specifies reminder schedule.
+2. System validates schedule.
+3. Create Reminder.
+4. Save reminder.
+5. Schedule notification.
+
+Business Rules:
+
+- Reminder must use valid time/frequency.
+- User must be able to disable reminders.
+
+Input:
+
+- Time
+- Frequency
+- Reading plan / goal reference
+
+Output:
+
+- Reminder
+
+Aggregate(s):
+
+- Reminder
+
+Domain Events:
+
+- "ReminderCreated"
+
+---
+
+UC-43 — Deliver Reminder
+
+Priority: MVP
+
+Actor: System
+
+Goal: Deliver a scheduled reading reminder.
+
+Trigger: Reminder reaches scheduled time.
+
+Preconditions:
+
+- Reminder is active.
+
+Main Flow:
+
+1. Load active reminder.
+2. Generate notification.
+3. Deliver notification.
+4. Record delivery status.
+
+Input:
+
+- Reminder
+
+Output:
+
+- Delivery result
+
+Aggregate(s):
+
+- Reminder
+
+Domain Events:
+
+- "NotificationDelivered"
+
+---
+
+UC-44 — Snooze Reminder
+
+Priority: V1+
+
+Actor: User
+
+Goal: Delay a reminder.
+
+Preconditions:
+
+- Reminder notification exists.
+
+Main Flow:
+
+1. User chooses Snooze.
+2. Validate new time.
+3. Reschedule reminder.
+4. Save changes.
+
+Input:
+
+- Reminder ID
+- New scheduled time
+
+Output:
+
+- Updated reminder
+
+Aggregate(s):
+
+- Reminder
+
+Domain Events:
+
+- "ReminderSnoozed"
+
+---
+
+11. Community
+
+UC-45 — Create Discussion
+
+Priority: Future
+
+Actor: User
+
+Goal: Start a discussion around Quranic content.
+
+Preconditions:
+
+- User is authenticated.
+- Community feature is enabled.
+
+Main Flow:
+
+1. User creates discussion.
+2. System validates content.
+3. Discussion is created.
+4. Publish "DiscussionCreated".
+
+Business Rules:
+
+- Community content must follow moderation policies.
+- User-generated content must not be presented as authoritative religious content.
+
+Input:
+
+- Title
+- Content
+- Optional Quran reference
+
+Output:
+
+- Discussion
+
+Aggregate(s):
+
+- Discussion
+
+Domain Events:
+
+- "DiscussionCreated"
+
+---
+
+UC-46 — Add Comment
+
+Priority: Future
+
+Actor: User
+
+Goal: Participate in a discussion.
+
+Preconditions:
+
+- Discussion exists.
+- User is authenticated.
+
+Main Flow:
+
+1. Validate discussion.
+2. Validate comment.
+3. Add comment.
+4. Publish "CommentAdded".
+
+Input:
+
+- Discussion ID
+- Comment content
+
+Output:
+
+- Comment
+
+Aggregate(s):
+
+- Discussion
+
+Domain Events:
+
+- "CommentAdded"
+
+---
+
+UC-47 — Report Content
+
+Priority: Future
+
+Actor: User
+
+Goal: Report inappropriate content.
+
+Preconditions:
+
+- Content exists.
+- User is authenticated.
+
+Main Flow:
+
+1. User selects Report.
+2. Select reason.
+3. Create report.
+4. Notify moderation system.
+
+Input:
+
+- Content ID
+- Report reason
+
+Output:
+
+- Report
+
+Aggregate(s):
+
+- Report / Moderation model
+
+Domain Events:
+
+- "ContentReported"
+
+---
+
+12. Administration & Content
+
+UC-48 — Import Quranic Content
+
+Priority: MVP / Internal
+
+Actor: Content Administrator
+
+Goal: Import canonical Quranic content into Mahyar.
+
+Preconditions:
+
+- Administrator has required permissions.
+- Source is approved.
+
+Main Flow:
+
+1. Administrator selects source.
+2. System validates format.
+3. System validates structural integrity.
+4. System imports content.
+5. System verifies counts and references.
+6. Content becomes available for review.
+
+Business Rules:
+
+- Canonical Quranic content must come from an approved source.
+- Import must be reproducible and auditable.
+- Existing canonical content must not be silently overwritten.
+
+Input:
+
+- Quran dataset
+
+Output:
+
+- Imported content
+
+Aggregate(s):
+
+- ContentItem / Quran Content model
+
+Domain Events:
+
+- "QuranContentImported"
+
+---
+
+UC-49 — Publish Translation
+
+Priority: MVP / Internal
+
+Actor: Content Administrator
+
+Goal: Make an approved translation available to users.
+
+Preconditions:
+
+- Translation exists.
+- Translation has passed review.
+
+Main Flow:
+
+1. Load Translation.
+2. Verify approval.
+3. Publish translation.
+4. Update search indexes if required.
+
+Business Rules:
+
+- Only approved content can be published.
+
+Input:
+
+- Translation ID
+
+Output:
+
+- Published Translation
+
+Aggregate(s):
+
+- Translation
+
+Domain Events:
+
+- "TranslationPublished"
+
+---
+
+UC-50 — Publish Tafsir
+
+Priority: MVP / Internal
+
+Actor: Content Administrator
+
+Goal: Make Tafsir available to users.
+
+Preconditions:
+
+- Tafsir has been reviewed and approved.
+
+Main Flow:
+
+1. Load Tafsir.
+2. Verify approval.
+3. Publish Tafsir.
+4. Index content.
+
+Input:
+
+- Tafsir ID
+
+Output:
+
+- Published Tafsir
+
+Aggregate(s):
+
+- Tafsir
+
+Domain Events:
+
+- "TafsirPublished"
+
+---
+
+UC-51 — Review Content
+
+Priority: MVP / Internal
+
+Actor: Content Reviewer
+
+Goal: Verify content before publication.
+
+Preconditions:
+
+- Content is submitted for review.
+
+Main Flow:
+
+1. Load content.
+2. Review source.
+3. Review structure.
+4. Review metadata.
+5. Approve or reject.
+6. Record review.
+
+Input:
+
+- Content ID
+- Review result
+- Review notes
+
+Output:
+
+- Review result
+
+Aggregate(s):
+
+- ContentItem
+
+Domain Events:
+
+- "ContentApproved"
+- "ContentRejected"
+
+---
+
+UC-52 — Update Content
+
+Priority: MVP / Internal
+
+Actor: Content Administrator
+
+Goal: Correct or update content metadata.
+
+Preconditions:
+
+- Administrator has permission.
+- Content is not locked by an active review.
+
+Main Flow:
+
+1. Create new content revision.
+2. Validate revision.
+3. Submit for review.
+4. Publish after approval.
+
+Business Rules:
+
+- Published content must be versioned.
+- Changes must be auditable.
+
+Input:
+
+- Content ID
+- New content
+- Change reason
+
+Output:
+
+- New ContentRevision
+
+Aggregate(s):
+
+- ContentItem
+
+Domain Events:
+
+- "ContentRevisionCreated"
+
+---
+
+13. System / Infrastructure Use Cases
+
+These are not traditional user-facing Domain Use Cases, but they are important Application/System behaviors.
+
+UC-53 — Index Quran Content
+
+Priority: MVP
+
+Actor: System
+
+Goal: Keep the search index synchronized with canonical content.
+
+Trigger:
+
+- Initial import
+- Content publication
+- Content update
+
+Preconditions:
+
+- Content exists.
+
+Main Flow:
+
+1. Retrieve approved content.
+2. Transform into search document.
+3. Index document.
+4. Verify indexing.
+
+Input:
+
+- Content change
+
+Output:
+
+- Updated search index
+
+Aggregate(s):
+
+- None.
+
+Domain Services:
+
+- Search indexing service.
+
+Domain Events:
+
+- "SearchIndexUpdated"
+
+---
+
+UC-54 — Generate Recommendations
+
+Priority: V1+
+
+Actor: System
+
+Goal: Generate personalized Quranic recommendations.
+
+Trigger:
+
+- User activity
+- Reading completion
+- Learning progress
+
+Preconditions:
+
+- Sufficient user activity exists.
+
+Main Flow:
+
+1. Read user activity.
+2. Analyze interests/progress.
+3. Find relevant content.
+4. Generate recommendations.
+5. Store/cache recommendations.
+
+Input:
+
+- User activity
+- Reading history
+- Learning progress
+
+Output:
+
+- Recommended content
+
+Aggregate(s):
+
+- None.
+
+Domain Services:
+
+- Recommendation Service
+
+Domain Events:
+
+- "RecommendationGenerated"
+
+---
+
+14. Use Case → Aggregate Mapping
+
+The most important mapping from Phase 3:
+
+Use Case| Main Aggregate
+Register User| User
+Update Profile| User
+Update Preferences| User
+Open Surah| Read Model
+Open Verse| Read Model
+Bookmark Verse| Collection / Bookmark
+Remove Bookmark| Collection
+Create Collection| Collection
+Add Note| Note
+Update Note| Note
+Delete Note| Note
+Highlight Verse| Highlight
+Create Reflection| Reflection
+Create Reading Plan| ReadingPlan
+Update Reading Plan| ReadingPlan
+Start Reading Session| ReadingSession
+Complete Reading Session| ReadingSession
+Start Learning Journey| LearningJourney
+Start Lesson| Lesson
+Complete Lesson| Lesson / LearningJourney
+Create Memorization Plan| MemorizationPlan
+Complete Memorization Session| MemorizationSession
+Ask Quran Question| Conversation
+Continue AI Conversation| Conversation
+Create Reading Reminder| Reminder
+Create Discussion| Discussion
+Add Comment| Discussion
+Import Quranic Content| ContentItem
+Publish Translation| Translation
+Publish Tafsir| Tafsir
+Review Content| ContentItem
+Update Content| ContentItem
+
+---
+
+15. MVP Use Cases
+
+We should NOT implement all 54 Use Cases in the first release.
+
+The initial Mahyar MVP should focus on the core promise:
+
+«Read → Understand → Discover → Personalize»
+
+Therefore, the initial MVP Use Cases are:
+
+UC-01 Register User
+UC-02 Update User Profile
+UC-03 Update User Preferences
+
+UC-05 Browse Surahs
+UC-06 Open Surah
+UC-07 Open Verse
+UC-08 Select Translation
+UC-09 Play Recitation
+UC-10 Copy Verse
+UC-11 Share Verse
+
+UC-12 Bookmark Verse
+UC-13 Remove Bookmark
+UC-14 Create Collection
+UC-15 Move Bookmark
+UC-16 Add Note
+UC-17 Update Note
+UC-18 Delete Note
+UC-19 Highlight Verse
+
+UC-21 Create Reading Plan
+UC-22 Update Reading Plan
+UC-23 Start Reading Session
+UC-24 Complete Reading Session
+UC-25 View Reading Progress
+
+UC-32 Keyword Search
+UC-34 Search by Topic
+
+UC-36 View Translation
+UC-37 View Tafsir
+
+UC-42 Create Reading Reminder
+UC-43 Deliver Reminder
+
+UC-48 Import Quranic Content
+UC-49 Publish Translation
+UC-50 Publish Tafsir
+UC-51 Review Content
+UC-52 Update Content
+
+UC-53 Index Quran Content
+
+---
+
+16. V1+ Use Cases
+
+After the core MVP:
+
+UC-20 Create Reflection
+
+UC-26 Start Learning Journey
+UC-27 Start Lesson
+UC-28 Complete Lesson
+
+UC-33 Semantic Search
+UC-35 Explore Related Content
+
+UC-38 View Related Hadith
+
+UC-39 Ask Quran Question
+UC-40 Continue AI Conversation
+UC-41 View AI Conversation History
+
+UC-44 Snooze Reminder
+
+UC-54 Generate Recommendations
+
+---
+
+17. Future Use Cases
+
+These should not complicate the initial architecture:
+
+UC-29 Create Memorization Plan
+UC-30 Complete Memorization Session
+UC-31 Schedule Revision
+
+UC-45 Create Discussion
+UC-46 Add Comment
+UC-47 Report Content
+
+---
+
+18. Final Phase 3 Output
+
+At the end of Phase 3, Mahyar has:
+
+- Use Case Catalog
+- Actor definitions
+- Goals
+- Triggers
+- Preconditions
+- Main flows
+- Alternative flows
+- Business rules
+- Inputs
+- Outputs
+- Aggregate mapping
+- Domain Service mapping
+- Domain Event mapping
+- MVP scope
+- V1+ scope
+- Future scope
+
+The next phase should NOT immediately be database design.
+
+The correct next step is:
+
+Phase 4 — Application & Architecture Design
+
+The flow will be:
+
+Use Cases
+    ↓
+Commands / Queries
+    ↓
+Application Services / Handlers
+    ↓
+Domain Aggregates
+    ↓
+Domain Services
+    ↓
+Domain Events
+    ↓
+Infrastructure
+    ↓
+Persistence / Search / External Services
+
+Then we can design:
+
+Clean Architecture
++
+CQRS
++
+EF Core
++
+SQL Server
++
+Elasticsearch
++
+Identity
++
+API
++
+Blazor / Mobile Clients
+
+Only after these boundaries are clear should we finalize the database schema.

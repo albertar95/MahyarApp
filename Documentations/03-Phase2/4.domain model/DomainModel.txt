@@ -1,0 +1,96 @@
+﻿MAHYAR
+│
+├── Quran Content Context
+│ │
+│ ├── Surah
+│ │ └── Verse
+│ │
+│ ├── Juz
+│ ├── Hizb
+│ ├── Page
+│ └── Ruku
+│
+│
+├── Knowledge Context
+│ │
+│ ├── Translation
+│ ├── Tafsir
+│ ├── Hadith
+│ ├── Scholar
+│ ├── Source
+│ └── Topic
+│
+│
+├── Reading Context
+│ │
+│ ├── ReadingPlan
+│ │ ├── ReadingGoal
+│ │ └── ReadingProgress
+│ │
+│ └── ReadingSession
+│
+│
+├── Personal Study Context
+│ │
+│ ├── Collection
+│ │ └── Bookmark
+│ │
+│ ├── Note
+│ ├── Highlight
+│ └── Reflection
+│
+│
+├── Learning Context
+│ │
+│ ├── LearningJourney
+│ │ ├── LearningPath
+│ │ ├── LearningGoal
+│ │ └── Progress
+│ │
+│ └── Lesson
+│
+│
+├── Memorization Context
+│ │
+│ ├── MemorizationPlan
+│ │ └── RevisionSchedule
+│ │
+│ └── MemorizationSession
+│
+│
+├── Search & Discovery Context
+│ │
+│ ├── SearchQuery
+│ ├── SearchResult
+│ ├── SearchFilter
+│ └── SearchHistory
+│
+│
+├── AI Assistant Context
+│ │
+│ └── Conversation
+│ └── Message
+│ └── Citation
+│
+│
+├── Identity Context
+│ │
+│ └── User
+│ └── UserProfile
+│
+│
+├── Notification Context
+│ │
+│ └── Reminder
+│
+│
+├── Community Context
+│ │
+│ └── Discussion
+│ └── Comment
+│
+│
+└── Content Management Context
+    │
+    └── ContentItem
+         └── ContentRevision
