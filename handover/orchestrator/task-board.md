@@ -78,3 +78,5 @@ Sprint 7b result: 6/6 accepted (T46-T51), CI green on 29e59ec (272 tests). T50 a
 | T56 tests (Application + Infrastructure) for T52-T54 | Haiku Medium | Flag-and-continue |
 | 7c-L1 | T52,T53,T54 | Sonnet Medium | 103,786 | 60 s |
 | 7c-L2 | T55,T56,T57,T58 | Haiku Medium | 170,136 | 224 s |
+
+Sprint 7c result: 7/7 accepted first try (T52-T58), CI green on 09fb4c0 (293 tests). 1 minor fix (D57). No stray scheduled tasks.
