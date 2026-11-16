@@ -2,6 +2,7 @@
 using Mahyar.Persistence.Converters;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Mahyar.Persistence.Reading
 {
@@ -38,14 +39,41 @@ namespace Mahyar.Persistence.Reading
                 .HasConversion<int>()
                 .IsRequired();
 
+            // SQL Server returns DateTimeKind.Unspecified; the domain stores UTC times, so reads are marked Utc (F42).
             builder.Property(session => session.StartedAtUtc)
+                .HasConversion(new UtcDateTimeConverter())
                 .IsRequired();
 
-            builder.Property(session => session.CompletedAtUtc);
+            builder.Property(session => session.CompletedAtUtc)
+                .HasConversion(new NullableUtcDateTimeConverter());
 
             // optional: set when the session completes (UC-24)
             builder.OwnsOne(session => session.LastPosition, position =>
                 ReadingVerseMapping.Configure(position, null, null));
+        }
+
+        /// <summary>Writes the value unchanged and reads it back as DateTimeKind.Utc (F42).</summary>
+        private sealed class UtcDateTimeConverter : ValueConverter<DateTime, DateTime>
+        {
+            public UtcDateTimeConverter()
+                : base(
+                    value => value,
+                    value => DateTime.SpecifyKind(value, DateTimeKind.Utc))
+            {
+            }
+        }
+
+        /// <summary>Nullable variant of UtcDateTimeConverter: null stays null (F42).</summary>
+        private sealed class NullableUtcDateTimeConverter : ValueConverter<DateTime?, DateTime?>
+        {
+            public NullableUtcDateTimeConverter()
+                : base(
+                    value => value,
+                    value => value.HasValue
+                        ? DateTime.SpecifyKind(value.Value, DateTimeKind.Utc)
+                        : (DateTime?)null)
+            {
+            }
         }
     }
 }

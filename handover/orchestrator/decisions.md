@@ -90,3 +90,5 @@ See checkpoint message Q1–Q5.
 - F42 (default): StartedAtUtc/CompletedAtUtc read back with DateTimeKind.Utc via a converter in ReadingSessionConfiguration (done in T34).
 - D35: T39 accepted. Medium findings checked against cited lines: S2, S3, S4, S5 Verified; S1 Unverified (needs a parallel-login test). Fixes go to sprint 7 (roadmap). F2: ReadingProgressQueries had no independent reviewer; covered by T34/T35 tests.
 - D36: CI found a missing using in T32b's ReadingVerseMapping.cs (HasColumnName). Minor fix by orchestrator (1 line). T32b counted as first-try fail at Sonnet Medium? No: Type A minor, fixed under the 5-line rule.
+- D37: CI green after D36 (run 43845997173). Launches 6D (T34) and 6E (T35) dispatched in parallel; no shared files.
+- D38: T34 accepted pending CI (validation re-run exit 0; F1-F4 accepted).
