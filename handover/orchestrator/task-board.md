@@ -30,6 +30,13 @@
 | T35 | API E2E on SQL Server + app-start test | 6 | Sonnet Medium / Sonnet Medium | Accepted (CI) | 6 tests, ran on SQL Server service |
 | T37 | Initial migrations | 6 | - | Owner (D32) | owner runs dotnet ef locally |
 
+| T40 | Refresh/logout Application handlers, login returns refresh | 7a | Sonnet Medium / Sonnet Medium | Accepted (CI) | |
+| T42 | RefreshTokenService + auth.RefreshTokens | 7a | Sonnet Medium / Sonnet Medium | Accepted (CI) | 1 question answered from source (D43) |
+| T44 | Refresh/logout endpoints, rate limiting, HTTPS/HSTS | 7a | Sonnet Medium / Sonnet Medium | Accepted (CI) | |
+| T41 | Application token tests + Uc04 test update | 7a | Haiku Medium / Haiku Medium | Accepted (CI) | return lacked QUESTIONS key (D45) |
+| T43 | RefreshTokenService tests (InMemory) | 7a | Haiku Medium / Haiku Medium | Accepted (CI) | concurrency case untested |
+| T45 | Token/lockout/429 E2E | 7a | Sonnet Medium / Sonnet Medium | Accepted (CI) | 8 E2E tests |
+
 ## Launches
 | Launch | Tasks | Level | Tokens | Duration |
 |---|---|---|---|---|
@@ -52,3 +59,8 @@ Sprint 3 result: 6/6 accepted, CI green (Domain 48, Application 19, Persistence 
 | 6E | T35 | Sonnet Medium | 133,192 | 155 s |
 
 Sprint 6 result: 7/7 accepted, CI green on 9b92e42 (Domain 81, Application 85, Persistence 28, Infrastructure 10, Api 6 incl. E2E on SQL Server = 210 tests). Launches: 4 (1 over plan, D30). No stray scheduled tasks this session.
+| 7A | T40,T42,T44 | Sonnet Medium | 152,982 | 275 s |
+| 7B | T41,T43 | Haiku Medium | 169,648 | 218 s |
+| 7C | T45 | Sonnet Medium | 100,001 | 52 s |
+
+Sprint 7a result: 6/6 accepted, CI green on 74b2b18 (Domain 94, Application 85, Persistence 28, Infrastructure 20, Api 14 = 241 tests). 3 launches as planned. No stray scheduled tasks.
