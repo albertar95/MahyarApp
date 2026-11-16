@@ -1,32 +1,34 @@
 # Handover - MahyarApp (orchestrator)
-Prompt version: Orchestrator v6.8 - Last updated: 2026-11-16 08:40 Tehran (GitHub clone, branch orchestrator/sprint-3-4) -11-09 14:20 Tehran - Mode: Auto - Path: Full
+Prompt version: Orchestrator v6.8 - Last updated: 2026-11-16 ~12:30 Tehran - Mode: Auto (sub-agents) - Path: Full
+Repo: https://github.com/albertar95/MahyarApp, working branch `orchestrator/sprint-3-4` (PR to master not opened yet). CI: .github/workflows/build.yml builds every csproj and runs every Tests/*.csproj (D13, D18).
 
 ## In one minute
-Last time: sprint 2 ran. T06, T07, T17, T09, T10, T11 accepted and written to E:\ (backups in handover\orchestrator\backup-sprint2\). T08 (ReadingScheduleService) BLOCKED on Q1/Q2; its draft is only in the cloud copy (proj/), not on E:\.
-Now:       sprint 3 running (D13-D16). Launch 3A (T08, T12, Haiku Medium) dispatched. CI green on sprint 1-2 code (33/33).
-Next:      continue T08 with the answers (same level), then plan sprint 3 (M2, UC-01 walking skeleton) from the ADRs.
+Last time: sprints 3, 4 and 5 done and green in CI (UC-01 register, UC-04 login + JWT, UC-05..07 Quran reading, UC-48 import, UC-21..25 Application slice).
+Now:       sprint 6 in progress. T36 (Personal Study domain) and T33 (reading endpoints) are written in the working tree, static checks pass, NOT yet committed or CI-checked (Bash tool was unavailable). T32 waits on the owner (EF constructors on ReadingPlan/ReadingSession).
+Next:      commit T36 + T33, read CI; after the owner's answer dispatch T32 (reading persistence, Sonnet), then T34 (reading persistence tests) and T35 (CI smoke test on SQL Server); sprint 6 checkpoint; open the PR.
 
 ## Goal
-Plan and run the next sprints of MahyarApp (Quran companion, .NET 8 DDD): M1 domain green, then M2 walking skeleton (UC-01).
+Run the next sprints of MahyarApp (Quran companion, .NET 8 DDD). Owner asked (D17) for sprint 3 + three more sprints (4, 5, 6) with recommended defaults.
 
 ## Where we are
-Stop: sprint 2 checkpoint (stop 3). Sprint 1: 5/5 accepted (static). Sprint 2: 6/7 accepted, T08 blocked. Nothing compiled yet.
+Sprint 3: T08, T12, T13, T14, T15, T19 accepted. Sprint 4: T20-T25 accepted. Sprint 5: T26-T31 accepted. Sprint 6: T36, T33 pending commit; T32, T34, T35 to do.
+Roadmap v1.1 (D23): sprint 6 = reading persistence + API + CI smoke test + Personal Study domain; bookmark/note/highlight Application + API slices move to sprint 7.
 
 ## Decisions that shape the remaining work
-D2 finding #4 refuted. D3 no .NET SDK in cloud: user builds. D5 Q1-Q5 accepted (F1-F7). D6 .cs = BOM+LF, sln/csproj = BOM+CRLF. D8 sprint 2 has 7 tasks. D9 sprint 2 approved, F8 confirmed. D12 T08 blocked. F9-F12 pending.
+See decisions.md D13-D25, F13-F36. Key: branch + PR workflow; CI is the validation; ASP.NET Identity in schema auth; compensation in UC-01; Quran import only creates new surahs; Quran reading anonymous; API protected by default; JWT key only from user-secrets (Jwt:SigningKey); access tokens only (refresh later, F29).
 
 ## Waiting on the user
-1. dotnet build + dotnet test results. 2. T08 Q1, Q2. 3. Confirm F9-F12 and ADR/UC flags (ADR-002 compensation instead of transaction, separate IdentityDbContext, Uc01RegisterUser naming, 30-day grace period). 4. Sprint 3 approval.
+1. EF constructors on ReadingPlan.cs / ReadingSession.cs (A: yes and same pattern later without asking, recommended).
+2. Defaults to confirm at the sprint 6 checkpoint: F27, F28-F36.
 
 ## Tasks
-Counts: accepted 12 / blocked 1 (T08) / tentative 5 (sprint 3).
+Accepted: sprints 1-5 (35 tasks incl. sprint 1-2). Pending: T36, T33 (review/commit), T32, T34, T35.
 
 ## Metrics so far
-Questions asked: 5 - Flags: all name/comment-level, accepted - Escalations: 0 - First-try pass: 11/12 (T08 blocked, not failed) - Launches: 6, sub-agent tokens: 802,254
+Tests in CI after sprint 5: Domain 56+, Application ~70, Persistence 14, Infrastructure 6+. Escalations: 0. Questions from agents: T12 1, T28 2. Stray scheduling-tool calls by agents: 4 (all one-shot reminders spent or read-only).
 
 ## Files
-ledger.md, decisions.md, roadmap.md, task-board.md, briefs/ (launch files), T00/, backup-sprint1/, backup-sprint2/. T08 draft: cloud only, re-dispatch from briefs/launch-2B.md plus answers if the session is lost.
+ledger.md, decisions.md, roadmap.md, task-board.md, briefs/ (sprint 1-2). Sprint 3-6 briefs and agent returns live in the cloud session only (/home/claude/orch); re-create from decisions.md if the session is lost.
 
 ## How to resume
-Start a new session with the Orchestrator skill (v6.8 or later).
-Attach this file (and the state files, if you have them), then say: "Resume from the handover."
+Start a new session with the Orchestrator skill (v6.8 or later), attach the GitHub repo, and say: "Resume from handover/orchestrator/handover.md on branch orchestrator/sprint-3-4."

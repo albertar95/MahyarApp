@@ -10,7 +10,14 @@ using Mahyar.Application.QuranContent.Uc05BrowseSurahs;
 using Mahyar.Application.QuranContent.Uc06OpenSurah;
 using Mahyar.Application.QuranContent.Uc07OpenVerse;
 using Mahyar.Application.QuranContent.Uc48ImportQuranContent;
+using Mahyar.Application.Reading;
+using Mahyar.Application.Reading.Uc21CreateReadingPlan;
+using Mahyar.Application.Reading.Uc22UpdateReadingPlan;
+using Mahyar.Application.Reading.Uc23StartReadingSession;
+using Mahyar.Application.Reading.Uc24CompleteReadingSession;
+using Mahyar.Application.Reading.Uc25ViewReadingProgress;
 using Mahyar.Domain.QuranContent.Services;
+using Mahyar.Domain.Reading.Services;
 using Mahyar.Infrastructure;
 using Mahyar.Infrastructure.Tokens;
 using Mahyar.Persistence;
@@ -41,6 +48,13 @@ builder.Services.AddScoped<QuranImportService>();
 builder.Services.AddScoped<IQueryHandler<Uc05BrowseSurahsQuery, Uc05BrowseSurahsResult>, Uc05BrowseSurahsHandler>();
 builder.Services.AddScoped<IQueryHandler<Uc06OpenSurahQuery, SurahDetailDto>, Uc06OpenSurahHandler>();
 builder.Services.AddScoped<IQueryHandler<Uc07OpenVerseQuery, VerseDetailDto>, Uc07OpenVerseHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc21CreateReadingPlanCommand, Uc21CreateReadingPlanResult>, Uc21CreateReadingPlanHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc22UpdateReadingPlanCommand, Uc22UpdateReadingPlanResult>, Uc22UpdateReadingPlanHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc23StartReadingSessionCommand, Uc23StartReadingSessionResult>, Uc23StartReadingSessionHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc24CompleteReadingSessionCommand, Uc24CompleteReadingSessionResult>, Uc24CompleteReadingSessionHandler>();
+builder.Services.AddScoped<IQueryHandler<Uc25ViewReadingProgressQuery, ReadingProgressDto>, Uc25ViewReadingProgressHandler>();
+builder.Services.AddScoped<ReadingScheduleService>();
+builder.Services.AddScoped<ReadingProgressCalculator>();
 
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -107,6 +121,7 @@ app.UseAuthorization();
 app.MapIdentityEndpoints();
 app.MapQuranEndpoints();
 app.MapContentEndpoints();
+app.MapReadingEndpoints();
 
 app.Run();
 
