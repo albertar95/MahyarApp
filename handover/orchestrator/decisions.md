@@ -92,3 +92,5 @@ See checkpoint message Q1–Q5.
 - D36: CI found a missing using in T32b's ReadingVerseMapping.cs (HasColumnName). Minor fix by orchestrator (1 line). T32b counted as first-try fail at Sonnet Medium? No: Type A minor, fixed under the 5-line rule.
 - D37: CI green after D36 (run 43845997173). Launches 6D (T34) and 6E (T35) dispatched in parallel; no shared files.
 - D38: T34 accepted pending CI (validation re-run exit 0; F1-F4 accepted).
+- D39: T35 accepted (CI run 43846971390: E2E 5 tests ran against the SQL Server service, app-start ValidateOnBuild test passed). F1-F9 accepted; F43-F46 as briefed. Sprint 6 done; PR could not be opened from the cloud session (no GitHub API token); owner opens it from the branch link.
+- F43-F46 (defaults, confirm): separate Tests/Mahyar.Api.Tests not in sln; public partial Program; CI SQL Server service with a throwaway SA password; admin made through RoleManager in the E2E fixture.

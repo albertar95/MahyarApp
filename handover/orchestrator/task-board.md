@@ -21,6 +21,15 @@
 | T13 | Persistence (DbContext, User mapping, UoW) | 3 | Sonnet Medium / Sonnet Medium | Accepted (CI) + minor fix D19 | EF ctors on User/UserProfile (D17) |
 | T14 | Api + Persistence tests + sln (absorbs T16) | 3 | Haiku Medium / Haiku Medium | Accepted (CI) | 5 tests; F1 malformed JSON -> 500, fix in sprint 4; agent called list_triggers (read-only) |
 
+| T32a | EF ctors ReadingPlan/ReadingSession | 6 | Haiku Low->Medium (shared launch) / Haiku Medium | Accepted (CI) | |
+| T32c | EF ctors ReadingGoal/ReadingProgress/ReadingRange | 6 | Haiku Low->Medium / Haiku Medium | Accepted (CI) | |
+| T38 | Architecture tests (csproj rules, ADR-004) | 6 | Haiku Medium / Haiku Medium | Accepted (CI) | in Mahyar.Application.Tests/Architecture |
+| T32b | Reading persistence + DI | 6 | Sonnet Medium / Sonnet Medium | Accepted (CI) + minor fix D36 | Development start-up fixed |
+| T39 | Security review | 6 | Sonnet Medium / Sonnet Medium | Accepted | 16 findings, 5 Medium (4 Verified) -> sprint 7 |
+| T34 | Reading persistence tests + UTC converter | 6 | Haiku Medium / Haiku Medium | Accepted (CI) | 14 tests |
+| T35 | API E2E on SQL Server + app-start test | 6 | Sonnet Medium / Sonnet Medium | Accepted (CI) | 6 tests, ran on SQL Server service |
+| T37 | Initial migrations | 6 | - | Owner (D32) | owner runs dotnet ef locally |
+
 ## Launches
 | Launch | Tasks | Level | Tokens | Duration |
 |---|---|---|---|---|
@@ -36,4 +45,10 @@
 | 3B2 | T13 | Sonnet Medium | 117,335 | 151 s |
 | 3C2 | T14 | Haiku Medium | 169,351 | 169 s |
 
-Sprint 3 result: 6/6 accepted, CI green (Domain 48, Application 19, Persistence 5 = 72 tests). Unplanned launches: 2 (3B split waiting on D17; T15 run early). 
+Sprint 3 result: 6/6 accepted, CI green (Domain 48, Application 19, Persistence 5 = 72 tests). Unplanned launches: 2 (3B split waiting on D17; T15 run early).
+| 6B | T32a,T32c,T38 | Haiku Medium | 131,034 | 108 s |
+| 6C | T32b,T39 | Sonnet Medium | 220,345 | 434 s |
+| 6D | T34 | Haiku Medium | 133,521 | 111 s |
+| 6E | T35 | Sonnet Medium | 133,192 | 155 s |
+
+Sprint 6 result: 7/7 accepted, CI green on 9b92e42 (Domain 81, Application 85, Persistence 28, Infrastructure 10, Api 6 incl. E2E on SQL Server = 210 tests). Launches: 4 (1 over plan, D30). No stray scheduled tasks this session.
