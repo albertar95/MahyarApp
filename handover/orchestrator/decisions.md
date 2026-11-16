@@ -116,3 +116,12 @@ See checkpoint message Q1–Q5.
 - D50: launch 7b-L1 reviewed: T46-T49 return_check PASS (keys, validation re-run exit 0), Program.cs diff 5 lines added 0 removed, UC-02 handler and endpoints spot-checked. T49 F1-F4 accepted.
 - D51: T51 accepted (return_check PASS once launch-7b-L2.md was rebuilt from the fixed brief; the first FAIL was the orchestrator's stale launch file, Type B). DI and csproj diffs are additions only.
 - D52: T50 accepted after D49 revision (return_check PASS, retry reloads via ReloadAsync, write scope PASS for the whole sprint). F1, F2, F3, F5, F6 accepted. No new scheduled tasks created by agents this sprint (checked list).
+
+## Sprint 7c (same session, branch orchestrator/sprint-7b)
+- D53: Owner "go" (14:49) on the sprint 7c plan and its gates (automatic removal of abandoned registrations and their User, new account column, in-place edits of IUserRepository.cs, UserRepository.cs, Uc01RegisterUserHandler.cs, Program.cs). Continued in this session (fresh session was recommended).
+- D54: adding IUserRepository.Remove and an IAccountGateway member breaks 5 test fakes; with the 3-file limit the sprint has 7 tasks (T52-T58) in the 2 planned launches (Sonnet T52-T54, Haiku T55-T58). Reported to the owner.
+- F62 (default): the clean-up stops the batch at the first failure (no throw), reports counts, next run retries; cancellation propagates.
+- F63 (default, safety): the clean-up only touches accounts that were never enabled: IsEnabled false AND EnabledAtUtc null AND CreatedAtUtc older than MinimumAge. EnabledAtUtc is set by EnableAccountAsync. A future "disable account" (UC-56) therefore can never be hit by this job.
+- F64 (default): first run one Interval after start-up (no run at start, keeps E2E tests quiet); options section "OrphanAccountCleanup" {Enabled true, Interval 01:00:00, MinimumAge 1.00:00:00, BatchSize 100}.
+- F65 (default): UC-01 compensation order: remove the User (save with CancellationToken.None, failure swallowed), then delete the account (as before); the original exception is rethrown.
+- D55: check_dispatch placeholder hits in 7c (C# generics, '< 1 ->') reviewed as false positives (D42).
