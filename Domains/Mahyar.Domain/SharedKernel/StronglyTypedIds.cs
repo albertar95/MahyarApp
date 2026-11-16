@@ -51,4 +51,64 @@ namespace Mahyar.Domain.SharedKernel
 
         public override string ToString() => Value.ToString();
     }
+
+    public readonly record struct CollectionId(Guid Value)
+    {
+        public static CollectionId New() => new(Guid.NewGuid());
+
+        public static CollectionId From(Guid value)
+        {
+            if (value == Guid.Empty)
+                throw new ArgumentException("CollectionId cannot be empty.", nameof(value));
+
+            return new CollectionId(value);
+        }
+
+        public override string ToString() => Value.ToString();
+    }
+
+    public readonly record struct BookmarkId(Guid Value)
+    {
+        public static BookmarkId New() => new(Guid.NewGuid());
+
+        public static BookmarkId From(Guid value)
+        {
+            if (value == Guid.Empty)
+                throw new ArgumentException("BookmarkId cannot be empty.", nameof(value));
+
+            return new BookmarkId(value);
+        }
+
+        public override string ToString() => Value.ToString();
+    }
+
+    public readonly record struct NoteId(Guid Value)
+    {
+        public static NoteId New() => new(Guid.NewGuid());
+
+        public static NoteId From(Guid value)
+        {
+            if (value == Guid.Empty)
+                throw new ArgumentException("NoteId cannot be empty.", nameof(value));
+
+            return new NoteId(value);
+        }
+
+        public override string ToString() => Value.ToString();
+    }
+
+    public readonly record struct HighlightId(Guid Value)
+    {
+        public static HighlightId New() => new(Guid.NewGuid());
+
+        public static HighlightId From(Guid value)
+        {
+            if (value == Guid.Empty)
+                throw new ArgumentException("HighlightId cannot be empty.", nameof(value));
+
+            return new HighlightId(value);
+        }
+
+        public override string ToString() => Value.ToString();
+    }
 }

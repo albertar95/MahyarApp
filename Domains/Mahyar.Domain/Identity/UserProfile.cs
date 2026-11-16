@@ -13,6 +13,13 @@ namespace Mahyar.Domain.Identity
         public string? Bio { get; private set; }
         public string? AvatarUrl { get; private set; }
 
+        // EF Core materialisation only.
+        private UserProfile()
+            : base(default)
+        {
+            DisplayName = null!;
+        }
+
         internal UserProfile(UserId userId, DisplayName displayName, string? bio, string? avatarUrl)
             : base(userId)
         {

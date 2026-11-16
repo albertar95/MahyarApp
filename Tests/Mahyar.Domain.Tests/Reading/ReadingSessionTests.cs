@@ -66,7 +66,7 @@ namespace Mahyar.Domain.Tests.Reading
             Assert.Equal(completedAt, session.CompletedAtUtc);
             Assert.Equal(VerseReference.Create(1, 7), session.LastPosition);
             Assert.NotNull(session.Duration);
-            Assert.Equal(TimeSpan.FromMinutes(30), session.Duration!.Value.Value);
+            Assert.Equal(TimeSpan.FromMinutes(30), session.Duration!.Value);
             Assert.IsType<ReadingSessionCompleted>(session.DomainEvents.Last());
         }
 

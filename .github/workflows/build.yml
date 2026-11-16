@@ -1,0 +1,30 @@
+name: build-and-test
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore MahyarApp.sln
+      - name: Build
+        run: dotnet build MahyarApp.sln --no-restore -c Release -warnaserror:nullable
+      - name: Build projects not yet in the solution
+        run: for p in $(git ls-files '*.csproj'); do dotnet build "$p" -c Release -warnaserror:nullable || exit 1; done
+      - name: Test
+        run: for p in $(git ls-files 'Tests/*.csproj'); do dotnet test "$p" -c Release --logger "trx;LogFileName=results.trx" --logger "console;verbosity=normal" || exit 1; done
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/TestResults/*.trx"

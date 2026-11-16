@@ -19,6 +19,16 @@ namespace Mahyar.Domain.Identity
         public UserPreferences Preferences { get; private set; }
         public UserProfile Profile { get; private set; }
 
+        // EF Core materialisation only.
+        private User()
+            : base(default)
+        {
+            Email = null!;
+            TimeZone = null!;
+            Preferences = null!;
+            Profile = null!;
+        }
+
         private User(
             UserId id,
             Email email,

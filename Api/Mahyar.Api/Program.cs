@@ -1,0 +1,129 @@
+﻿using System.Text;
+using System.Text.Json.Serialization;
+using Mahyar.Api.Endpoints;
+using Mahyar.Api.ErrorHandling;
+using Mahyar.Application.Common;
+using Mahyar.Application.Identity.Uc01RegisterUser;
+using Mahyar.Application.Identity.Uc04Login;
+using Mahyar.Application.QuranContent;
+using Mahyar.Application.QuranContent.Uc05BrowseSurahs;
+using Mahyar.Application.QuranContent.Uc06OpenSurah;
+using Mahyar.Application.QuranContent.Uc07OpenVerse;
+using Mahyar.Application.QuranContent.Uc48ImportQuranContent;
+using Mahyar.Application.Reading;
+using Mahyar.Application.Reading.Uc21CreateReadingPlan;
+using Mahyar.Application.Reading.Uc22UpdateReadingPlan;
+using Mahyar.Application.Reading.Uc23StartReadingSession;
+using Mahyar.Application.Reading.Uc24CompleteReadingSession;
+using Mahyar.Application.Reading.Uc25ViewReadingProgress;
+using Mahyar.Domain.QuranContent.Services;
+using Mahyar.Domain.Reading.Services;
+using Mahyar.Infrastructure;
+using Mahyar.Infrastructure.Tokens;
+using Mahyar.Persistence;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.IdentityModel.Tokens;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = builder.Configuration.GetConnectionString("Mahyar")
+    ?? throw new InvalidOperationException("Connection string 'Mahyar' is missing.");
+
+// JWT settings (decision D21): the signing key comes only from configuration (user-secrets in development).
+// Validate() throws InvalidOperationException at startup when a setting, such as the key, is missing or invalid.
+var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
+jwtOptions.Validate();
+
+builder.Services.AddMahyarPersistence(connectionString);
+builder.Services.AddMahyarInfrastructure(connectionString);
+builder.Services.AddMahyarTokens(jwtOptions);
+builder.Services.TryAddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+builder.Services.AddScoped<ICommandHandler<Uc01RegisterUserCommand, Uc01RegisterUserResult>, Uc01RegisterUserHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc04LoginCommand, Uc04LoginResult>, Uc04LoginHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc48ImportQuranContentCommand, Uc48ImportQuranContentResult>, Uc48ImportQuranContentHandler>();
+builder.Services.AddScoped<QuranImportService>();
+builder.Services.AddScoped<IQueryHandler<Uc05BrowseSurahsQuery, Uc05BrowseSurahsResult>, Uc05BrowseSurahsHandler>();
+builder.Services.AddScoped<IQueryHandler<Uc06OpenSurahQuery, SurahDetailDto>, Uc06OpenSurahHandler>();
+builder.Services.AddScoped<IQueryHandler<Uc07OpenVerseQuery, VerseDetailDto>, Uc07OpenVerseHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc21CreateReadingPlanCommand, Uc21CreateReadingPlanResult>, Uc21CreateReadingPlanHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc22UpdateReadingPlanCommand, Uc22UpdateReadingPlanResult>, Uc22UpdateReadingPlanHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc23StartReadingSessionCommand, Uc23StartReadingSessionResult>, Uc23StartReadingSessionHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc24CompleteReadingSessionCommand, Uc24CompleteReadingSessionResult>, Uc24CompleteReadingSessionHandler>();
+builder.Services.AddScoped<IQueryHandler<Uc25ViewReadingProgressQuery, ReadingProgressDto>, Uc25ViewReadingProgressHandler>();
+builder.Services.AddScoped<ReadingScheduleService>();
+builder.Services.AddScoped<ReadingProgressCalculator>();
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtOptions.Issuer,
+            ValidAudience = jwtOptions.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SigningKey)),
+            ClockSkew = TimeSpan.FromMinutes(1),
+            NameClaimType = "sub",
+            RoleClaimType = "role",
+        };
+
+        // 401 and 403 as ProblemDetails (ADR-003 point 4). No token or exception text is written to the response.
+        options.Events = new JwtBearerEvents
+        {
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+                await ProblemDetailsExceptionHandler.WriteProblemAsync(
+                    context.HttpContext, StatusCodes.Status401Unauthorized, "auth.unauthenticated");
+            },
+            OnForbidden = async context =>
+                await ProblemDetailsExceptionHandler.WriteProblemAsync(
+                    context.HttpContext, StatusCodes.Status403Forbidden, "auth.forbidden"),
+        };
+    });
+
+// Protected by default (ADR-003 point 5): endpoints without AllowAnonymous need an authenticated user.
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+    options.AddPolicy("ContentAdministrator", policy => policy.RequireRole("ContentAdministrator"));
+});
+
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseExceptionHandler();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapIdentityEndpoints();
+app.MapQuranEndpoints();
+app.MapContentEndpoints();
+app.MapReadingEndpoints();
+
+app.Run();
+
+// Makes the entry point visible to integration tests.
+public partial class Program { }
