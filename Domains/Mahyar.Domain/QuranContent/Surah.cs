@@ -30,6 +30,16 @@ namespace Mahyar.Domain.QuranContent
         public IReadOnlyList<Verse> Verses => _verses.AsReadOnly();
         public int NumberOfVerses => _verses.Count;
 
+        // EF Core materialisation only.
+        private Surah()
+            : base(default)
+        {
+            ArabicName = null!;
+            TransliteratedName = null!;
+            EnglishMeaning = null!;
+            Revelation = null!;
+        }
+
         private Surah(
             SurahNumber number,
             string arabicName,

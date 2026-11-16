@@ -2,6 +2,10 @@
 using Mahyar.Api.ErrorHandling;
 using Mahyar.Application.Common;
 using Mahyar.Application.Identity.Uc01RegisterUser;
+using Mahyar.Application.QuranContent;
+using Mahyar.Application.QuranContent.Uc05BrowseSurahs;
+using Mahyar.Application.QuranContent.Uc06OpenSurah;
+using Mahyar.Application.QuranContent.Uc07OpenVerse;
 using Mahyar.Infrastructure;
 using Mahyar.Persistence;
 
@@ -14,6 +18,9 @@ builder.Services.AddMahyarPersistence(connectionString);
 builder.Services.AddMahyarInfrastructure(connectionString);
 builder.Services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 builder.Services.AddScoped<ICommandHandler<Uc01RegisterUserCommand, Uc01RegisterUserResult>, Uc01RegisterUserHandler>();
+builder.Services.AddScoped<IQueryHandler<Uc05BrowseSurahsQuery, Uc05BrowseSurahsResult>, Uc05BrowseSurahsHandler>();
+builder.Services.AddScoped<IQueryHandler<Uc06OpenSurahQuery, SurahDetailDto>, Uc06OpenSurahHandler>();
+builder.Services.AddScoped<IQueryHandler<Uc07OpenVerseQuery, VerseDetailDto>, Uc07OpenVerseHandler>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
@@ -30,6 +37,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseExceptionHandler();
 app.MapIdentityEndpoints();
+app.MapQuranEndpoints();
 
 app.Run();
 

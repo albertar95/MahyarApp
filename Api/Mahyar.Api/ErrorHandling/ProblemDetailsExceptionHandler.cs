@@ -29,6 +29,7 @@ namespace Mahyar.Api.ErrorHandling
             var (status, code) = exception switch
             {
                 ValidationException validation => (StatusCodes.Status400BadRequest, validation.Code),
+                BadHttpRequestException => (StatusCodes.Status400BadRequest, "validation.invalid_request"),
                 ArgumentException => (StatusCodes.Status400BadRequest, "validation.invalid_argument"),
                 ConflictException conflict => (StatusCodes.Status409Conflict, conflict.Code),
                 InvalidOperationException => (StatusCodes.Status409Conflict, "conflict.invalid_operation"),

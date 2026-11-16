@@ -18,6 +18,17 @@ namespace Mahyar.Domain.QuranContent
         public PageNumber Page { get; private set; }
         public RukuNumber Ruku { get; private set; }
 
+        // EF Core materialisation only.
+        private Verse()
+            : base(default)
+        {
+            ArabicText = null!;
+            Juz = null!;
+            Hizb = null!;
+            Page = null!;
+            Ruku = null!;
+        }
+
         private Verse(
             VerseReference reference,
             string arabicText,
