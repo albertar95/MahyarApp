@@ -18,6 +18,8 @@ jobs:
         run: dotnet restore MahyarApp.sln
       - name: Build
         run: dotnet build MahyarApp.sln --no-restore -c Release -warnaserror:nullable
+      - name: Build projects not yet in the solution
+        run: for p in $(git ls-files '*.csproj'); do dotnet build "$p" -c Release -warnaserror:nullable || exit 1; done
       - name: Test
         run: dotnet test MahyarApp.sln --no-build -c Release --logger "trx;LogFileName=results.trx" --logger "console;verbosity=normal"
       - name: Upload test results
