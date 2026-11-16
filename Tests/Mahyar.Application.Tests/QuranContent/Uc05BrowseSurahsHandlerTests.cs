@@ -1,4 +1,5 @@
 ﻿using Mahyar.Application.Common;
+using Mahyar.Application.QuranContent;
 using Mahyar.Application.QuranContent.Uc05BrowseSurahs;
 
 namespace Mahyar.Application.Tests.QuranContent

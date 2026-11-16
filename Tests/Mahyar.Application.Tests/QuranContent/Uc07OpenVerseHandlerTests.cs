@@ -1,4 +1,5 @@
 ﻿using Mahyar.Application.Common;
+using Mahyar.Application.QuranContent;
 using Mahyar.Application.QuranContent.Uc07OpenVerse;
 
 namespace Mahyar.Application.Tests.QuranContent
