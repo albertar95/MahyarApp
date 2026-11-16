@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\Domains\Mahyar.Domain\Mahyar.Domain.csproj" />
+  </ItemGroup>
+
 </Project>
