@@ -6,6 +6,8 @@ using Mahyar.Api.RateLimiting;
 using Mahyar.Application.Common;
 using Mahyar.Application.Identity.Tokens;
 using Mahyar.Application.Identity.Uc01RegisterUser;
+using Mahyar.Application.Identity.Uc02UpdateProfile;
+using Mahyar.Application.Identity.Uc03UpdatePreferences;
 using Mahyar.Application.Identity.Uc04Login;
 using Mahyar.Application.QuranContent;
 using Mahyar.Application.QuranContent.Uc05BrowseSurahs;
@@ -47,6 +49,8 @@ builder.Services.AddScoped<ICommandHandler<Uc01RegisterUserCommand, Uc01Register
 builder.Services.AddScoped<ICommandHandler<Uc04LoginCommand, Uc04LoginResult>, Uc04LoginHandler>();
 builder.Services.AddScoped<ICommandHandler<RefreshAccessTokenCommand, RefreshAccessTokenResult>, RefreshAccessTokenHandler>();
 builder.Services.AddScoped<ICommandHandler<LogoutCommand, LogoutResult>, LogoutHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc02UpdateProfileCommand, Uc02UpdateProfileResult>, Uc02UpdateProfileHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc03UpdatePreferencesCommand, Uc03UpdatePreferencesResult>, Uc03UpdatePreferencesHandler>();
 builder.Services.AddScoped<ICommandHandler<Uc48ImportQuranContentCommand, Uc48ImportQuranContentResult>, Uc48ImportQuranContentHandler>();
 builder.Services.AddScoped<QuranImportService>();
 builder.Services.AddScoped<IQueryHandler<Uc05BrowseSurahsQuery, Uc05BrowseSurahsResult>, Uc05BrowseSurahsHandler>();
@@ -136,6 +140,7 @@ app.MapIdentityEndpoints();
 app.MapQuranEndpoints();
 app.MapContentEndpoints();
 app.MapReadingEndpoints();
+app.MapUserEndpoints();
 
 app.Run();
 

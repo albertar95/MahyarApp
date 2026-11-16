@@ -36,6 +36,8 @@ namespace Mahyar.Infrastructure
                 .AddRoles<IdentityRole<Guid>>()
                 .AddEntityFrameworkStores<MahyarIdentityDbContext>();
 
+            services.AddScoped<IPasswordValidator<MahyarAccount>>(_ => new CommonPasswordValidator());
+
             services.AddScoped<IAccountGateway, AccountGateway>();
 
             // refresh tokens (ADR-002 point 5, F53, F55)

@@ -64,3 +64,5 @@ Sprint 6 result: 7/7 accepted, CI green on 9b92e42 (Domain 81, Application 85, P
 | 7C | T45 | Sonnet Medium | 100,001 | 52 s |
 
 Sprint 7a result: 6/6 accepted, CI green on 74b2b18 (Domain 94, Application 85, Persistence 28, Infrastructure 20, Api 14 = 241 tests). 3 launches as planned. No stray scheduled tasks.
+| 7b-L1 | T46,T47,T48,T49 | Haiku Medium | 154,456 | 136 s |
+| 7b-L2 | T51,T50 (+2 revisions: D48, D49) | Sonnet Medium | 342,151 (3 runs) | 428 s |
