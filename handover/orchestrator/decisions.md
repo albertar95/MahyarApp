@@ -45,3 +45,19 @@ See checkpoint message Q1–Q5.
 
 ## Calibration log
 (none yet)
+
+## Session 2026-11-16 (GitHub, branch orchestrator/sprint-3-4)
+- D13: User: "همه سوالا پیشنهاد خودت شروع کن" — accepted all recommendations: (1) work on new branch orchestrator/sprint-3-4 + PR to master; (2) GitHub Actions build+test workflow added (.github/workflows/build.yml) — CI is now the runnable VALIDATION for C# (replaces D3 user builds); (3) T08 Q1/Q2 answered as F14/F15; (4) F9-F12 and ADR-001..004 proposals confirmed, incl. compensation in UC-01, separate IdentityDbContext, Uc01RegisterUser naming, 30-day grace, proposed security numbers; (5) sprint 4 builds the UC-48 import pipeline with a small test fixture only; real Quran data after the owner confirms a licence.
+- D14: First CI run found 1 compile error from sprint 1 (ReadingSessionTests.cs:69 `Duration!.Value.Value`, ReadingDuration is a class). Minor fix by orchestrator (1 line). CI then green: 33/33 tests.
+- D15: Orchestrator tool scripts are not in the synced skill folder; pre-dispatch and return checks done by hand plus /home/claude/orch/checks/static.py; write scope checked with `git status`. Git commits are the backups (PR5 replaced: sub-agents write into the clone; orchestrator commits after review).
+- D16: Sprint 3 = T08, T12, T13, T19 (new: Infrastructure identity, needed by ADR-002 for UC-01), T15, T14 (absorbs T16: adds new projects to sln + migration instructions). Output folders count as one changed file each for the 3-file limit.
+- F13 (default, confirm): ASP.NET Identity tables in schema "auth" (ADR-002 proposed "identity", which ADR-001 also proposed for the domain User); domain schemas stay identity/reading/quran. Avoids a migrations-history clash.
+- F14 (=T08 Q1, confirmed by D13): Recalculate: Deadline null -> same ArgumentException as Generate; fromDate == Deadline allowed (one slot holds all remaining verses); fromDate > Deadline -> InvalidOperationException "The goal deadline has passed."
+- F15 (=T08 Q2, confirmed by D13): Recalculate: current position before Target start -> schedule the whole target; at or after Target end -> empty list; inside -> verses strictly after it.
+- F16 (default, confirm): Domain events are read from the change tracker by reflection over Entity<TId> (ADR-001 option "reflection fallback"); no Domain change.
+- F17 (default, confirm): Application errors: ValidationException(code) : ArgumentException -> 400; ConflictException(code) : InvalidOperationException -> 409; NotFoundException(code) -> 404 (ADR-003 point 4).
+- F18 (default, confirm): JWT/token service and login (UC-04) are not in sprint 3; Api registers no auth handler yet. Breached-password check deferred.
+- D17: User (09:32): "سوالا همه به پیشنهاد خودت. 3 تا اسپرینت بعدی رو هم انجام بده" — approves T13 adding private EF Core constructors to User.cs and UserProfile.cs; asks to finish sprint 3 and run sprints 4, 5, 6 with recommended defaults. Stray reminder from T15's agent fired once ("unused") and is spent (one-shot); nothing left to delete.
+- F19 (default, accepted with D17): Succeeded=false with Failure=null in UC-01 -> IdentityProviderUnavailableException.
+- D18: CI builds every csproj and runs every Tests/*.csproj, so projects not yet in the sln are still compiled and tested.
+- D19: T13 F1 accepted as a defect in my brief (Type B): the unit of work collects events from every tracked entity, not only Added/Modified/Deleted (UserProfileUpdated is raised on an Unchanged User). Minor fix by orchestrator in UnitOfWork.cs. T13 F2-F5 accepted (UserProfile own table per brief; converters via Create factories; dispatcher registered by the Api host).

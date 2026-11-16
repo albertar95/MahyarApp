@@ -1,9 +1,9 @@
 # Handover - MahyarApp (orchestrator)
-Prompt version: Orchestrator v6.8 - Last updated: 2026-11-09 14:20 Tehran - Mode: Auto - Path: Full
+Prompt version: Orchestrator v6.8 - Last updated: 2026-11-16 08:40 Tehran (GitHub clone, branch orchestrator/sprint-3-4) -11-09 14:20 Tehran - Mode: Auto - Path: Full
 
 ## In one minute
 Last time: sprint 2 ran. T06, T07, T17, T09, T10, T11 accepted and written to E:\ (backups in handover\orchestrator\backup-sprint2\). T08 (ReadingScheduleService) BLOCKED on Q1/Q2; its draft is only in the cloud copy (proj/), not on E:\.
-Now:       sprint 2 checkpoint: waiting for Q1/Q2 answers, F9-F12 + ADR/UC flag confirmation, and the dotnet build/test output (never received for sprint 1 either).
+Now:       sprint 3 running (D13-D16). Launch 3A (T08, T12, Haiku Medium) dispatched. CI green on sprint 1-2 code (33/33).
 Next:      continue T08 with the answers (same level), then plan sprint 3 (M2, UC-01 walking skeleton) from the ADRs.
 
 ## Goal

@@ -1,0 +1,107 @@
+﻿using System.Reflection;
+using Mahyar.Application.Common;
+using Mahyar.Domain.Common;
+using Microsoft.EntityFrameworkCore;
+
+namespace Mahyar.Persistence
+{
+    /// <summary>
+    /// Saves the context, then dispatches the domain events that were raised by the saved
+    /// entities (ADR-001 point 7). Events are read from the change tracker by reflection (F16).
+    /// </summary>
+    public sealed class UnitOfWork : IUnitOfWork
+    {
+        private readonly MahyarDbContext _context;
+        private readonly IDomainEventDispatcher _dispatcher;
+
+        public UnitOfWork(MahyarDbContext context, IDomainEventDispatcher dispatcher)
+        {
+            _context = context;
+            _dispatcher = dispatcher;
+        }
+
+        public async Task SaveChangesAsync(CancellationToken cancellationToken)
+        {
+            // 1. Collect events from every tracked entity (D19): an aggregate root can stay
+            //    Unchanged while its child entity or owned value changed and raised the event.
+            var sources = new List<EventSource>();
+            var domainEvents = new List<DomainEvent>();
+
+            foreach (var entry in _context.ChangeTracker.Entries())
+            {
+                var source = EventSource.TryCreate(entry.Entity);
+                if (source is null)
+                {
+                    continue;
+                }
+
+                sources.Add(source);
+                domainEvents.AddRange(source.ReadEvents());
+            }
+
+            // 2. Save. If this throws, nothing is dispatched and no events are cleared.
+            await _context.SaveChangesAsync(cancellationToken);
+
+            // 3. Dispatch.
+            if (domainEvents.Count > 0)
+            {
+                await _dispatcher.DispatchAsync(domainEvents, cancellationToken);
+            }
+
+            // 4. Clear the events on the entities they came from.
+            foreach (var source in sources)
+            {
+                source.ClearEvents();
+            }
+        }
+
+        /// <summary>Reads and clears the events of one Entity of TId through reflection.</summary>
+        private sealed class EventSource
+        {
+            private readonly object _entity;
+            private readonly PropertyInfo _domainEvents;
+            private readonly MethodInfo _clearDomainEvents;
+
+            private EventSource(object entity, PropertyInfo domainEvents, MethodInfo clearDomainEvents)
+            {
+                _entity = entity;
+                _domainEvents = domainEvents;
+                _clearDomainEvents = clearDomainEvents;
+            }
+
+            public static EventSource? TryCreate(object entity)
+            {
+                for (var type = entity.GetType(); type is not null; type = type.BaseType)
+                {
+                    if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Entity<>))
+                    {
+                        var domainEvents = type.GetProperty("DomainEvents", BindingFlags.Public | BindingFlags.Instance);
+                        var clear = type.GetMethod("ClearDomainEvents", BindingFlags.Public | BindingFlags.Instance);
+
+                        if (domainEvents is null || clear is null)
+                        {
+                            return null;
+                        }
+
+                        return new EventSource(entity, domainEvents, clear);
+                    }
+                }
+
+                return null;
+            }
+
+            public IReadOnlyCollection<DomainEvent> ReadEvents()
+            {
+                var events = _domainEvents.GetValue(_entity) as IReadOnlyCollection<DomainEvent>;
+
+                // Copy: the entity's collection is a live view that ClearDomainEvents empties.
+                return events is null ? Array.Empty<DomainEvent>() : events.ToList();
+            }
+
+            public void ClearEvents()
+            {
+                _clearDomainEvents.Invoke(_entity, null);
+            }
+        }
+    }
+}
