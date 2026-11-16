@@ -19,6 +19,12 @@ namespace Mahyar.Domain.Reading
         public ReadingFrequency Frequency { get; }
         public DateOnly? Deadline { get; }
 
+        // EF Core materialisation only.
+        private ReadingGoal()
+        {
+            Target = null!;
+        }
+
         private ReadingGoal(ReadingRange target, ReadingFrequency frequency, DateOnly? deadline)
         {
             Target = target;
@@ -49,6 +55,11 @@ namespace Mahyar.Domain.Reading
     {
         public VerseReference? CurrentPosition { get; }
         public double PercentageComplete { get; }
+
+        // EF Core materialisation only.
+        private ReadingProgress()
+        {
+        }
 
         private ReadingProgress(VerseReference? currentPosition, double percentageComplete)
         {

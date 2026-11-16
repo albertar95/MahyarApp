@@ -74,3 +74,13 @@ See checkpoint message Q1–Q5.
 - D26: Roadmap v2.0 (risk-first replan) written; planning rules P1-P7 and owner decisions OD1-OD10. Awaiting owner approval.
 - D27: Owner (13:09) accepted roadmap v2.0 and all recommended owner decisions: OD1 yes (EF constructors on ReadingPlan/ReadingSession and the same marked pattern for later domain classes without asking); OD2 UC-55/UC-56 in MVP; OD3 local breached-password list, no external call; OD5 two-person content review; OD6 SQL Server Full-Text; OD7 in-app reminders first, push later; OD9 hosting decided later; OD10 client app as a separate project after sprint 8. OD4 (Quran/translation sources) and OD8 (recitation audio source): present options when their sprint comes. Owner asked to merge the branch to master.
 - D28: Branch orchestrator/sprint-3-4 merged to master via PR at the owner's request (2026-11-16).
+
+## Session 2026-11-16 (b) – sprint 6 rest, branch orchestrator/sprint-6
+- D29: Resumed from handover; owner asked to run sprint 6. T32 split by the 3-file limit: T32a (EF ctors ReadingPlan/ReadingSession), T32c (EF ctors ReadingGoal/ReadingProgress/ReadingRange; ADR-001 point 4 maps them as owned types, so they need parameterless ctors), T32b (Reading persistence + DI, Sonnet Medium, Ask-first). T38 placed in Mahyar.Application.Tests/Architecture and reads csproj XML (ADR-004 point 6 places it there; that project may not reference the other layers). T32a/T32c moved Haiku Low -> Haiku Medium to share launch 6B with T38.
+- D30: Launch plan: 6B Haiku Medium (T32a, T32c, T38); 6C Sonnet Medium (T32b, T39); 6D Haiku Medium (T34, T37 if decided); 6E Sonnet Medium (T35). 4 launches vs 3 planned (cost High): extra launch forced by the T32 split.
+- D31: check_dispatch placeholder hits on C# generics and spec_check hits on apostrophes in 6C reviewed as false positives (as D7).
+- F37 (default): tables reading.ReadingPlans and reading.ReadingSessions; owned-type default column names except FromSurah/FromVerse/ToSurah/ToVerse (ADR-001).
+- F38 (default): plan/session Status stored as int (like Frequency, ADR-001 point 4).
+- F39 (default): no FK from sessions to plans or to identity Users; indexes on UserId and ReadingPlanId.
+- F40 (default): IReadingProgressQueries semantics (all plans by StartDate then id; with plan id: null if not the user's; CompletedSessions per scope; Status = enum name).
+- F41 (default): no DbSet added to MahyarDbContext; repositories use Set<T>().
