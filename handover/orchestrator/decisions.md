@@ -84,3 +84,8 @@ See checkpoint message Q1–Q5.
 - F39 (default): no FK from sessions to plans or to identity Users; indexes on UserId and ReadingPlanId.
 - F40 (default): IReadingProgressQueries semantics (all plans by StartDate then id; with plan id: null if not the user's; CompletedSessions per scope; Status = enum name).
 - F41 (default): no DbSet added to MahyarDbContext; repositories use Set<T>().
+- D32: Owner (T37): generates the initial migrations locally with dotnet ef after T32 lands, and pushes; orchestrator then adds a CI check "no pending model changes". T37 leaves the sub-agent plan.
+- D33: Launch 6B accepted (T32a, T32c, T38; validation re-run exit 0, write scope PASS). T32c F1 and T38 F1-F3 accepted (no outcome change).
+- D34: T32b accepted (validation re-run exit 0, write scope PASS, mapping and F40 read model spot-checked). Flags F1-F3, F5, F7, F8 accepted. F6 (nullable id comparison) and F7 (owned VerseReference binding) to be proven by T34/T35. F4 -> F42.
+- F42 (default): StartedAtUtc/CompletedAtUtc read back with DateTimeKind.Utc via a converter in ReadingSessionConfiguration (done in T34).
+- D35: T39 accepted. Medium findings checked against cited lines: S2, S3, S4, S5 Verified; S1 Unverified (needs a parallel-login test). Fixes go to sprint 7 (roadmap). F2: ReadingProgressQueries had no independent reviewer; covered by T34/T35 tests.
