@@ -76,5 +76,5 @@ Sprint 7b result: 6/6 accepted (T46-T51), CI green on 29e59ec (272 tests). T50 a
 | T54 Application service OrphanAccountCleanup (disabled > 24 h: remove User if any, then account) | Sonnet Medium | Ask-first |
 | T55 Hosted service (hourly) + Program.cs registration + options in appsettings | Haiku Medium | Flag-and-continue |
 | T56 tests (Application + Infrastructure) for T52-T54 | Haiku Medium | Flag-and-continue |
-| 7c-L1 | T52,T53,T54 | Sonnet Medium | running | |
-| 7c-L2 | T55,T56,T57,T58 | Haiku Medium | running | |
+| 7c-L1 | T52,T53,T54 | Sonnet Medium | 103,786 | 60 s |
+| 7c-L2 | T55,T56,T57,T58 | Haiku Medium | 170,136 | 224 s |

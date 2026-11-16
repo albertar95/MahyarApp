@@ -103,6 +103,8 @@ namespace Mahyar.Application.Tests.Identity
                 throw new NotSupportedException();
 
             public void Add(User user) => throw new NotSupportedException();
+
+            public void Remove(User user) => throw new NotSupportedException("These tests do not remove users.");
         }
     }
 }

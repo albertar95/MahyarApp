@@ -15,10 +15,12 @@ namespace Mahyar.Infrastructure.Identity
     public sealed class AccountGateway : IAccountGateway
     {
         private readonly UserManager<MahyarAccount> _userManager;
+        private readonly TimeProvider _timeProvider;
 
-        public AccountGateway(UserManager<MahyarAccount> userManager)
+        public AccountGateway(UserManager<MahyarAccount> userManager, TimeProvider timeProvider)
         {
             _userManager = userManager;
+            _timeProvider = timeProvider;
         }
 
         public async Task<AccountCreationResult> CreateDisabledAccountAsync(
@@ -33,7 +35,9 @@ namespace Mahyar.Infrastructure.Identity
                 DomainUserId = userId.Value,
                 UserName = email.Value,
                 Email = email.Value,
-                IsEnabled = false
+                IsEnabled = false,
+                CreatedAtUtc = _timeProvider.GetUtcNow().UtcDateTime,
+                EnabledAtUtc = null
             };
 
             IdentityResult result;
@@ -67,6 +71,11 @@ namespace Mahyar.Infrastructure.Identity
             }
 
             account.IsEnabled = true;
+            if (account.EnabledAtUtc is null)
+            {
+                account.EnabledAtUtc = _timeProvider.GetUtcNow().UtcDateTime;
+            }
+
             var result = await _userManager.UpdateAsync(account);
             if (!result.Succeeded)
             {
@@ -87,6 +96,29 @@ namespace Mahyar.Infrastructure.Identity
             {
                 throw new InvalidOperationException("The identity account could not be deleted.");
             }
+        }
+
+        public async Task<IReadOnlyList<UserId>> ListAbandonedRegistrationsAsync(
+            DateTime createdBeforeUtc,
+            int maxCount,
+            CancellationToken cancellationToken)
+        {
+            if (maxCount < 1)
+            {
+                return new List<UserId>();
+            }
+
+            var domainUserIds = await _userManager.Users
+                .AsNoTracking()
+                .Where(account => !account.IsEnabled
+                    && account.EnabledAtUtc == null
+                    && account.CreatedAtUtc < createdBeforeUtc)
+                .OrderBy(account => account.CreatedAtUtc)
+                .Take(maxCount)
+                .Select(account => account.DomainUserId)
+                .ToListAsync(cancellationToken);
+
+            return domainUserIds.Select(UserId.From).ToList();
         }
 
         private Task<MahyarAccount?> FindByDomainUserIdAsync(UserId userId, CancellationToken cancellationToken)

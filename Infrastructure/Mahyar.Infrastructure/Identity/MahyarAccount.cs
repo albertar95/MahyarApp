@@ -11,5 +11,11 @@ namespace Mahyar.Infrastructure.Identity
         public Guid DomainUserId { get; set; }
 
         public bool IsEnabled { get; set; }
+
+        /// <summary>UTC time the account was created (disabled). Used to find abandoned registrations (ADR-002 point 3).</summary>
+        public DateTime CreatedAtUtc { get; set; }
+
+        /// <summary>UTC time the account was first enabled; null while it has never been enabled.</summary>
+        public DateTime? EnabledAtUtc { get; set; }
     }
 }

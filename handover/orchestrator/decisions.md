@@ -125,3 +125,5 @@ See checkpoint message Q1–Q5.
 - F64 (default): first run one Interval after start-up (no run at start, keeps E2E tests quiet); options section "OrphanAccountCleanup" {Enabled true, Interval 01:00:00, MinimumAge 1.00:00:00, BatchSize 100}.
 - F65 (default): UC-01 compensation order: remove the User (save with CancellationToken.None, failure swallowed), then delete the account (as before); the original exception is rethrown.
 - D55: check_dispatch placeholder hits in 7c (C# generics, '< 1 ->') reviewed as false positives (D42).
+- D56: launch 7c-L1 accepted: T52, T53, T54 return_check PASS; S3 compensation, query (F63 filter) and RunOnceAsync (F62) reviewed line by line, no flags.
+- D57: launch 7c-L2 accepted: T55-T58 return_check PASS, sprint write scope PASS. T55 flag (zero/negative Interval stops the host) fixed by orchestrator as a minor fix (2 lines: treated as disabled). T56 flags (two existing UC-01 call-list expectations now include Remove + SaveChanges, per F65) accepted. T58 flags accepted.

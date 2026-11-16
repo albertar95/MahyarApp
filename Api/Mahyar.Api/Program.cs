@@ -1,9 +1,11 @@
 ﻿using System.Text;
 using System.Text.Json.Serialization;
+using Mahyar.Api.Background;
 using Mahyar.Api.Endpoints;
 using Mahyar.Api.ErrorHandling;
 using Mahyar.Api.RateLimiting;
 using Mahyar.Application.Common;
+using Mahyar.Application.Identity.Cleanup;
 using Mahyar.Application.Identity.Tokens;
 using Mahyar.Application.Identity.Uc01RegisterUser;
 using Mahyar.Application.Identity.Uc02UpdateProfile;
@@ -49,6 +51,10 @@ builder.Services.AddScoped<ICommandHandler<Uc01RegisterUserCommand, Uc01Register
 builder.Services.AddScoped<ICommandHandler<Uc04LoginCommand, Uc04LoginResult>, Uc04LoginHandler>();
 builder.Services.AddScoped<ICommandHandler<RefreshAccessTokenCommand, RefreshAccessTokenResult>, RefreshAccessTokenHandler>();
 builder.Services.AddScoped<ICommandHandler<LogoutCommand, LogoutResult>, LogoutHandler>();
+var orphanCleanupOptions = builder.Configuration.GetSection("OrphanAccountCleanup").Get<OrphanAccountCleanupOptions>() ?? new OrphanAccountCleanupOptions();
+builder.Services.AddSingleton(orphanCleanupOptions);
+builder.Services.AddScoped<OrphanAccountCleanup>();
+builder.Services.AddHostedService<OrphanAccountCleanupHostedService>();
 builder.Services.AddScoped<ICommandHandler<Uc02UpdateProfileCommand, Uc02UpdateProfileResult>, Uc02UpdateProfileHandler>();
 builder.Services.AddScoped<ICommandHandler<Uc03UpdatePreferencesCommand, Uc03UpdatePreferencesResult>, Uc03UpdatePreferencesHandler>();
 builder.Services.AddScoped<ICommandHandler<Uc48ImportQuranContentCommand, Uc48ImportQuranContentResult>, Uc48ImportQuranContentHandler>();

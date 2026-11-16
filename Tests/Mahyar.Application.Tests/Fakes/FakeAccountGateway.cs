@@ -29,6 +29,21 @@ namespace Mahyar.Application.Tests.Fakes
         /// <summary>The exception returned as a faulted task when ThrowOnDelete is on.</summary>
         public Exception DeleteException { get; } = new InvalidOperationException("The account could not be deleted.");
 
+        /// <summary>Ids returned by ListAbandonedRegistrationsAsync, in order. At most maxCount are returned.</summary>
+        public List<UserId> AbandonedIds { get; } = new List<UserId>();
+
+        /// <summary>The createdBeforeUtc argument of the last ListAbandonedRegistrationsAsync call.</summary>
+        public DateTime? LastAbandonedCutoff { get; private set; }
+
+        /// <summary>The maxCount argument of the last ListAbandonedRegistrationsAsync call.</summary>
+        public int? LastAbandonedMaxCount { get; private set; }
+
+        /// <summary>Ids of accounts whose DeleteAccountAsync call did not throw, in call order.</summary>
+        public List<UserId> DeletedUserIds { get; } = new List<UserId>();
+
+        /// <summary>Ids whose DeleteAccountAsync call throws DeleteException.</summary>
+        public HashSet<UserId> ThrowOnDeleteFor { get; } = new HashSet<UserId>();
+
         public UserId? CreatedUserId { get; private set; }
 
         public Email? CreatedEmail { get; private set; }
@@ -57,11 +72,26 @@ namespace Mahyar.Application.Tests.Fakes
             return ThrowOnEnable ? Task.FromException(EnableException) : Task.CompletedTask;
         }
 
+        public Task<IReadOnlyList<UserId>> ListAbandonedRegistrationsAsync(DateTime createdBeforeUtc, int maxCount, CancellationToken cancellationToken)
+        {
+            _calls.Add("ListAbandoned");
+            LastAbandonedCutoff = createdBeforeUtc;
+            LastAbandonedMaxCount = maxCount;
+            IReadOnlyList<UserId> ids = AbandonedIds.Take(maxCount).ToList();
+            return Task.FromResult(ids);
+        }
+
         public Task DeleteAccountAsync(UserId userId, CancellationToken cancellationToken)
         {
             _calls.Add("DeleteAccount");
             DeleteCancellationToken = cancellationToken;
-            return ThrowOnDelete ? Task.FromException(DeleteException) : Task.CompletedTask;
+            if (ThrowOnDelete || ThrowOnDeleteFor.Contains(userId))
+            {
+                return Task.FromException(DeleteException);
+            }
+
+            DeletedUserIds.Add(userId);
+            return Task.CompletedTask;
         }
     }
 }

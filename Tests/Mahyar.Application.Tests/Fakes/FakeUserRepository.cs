@@ -21,9 +21,21 @@ namespace Mahyar.Application.Tests.Fakes
 
         public List<User> Added { get; } = new List<User>();
 
+        /// <summary>Users returned by GetByIdAsync. UC-01 does not read users; the clean-up tests do.</summary>
+        public Dictionary<UserId, User> Stored { get; } = new();
+
+        /// <summary>Users passed to Remove, in call order.</summary>
+        public List<User> Removed { get; } = new List<User>();
+
+        /// <summary>When on, Remove throws InvalidOperationException instead of recording the user.</summary>
+        public bool ThrowOnRemove { get; set; }
+
+        /// <summary>Returns the stored user with this id, or null when there is none.</summary>
         public Task<User?> GetByIdAsync(UserId id, CancellationToken cancellationToken)
         {
-            throw new NotSupportedException("UC-01 does not read users by id.");
+            _calls.Add("GetById");
+            Stored.TryGetValue(id, out var user);
+            return Task.FromResult(user);
         }
 
         public Task<bool> ExistsByEmailAsync(Email email, CancellationToken cancellationToken)
@@ -37,6 +49,17 @@ namespace Mahyar.Application.Tests.Fakes
         {
             _calls.Add("Add");
             Added.Add(user);
+        }
+
+        public void Remove(User user)
+        {
+            _calls.Add("Remove");
+            if (ThrowOnRemove)
+            {
+                throw new InvalidOperationException("The user could not be removed.");
+            }
+
+            Removed.Add(user);
         }
     }
 }

@@ -41,10 +41,11 @@ namespace Mahyar.Application.Identity.Uc01RegisterUser
             if (!creation.Succeeded)
                 ThrowCreationFailure(creation);
 
+            User? user = null;
             try
             {
                 // (e) register the Domain user and save it
-                var user = User.Register(userId, email, displayName, language, timeZone);
+                user = User.Register(userId, email, displayName, language, timeZone);
                 _users.Add(user);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -53,7 +54,21 @@ namespace Mahyar.Application.Identity.Uc01RegisterUser
             }
             catch
             {
-                // (g) compensation; a failed clean-up is swallowed, the disabled account is removed later (ADR-002 point 3)
+                // (g) compensation removes the User and the identity account; a failed clean-up is swallowed
+                // and left to the periodic clean-up (ADR-002 point 3, S3)
+                if (user is not null)
+                {
+                    try
+                    {
+                        _users.Remove(user);
+                        await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+                    }
+                    catch
+                    {
+                        // swallowed by design
+                    }
+                }
+
                 try
                 {
                     await _accounts.DeleteAccountAsync(userId, CancellationToken.None);

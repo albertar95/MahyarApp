@@ -143,7 +143,9 @@ namespace Mahyar.Application.Tests.Identity
                 () => _handler.HandleAsync(ValidCommand(), CancellationToken.None));
 
             Assert.Same(_unitOfWork.SaveException, ex);
-            Assert.Equal(new[] { "ExistsByEmail", "CreateDisabledAccount", "Add", "SaveChanges", "DeleteAccount" }, _calls);
+            Assert.Equal(
+                new[] { "ExistsByEmail", "CreateDisabledAccount", "Add", "SaveChanges", "Remove", "SaveChanges", "DeleteAccount" },
+                _calls);
         }
 
         [Fact]
@@ -156,8 +158,93 @@ namespace Mahyar.Application.Tests.Identity
 
             Assert.Same(_accounts.EnableException, ex);
             Assert.Equal(
-                new[] { "ExistsByEmail", "CreateDisabledAccount", "Add", "SaveChanges", "EnableAccount", "DeleteAccount" },
+                new[] { "ExistsByEmail", "CreateDisabledAccount", "Add", "SaveChanges", "EnableAccount", "Remove", "SaveChanges", "DeleteAccount" },
                 _calls);
+        }
+
+        [Fact]
+        public async Task HandleAsync_EnableFails_RemovesUserThenDeletesAccount()
+        {
+            _accounts.ThrowOnEnable = true;
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _handler.HandleAsync(ValidCommand(), CancellationToken.None));
+
+            var removeAt = _calls.IndexOf("Remove");
+            var deleteAt = _calls.IndexOf("DeleteAccount");
+            Assert.NotEqual(-1, removeAt);
+            Assert.True(removeAt < deleteAt);
+        }
+
+        [Fact]
+        public async Task HandleAsync_EnableFails_RemovesTheAddedUser()
+        {
+            _accounts.ThrowOnEnable = true;
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _handler.HandleAsync(ValidCommand(), CancellationToken.None));
+
+            var added = Assert.Single(_users.Added);
+            var removed = Assert.Single(_users.Removed);
+            Assert.Same(added, removed);
+        }
+
+        [Fact]
+        public async Task HandleAsync_EnableFails_RethrowsTheEnableException()
+        {
+            _accounts.ThrowOnEnable = true;
+
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _handler.HandleAsync(ValidCommand(), CancellationToken.None));
+
+            Assert.Same(_accounts.EnableException, ex);
+        }
+
+        [Fact]
+        public async Task HandleAsync_SaveFails_RemovesTheUnsavedUser()
+        {
+            _unitOfWork.ThrowOnSave = true;
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _handler.HandleAsync(ValidCommand(), CancellationToken.None));
+
+            Assert.Contains("Remove", _calls);
+            Assert.Single(_users.Removed);
+        }
+
+        [Fact]
+        public async Task HandleAsync_SaveFails_RethrowsTheSaveException()
+        {
+            _unitOfWork.ThrowOnSave = true;
+
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _handler.HandleAsync(ValidCommand(), CancellationToken.None));
+
+            Assert.Same(_unitOfWork.SaveException, ex);
+        }
+
+        [Fact]
+        public async Task HandleAsync_RemoveFails_StillDeletesTheAccount()
+        {
+            _accounts.ThrowOnEnable = true;
+            _users.ThrowOnRemove = true;
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _handler.HandleAsync(ValidCommand(), CancellationToken.None));
+
+            Assert.Contains("DeleteAccount", _calls);
+        }
+
+        [Fact]
+        public async Task HandleAsync_RemoveFails_RethrowsTheEnableException()
+        {
+            _accounts.ThrowOnEnable = true;
+            _users.ThrowOnRemove = true;
+
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _handler.HandleAsync(ValidCommand(), CancellationToken.None));
+
+            Assert.Same(_accounts.EnableException, ex);
         }
 
         [Fact]
