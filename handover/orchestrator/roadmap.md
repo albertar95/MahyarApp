@@ -1,39 +1,76 @@
-# Sprint roadmap – MahyarApp (v1.0, draft for approval)
+# Sprint roadmap – MahyarApp (v2.0, 2026-11-16, replanned from the risk review)
+History: v1.0 (sprints 1-2) and v1.1 (D23) are in git history of this file.
+Done: sprints 1-5 (domain, UC-01, UC-04, UC-05..07, UC-48, UC-21..25 Application+API, Personal Study domain).
 
-Step format: ID | Goal | Depends on | Outputs | Scores | Level | Policy
+## Planning rules (new in v2.0)
+- P1 Risk first: anything that can stop the app from starting, lose data or weaken security goes before new features.
+- P2 Vertical slices only: a use case is "done" only with Domain + Application + Persistence + API + tests + an end-to-end (E2E) step in CI. No more half-built slices.
+- P3 Every sprint ends with CI green (unit + E2E on SQL Server) and a merged PR to master. Small PRs, one per sprint.
+- P4 Decisions one sprint ahead: each sprint carries a short "spike/ADR" task for the next sprint's open technical choice, and owner decisions are asked before the sprint that needs them.
+- P5 Security-sensitive work (auth, tokens, admin, personal data) gets an independent Sonnet review task.
+- P6 One fresh session per sprint, resumed from handover.md. Sub-agents are banned from scheduling tools; checked after every launch.
+- P7 Max 6 tasks per sprint.
 
-## M1 – Domain green
+## Owner decisions needed (ask once, in batch, now)
+| ID | Decision | Needed by |
+|---|---|---|
+| OD1 | EF constructors on ReadingPlan/ReadingSession, and the same pattern for later domain classes without asking | Sprint 6 |
+| OD2 | UC-55/UC-56 (personal data export/delete) in MVP? | Sprint 7 |
+| OD3 | Breached-password check: local list (no external call) or HIBP k-anonymity API (external service) | Sprint 7 |
+| OD4 | Real Quran text source + licence (e.g. Tanzil) and translation sources + licences | Sprint 9 |
+| OD5 | Content review: one admin or two-person (author + reviewer) | Sprint 9 |
+| OD6 | Search engine: SQL Server Full-Text vs separate engine | Sprint 11 (spike in 10) |
+| OD7 | Reminder delivery channel (push / email / in-app) and background job host | Sprint 12 (spike in 11) |
+| OD8 | Recitation audio source/licence and hosting | Sprint 12 |
+| OD9 | Hosting target (F12) and environments | Sprint 13 (start pipeline earlier if known) |
+| OD10 | Client app (web/mobile): separate project, timing | any time; API contract frozen after sprint 8 |
 
-### Sprint 1 – DONE pending your build/test — Tests and Reading domain fixes (cost: Medium, 2 launches, all Haiku Medium)
-Launch 1A:
-- T01 | Create xUnit test project and add to sln Test folder | – | Tests/Mahyar.Domain.Tests/Mahyar.Domain.Tests.csproj; MahyarApp.sln (MAY MODIFY) | R1 S0 C1 V1 I2 = 5 | Haiku Medium | Ask-first (edits user's sln)
-- T02 | ReadingPlan status rules + Pause/Resume/Cancel events (F2, F3) + deadline-after-StartDate check in Create/UpdateGoal (F5) | – | ReadingPlan.cs, ReadingEvents.cs (MAY MODIFY) | R1 S1 C1 V1 I1 = 5 | Haiku Medium | Ask-first (changes domain contract)
-- T03 | ReadingGoal.Create validation (F5: defined frequency, non-null target) | – | ReadingGoalAndProgress.cs (MAY MODIFY) | R1 S1 C0 V1 I1 = 4 | Haiku Medium | Ask-first
-Launch 1B (after 1A is reviewed and you have built it):
-- T04 | Tests: ReadingPlan, ReadingSession, ReadingGoal | T01-T03 | Tests/.../Reading/*.cs | R1 S0 C1 V1 I0 = 3 | Haiku Medium | Flag-and-continue
-- T05 | Tests: User, Surah (+ InternalsVisibleTo, F4) | T01 | Tests/.../Identity, QuranContent; Mahyar.Domain.csproj (MAY MODIFY) | R1 S0 C1 V1 I0 = 3 | Haiku Medium | Flag-and-continue
-Checkpoint: you run `dotnet test` and paste the result.
+## Sprint 6 – Stabilise and prove it runs (cost: Medium, 3 launches)
+- T32 Reading persistence (ReadingPlan/ReadingSession mapping, repositories, IReadingProgressQueries) – fixes the Development startup failure (unregistered dependencies) | Sonnet Medium | Ask-first | needs OD1
+- T34 Reading persistence tests (InMemory + model) | Haiku Medium
+- T35 E2E test project (WebApplicationFactory) on a SQL Server service container in CI: register -> login -> admin import fixture -> read surah -> create plan -> session -> progress; 401/403 checks; app-start test (DI ValidateOnBuild) | Sonnet Medium
+- T37 Initial EF migrations for both contexts + CI check "no pending model changes" (dotnet ef) | Haiku Medium
+- T38 Architecture tests (ADR-004 layer references, no InternalsVisibleTo, no EF/ASP.NET in Domain/Application) | Haiku Low
+- T39 Independent security review of UC-01/UC-04/JWT/admin code (T19, T27, T28) -> findings file | Sonnet Medium
+Exit: CI unit + E2E green; PR orchestrator/sprint-3-4 merged to master.
 
-### Sprint 2 – Close M1, start Phase 4 (cost: Medium, 3 launches; 7 tasks — T17 shares the Haiku Low launch, D8)
-- T06 | MVP scope freeze doc (36 UCs) | T00 | Documentations/04-Phase3/2.mvp/MvpScope.txt | R0 S0 C1 V0 I1 = 2 | Haiku Low | Flag-and-continue
-- T07 | Entities.txt drift fix (F7) | – | Entities.txt (MAY MODIFY) | R0 S1 C0 V1 I0 = 2 | Haiku Low | Ask-first (user doc)
-- T08 | ReadingScheduleService domain service + tests (UC-21, UC-22) | Sprint 1 | Reading/Services/ReadingScheduleService.cs + tests | R2 S1 C1 V1 I1 = 6 | Haiku Medium | Ask-first (schedule rules)
-- T09 | ADR-001 persistence, ADR-002 auth (F6) | – | Documentations/05-Phase4/ADR-001..002.txt | R2 S1 C1 V2 I2 = 8 | Sonnet Medium | Ask-first (interface for M2)
-- T10 | ADR-003 API style/hosting, ADR-004 solution layout | – | ADR-003..004.txt | R2 S1 C1 V2 I2 = 8 | Sonnet Medium | Ask-first
-- T17 | ReadingSession.Complete rejects completedAtUtc earlier than StartedAtUtc (+ test) — found by T04 | Sprint 1 | ReadingSession.cs (MAY MODIFY), ReadingSessionTests.cs (MAY MODIFY) | R1 S0 C0 V1 I0 = 2 | Haiku Low | Ask-first (domain contract)
-- T11 | Personal-data use cases (export, delete account) | – | Documentations/04-Phase3/1.usecases/PersonalData.txt | R1 S1 C1 V2 I1 = 6 | Sonnet Medium | Ask-first (personal data)
+## Sprint 7 – Identity hardening (before any client uses the API)
+- Refresh tokens with rotation and reuse detection (30-day / 90-day per ADR-002), logout/revoke all
+- Login rate limiting + lockout E2E; breached-password check (OD3)
+- UC-02 Update Profile, UC-03 Update Preferences (full slices)
+- Clean-up job for accounts left disabled by failed UC-01 compensation (ADR-002 grace period)
+- UC-55/UC-56 if OD2 = yes; fixes from the T39 review
+- Spike: Personal Study persistence details (none expected) / translation model draft for sprint 9
 
-## M2 – Walking skeleton (UC-01 Register User), tentative until ADRs approved
+## Sprint 8 – Personal Study vertical (UC-12..UC-19)
+- Collections + bookmarks (UC-12..15) slice; notes (UC-16..18) slice; highlights (UC-19, offsets checked against verse text) slice
+- Persistence + tests, API + E2E
+- Freeze API v1 contract (OpenAPI document committed) for client work (OD10)
 
-### Sprint 3 (cost: Medium-High, ~4 launches)
-- T12 | Application: RegisterUser command + handler, IUserRepository, IUnitOfWork | ADR-004 | Applications/Mahyar.Application/... | Haiku Medium | Ask-first, independent reviewer (pattern for all slices)
-- T13 | Persistence: EF Core DbContext, User mapping, repository | ADR-001, T12 | new Mahyar.Persistence project | Sonnet Medium (data integrity) | Ask-first
-- T14 | Api: POST /users minimal API | T12, T13 | new Mahyar.Api project | Haiku Medium | Flag-and-continue
-- T15 | Application tests for RegisterUser | T12 | Tests/Mahyar.Application.Tests | Haiku Medium | Flag-and-continue
-- T16 | Add new projects to sln + initial migration instructions | T12-T14 | MahyarApp.sln (MAY MODIFY) | Haiku Low | Ask-first
+## Sprint 9 – Real content and translations
+- Import the licensed Quran text (OD4) through UC-48, verify checksum against source
+- Translation domain + UC-49 Publish Translation with review (UC-51, OD5) + UC-08 Select Translation + UC-36 View Translation; UC-07 returns translations
+- F27 fix: clear "Quran content not imported" error in UC-21
 
-## Later (outline, planned at the sprint 3 checkpoint)
-- Sprint 4: UC-48 Quran import pipeline (admin) + seed data from an approved source; UC-05..07 read side.
-- Sprint 5: Reading plans application slice UC-21..25.
-- Sprint 6: Bookmarks & notes UC-12..19.
-- User-owned documents (not dispatched): AI citation spec (R7), content licensing list (R8).
+## Sprint 10 – Tafsir and content governance
+- UC-50 Publish Tafsir, UC-37 View Tafsir
+- UC-52 Update Content (canonical correction path with audit, the only way to change imported text)
+- UC-51 Review Content completed for all content types
+- Spike/ADR-005: search engine and Arabic/Persian text normalisation (OD6)
+
+## Sprint 11 – Search
+- UC-53 Index Quran Content (rebuild + incremental after UC-52)
+- UC-32 Keyword Search (Arabic and translation text, normalised), UC-34 Search by Topic (MVP part)
+- Spike/ADR-006: background jobs and reminder delivery (OD7)
+
+## Sprint 12 – Reminders, recitation, sharing
+- UC-42 Create Reading Reminder, UC-43 Deliver Reminder (background worker, user time zone)
+- UC-09 Play Recitation (audio metadata/URLs, OD8)
+- UC-10 Copy Verse, UC-11 Share Verse (formatted text + share link)
+
+## Sprint 13 – Release readiness
+- Localised problem titles fa/en (F22), health checks, structured logging, metrics
+- Deployment pipeline to the chosen host (OD9), secrets in the host store, backups
+- Load test on Quran read endpoints; final independent security review; owner acceptance against MvpScope.txt (36 use cases traceability table)
+
+Total remaining: 8 sprints (6-13). Sprints 9-12 can swap order if a licence or decision is late; 6-8 should not.
