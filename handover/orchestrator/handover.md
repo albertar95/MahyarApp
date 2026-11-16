@@ -1,34 +1,35 @@
 # Handover - MahyarApp (orchestrator)
-Prompt version: Orchestrator v6.8 - Last updated: 2026-11-16 ~12:30 Tehran - Mode: Auto (sub-agents) - Path: Full
-Repo: https://github.com/albertar95/MahyarApp, working branch `orchestrator/sprint-3-4` (PR to master not opened yet). CI: .github/workflows/build.yml builds every csproj and runs every Tests/*.csproj (D13, D18).
+Prompt version: Orchestrator v6.8 - Last updated: 2026-11-16 13:15 Tehran - Mode: Auto (sub-agents, cloud clone) - Path: Full
+Repo: https://github.com/albertar95/MahyarApp. All work up to sprint 6 (part) is merged to master (D28). CI: .github/workflows/build.yml builds every csproj and runs every Tests/*.csproj on .NET 8 (D13, D18). No .NET SDK in the cloud session: CI is the validation; read results through the GitHub API.
 
 ## In one minute
-Last time: sprints 3, 4 and 5 done and green in CI (UC-01 register, UC-04 login + JWT, UC-05..07 Quran reading, UC-48 import, UC-21..25 Application slice).
-Now:       sprint 6 in progress. T36 (Personal Study domain) and T33 (reading endpoints) are written in the working tree, static checks pass, NOT yet committed or CI-checked (Bash tool was unavailable). T32 waits on the owner (EF constructors on ReadingPlan/ReadingSession).
-Next:      commit T36 + T33, read CI; after the owner's answer dispatch T32 (reading persistence, Sonnet), then T34 (reading persistence tests) and T35 (CI smoke test on SQL Server); sprint 6 checkpoint; open the PR.
+Last time: sprints 3-5 done and green; sprint 6 started (T36 Personal Study domain, T33 reading endpoints, both green). Risk review -> roadmap v2.0 approved with owner decisions OD1-OD10 (D26, D27). Branch merged to master.
+Now:       stopped before the rest of sprint 6.
+Next:      new session -> create branch orchestrator/sprint-6 from master -> dispatch T32 (reading persistence, Sonnet Medium, Ask-first; EF constructors on ReadingPlan/ReadingSession approved by OD1), then T34, T35, T37, T38, T39 as in roadmap.md -> CI green -> PR -> merge.
 
 ## Goal
-Run the next sprints of MahyarApp (Quran companion, .NET 8 DDD). Owner asked (D17) for sprint 3 + three more sprints (4, 5, 6) with recommended defaults.
+Build the MahyarApp MVP backend (Quran companion, .NET 8, DDD): the 36 use cases in Documentations/04-Phase3/2.mvp/MvpScope.txt. Sprint list for the owner: handover/sprints.md.
 
 ## Where we are
-Sprint 3: T08, T12, T13, T14, T15, T19 accepted. Sprint 4: T20-T25 accepted. Sprint 5: T26-T31 accepted. Sprint 6: T36, T33 pending commit; T32, T34, T35 to do.
-Roadmap v1.1 (D23): sprint 6 = reading persistence + API + CI smoke test + Personal Study domain; bookmark/note/highlight Application + API slices move to sprint 7.
+Done: sprints 1-5 and part of sprint 6. Remaining: sprints 6 (rest) to 13, see roadmap.md v2.0.
+Known issue (top priority): in Development the API fails at start-up, because reading handlers depend on IReadingPlanRepository / IReadingSessionRepository / IReadingProgressQueries, which are not registered until T32.
 
 ## Decisions that shape the remaining work
-See decisions.md D13-D25, F13-F36. Key: branch + PR workflow; CI is the validation; ASP.NET Identity in schema auth; compensation in UC-01; Quran import only creates new surahs; Quran reading anonymous; API protected by default; JWT key only from user-secrets (Jwt:SigningKey); access tokens only (refresh later, F29).
+decisions.md D13-D28, F13-F36. Key: one branch + PR per sprint, merged when CI is green; ASP.NET Identity in schema auth, compensation in UC-01; Quran import only creates new surahs, corrections only through UC-52; Quran reading anonymous, everything else authenticated by default; JWT key only from user-secrets (Jwt:SigningKey); access tokens only until sprint 7; EF constructors marked "// EF Core materialisation only." are approved for domain classes (OD1).
 
 ## Waiting on the user
-1. EF constructors on ReadingPlan.cs / ReadingSession.cs (A: yes and same pattern later without asking, recommended).
-2. Defaults to confirm at the sprint 6 checkpoint: F27, F28-F36.
+Nothing for sprint 6. Defaults F27-F36 stand unless the owner objects. OD4 (Quran/translation sources) at sprint 9 and OD8 (recitation audio) at sprint 12: give options then.
 
-## Tasks
-Accepted: sprints 1-5 (35 tasks incl. sprint 1-2). Pending: T36, T33 (review/commit), T32, T34, T35.
+## How to run a sprint here (lessons)
+- Clone the repo into the cloud workspace, work on a sprint branch, sub-agents write into the clone; the orchestrator reviews, commits and pushes; CI result via https://api.github.com/repos/albertar95/MahyarApp/actions/runs?head_sha=<sha> and check-run annotations.
+- Briefs: standard rules block + TASK part; validation = static check script + CI. Put "never call any tool whose name contains trigger, send_later, schedule or cron" in every launch prompt (Haiku agents created 4 stray one-shot reminders before this was added).
+- Pin package versions (EF Core 8.0.11, Identity 8.0.11, JwtBearer 8.0.11, JsonWebTokens 7.1.2, Swashbuckle 6.9.0).
 
 ## Metrics so far
-Tests in CI after sprint 5: Domain 56+, Application ~70, Persistence 14, Infrastructure 6+. Escalations: 0. Questions from agents: T12 1, T28 2. Stray scheduling-tool calls by agents: 4 (all one-shot reminders spent or read-only).
+Tasks accepted: 41 (sprints 1-6 part). Escalations: 0. Agent questions: 3 (T12, T28 x2). Minor fixes by orchestrator: 4 (D14, D19, D20, T21 using). Stray scheduling calls by agents: 4.
 
 ## Files
-ledger.md, decisions.md, roadmap.md, task-board.md, briefs/ (sprint 1-2). Sprint 3-6 briefs and agent returns live in the cloud session only (/home/claude/orch); re-create from decisions.md if the session is lost.
+ledger.md, decisions.md, roadmap.md (v2.0), task-board.md, briefs/ (sprints 1-2 only; later briefs lived in the cloud session), ../sprints.md (owner-facing sprint list).
 
 ## How to resume
-Start a new session with the Orchestrator skill (v6.8 or later), attach the GitHub repo, and say: "Resume from handover/orchestrator/handover.md on branch orchestrator/sprint-3-4."
+Start a new session with the Orchestrator skill (v6.8 or later), attach the GitHub repo albertar95/MahyarApp, and say: "Resume from handover/orchestrator/handover.md and run sprint 6."

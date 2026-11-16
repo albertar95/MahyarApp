@@ -11,10 +11,10 @@ Done: sprints 1-5 (domain, UC-01, UC-04, UC-05..07, UC-48, UC-21..25 Application
 - P6 One fresh session per sprint, resumed from handover.md. Sub-agents are banned from scheduling tools; checked after every launch.
 - P7 Max 6 tasks per sprint.
 
-## Owner decisions needed (ask once, in batch, now)
+## Owner decisions (answered 2026-11-16, D27: all recommendations accepted; OD4 and OD8 options at their sprint)
 | ID | Decision | Needed by |
 |---|---|---|
-| OD1 | EF constructors on ReadingPlan/ReadingSession, and the same pattern for later domain classes without asking | Sprint 6 |
+| OD1 | EF constructors on ReadingPlan/ReadingSession, and the same pattern for later domain classes without asking (APPROVED D27) | Sprint 6 |
 | OD2 | UC-55/UC-56 (personal data export/delete) in MVP? | Sprint 7 |
 | OD3 | Breached-password check: local list (no external call) or HIBP k-anonymity API (external service) | Sprint 7 |
 | OD4 | Real Quran text source + licence (e.g. Tanzil) and translation sources + licences | Sprint 9 |
