@@ -9,6 +9,21 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          # Throwaway password for the CI-only service container; it protects nothing.
+          MSSQL_SA_PASSWORD: "Mahyar-E2E-Ci-Pa55word"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Mahyar-E2E-Ci-Pa55word -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 20s
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -21,6 +36,8 @@ jobs:
       - name: Build projects not yet in the solution
         run: for p in $(git ls-files '*.csproj'); do dotnet build "$p" -c Release -warnaserror:nullable || exit 1; done
       - name: Test
+        env:
+          ConnectionStrings__Mahyar: "Server=localhost,1433;Database=MahyarE2E;User Id=sa;Password=Mahyar-E2E-Ci-Pa55word;TrustServerCertificate=True"
         run: for p in $(git ls-files 'Tests/*.csproj'); do dotnet test "$p" -c Release --logger "trx;LogFileName=results.trx" --logger "console;verbosity=normal" || exit 1; done
       - name: Upload test results
         if: always()
