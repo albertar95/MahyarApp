@@ -9,6 +9,15 @@ namespace Mahyar.Domain.Reading.Events
     // UC-22 Update Reading Plan
     public sealed record ReadingPlanUpdated(ReadingPlanId ReadingPlanId) : DomainEvent;
 
+    // UC-22 Pause Reading Plan
+    public sealed record ReadingPlanPaused(ReadingPlanId ReadingPlanId) : DomainEvent;
+
+    // UC-22 Resume Reading Plan
+    public sealed record ReadingPlanResumed(ReadingPlanId ReadingPlanId) : DomainEvent;
+
+    // UC-22 Cancel Reading Plan
+    public sealed record ReadingPlanCancelled(ReadingPlanId ReadingPlanId, UserId UserId) : DomainEvent;
+
     // Fired when a plan's target range has been fully read.
     public sealed record ReadingGoalCompleted(ReadingPlanId ReadingPlanId, UserId UserId) : DomainEvent;
 
@@ -26,7 +35,7 @@ namespace Mahyar.Domain.Reading.Events
         ReadingPlanId? ReadingPlanId,
         VerseReference LastPosition) : DomainEvent;
 
-    // Raised alongside ReadingSessionCompleted when the session is linked to a plan.
+    // Raised by ReadingPlan.ApplyProgress when progress from a completed session is applied.
     public sealed record ReadingProgressUpdated(
         ReadingPlanId ReadingPlanId,
         ReadingProgress Progress) : DomainEvent;

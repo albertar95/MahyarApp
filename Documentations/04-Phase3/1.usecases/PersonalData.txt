@@ -1,0 +1,160 @@
+﻿# Personal Data Use Cases (Proposed)
+
+Extends: Documentations/04-Phase3/1.usecases/Usecase.txt
+
+Status of this file: proposal for owner review. It answers finding #18 (no export, retention or deletion use case). The ids UC-55 and UC-56 and the priority MVP are proposed (decision F11). Rights are written GDPR-style as a baseline (access, portability, erasure); the legal regime is not decided and is listed under Open questions. Every period or number marked "proposed" is a suggestion, not a requirement. Usecase.txt is not edited.
+
+---
+
+UC-55 — Export My Data
+
+Status: Proposed
+
+Priority: MVP
+
+Actor: User
+
+Goal: Obtain a copy of all personal data Mahyar holds about the user, in a machine-readable format.
+
+Trigger: User chooses to export their data.
+
+Preconditions:
+
+- User is authenticated.
+- User account is active or in the deletion grace period (see UC-56).
+- No other export for this user is still being prepared.
+
+Main Flow:
+
+1. User requests an export of their data.
+2. System checks that the user has no export in progress and has not exceeded the request limit.
+3. System records the request and publishes "UserDataExportRequested".
+4. System collects the user's personal data from every context that holds it: Identity (email, display name, bio, avatar URL, preferences, time zone, account creation date), Reading (reading plans, goals, progress, reading sessions) and, as they exist, Personal Study (collections, bookmarks, notes, highlights, reflections), Memorization, AI Assistant conversations and Community posts.
+5. System builds the export package: JSON files (proposed), one per context, plus a manifest that lists the files, the schema version and the creation time, compressed into one archive (proposed).
+6. System stores the package in private storage that only the system and the requesting user can reach.
+7. System notifies the user that the export is ready and gives a download link.
+8. User signs in and downloads the package.
+9. System deletes the package when the link expires.
+
+Alternative / Exception Flows:
+
+- Export already in progress → request rejected with a message that points to the running export.
+- Request limit reached (one request per 24 hours, proposed) → request rejected.
+- One context cannot be read → the export fails as a whole; the user is told to try again; no partial package is delivered.
+- Link expired (7 days after the package is ready, proposed) → user must request a new export.
+- Notification cannot be delivered → the package stays available until expiry and is shown in the user's account area.
+
+Business Rules:
+
+- A user can export only their own data.
+- The export contains personal data the user provided or that Mahyar created about the user's activity. It does not contain other people's personal data.
+- Verses and other canonical Quran content are referenced by surah and verse number only; canonical text, translations and tafsir are not copied into the export.
+- The export never contains password hashes, refresh tokens, signing keys or other security secrets of the identity account (ADR-002).
+- The format is machine-readable and documented (JSON proposed) so the user can reuse it elsewhere.
+- The download link requires the signed-in user and expires after 7 days (proposed); the package is deleted at expiry.
+- The domain event carries the user id only, never email or other personal data.
+- Exporting does not change or remove any data.
+
+Input:
+
+- Authenticated user identity
+- Export format (default JSON, proposed)
+
+Output:
+
+- Export package (archive of JSON files with a manifest)
+- Download link and its expiry time
+
+Aggregate(s):
+
+- User
+
+Domain Events:
+
+- "UserDataExportRequested"
+
+---
+
+UC-56 — Delete My Account
+
+Status: Proposed
+
+Priority: MVP
+
+Actor: User
+
+Goal: Have the account and personal data removed, with a grace period in which the user can change their mind.
+
+Trigger: User chooses to delete their account.
+
+Preconditions:
+
+- User is authenticated.
+- Account is active, with no deletion already requested.
+
+Main Flow:
+
+1. User requests deletion of the account.
+2. System explains what will be deleted and what will be kept in anonymised form, and tells the user about the grace period.
+3. User confirms the request (whether this needs a fresh authentication is an open question).
+4. System marks the account as pending deletion (soft delete) and records the date on which deletion will be carried out: 30 days after the request (proposed).
+5. System publishes "UserDeletionRequested".
+6. System revokes all refresh tokens and sign-in sessions of the identity account and stops reminders and other notifications for the user.
+7. When the grace period ends without cancellation, System deletes or anonymises the user's data as set out in the business rules.
+8. System removes the identity account (ADR-002).
+9. System removes the User and publishes "UserDeleted".
+
+Alternative / Exception Flows:
+
+- User signs in during the grace period and cancels the deletion → account becomes active again and the pending deletion date is cleared.
+- User asks for an export (UC-55) during the grace period → allowed.
+- Deletion of one context's data fails → the process stops, is retried, and "UserDeleted" is published only when every step has succeeded.
+- Account already pending deletion → new request rejected.
+
+Business Rules:
+
+- A user can delete only their own account.
+- Soft delete comes first: during the grace period (30 days, proposed) the data is kept but hidden, and the user cannot use the application except to cancel the deletion or export their data.
+- After the grace period, personal data is hard-deleted or anonymised according to this list:
+  - Deleted: email, display name, bio, avatar URL, preferences, time zone (User and UserProfile); the identity account with password hash, refresh tokens, external logins and role assignments; personal notes, reflections, highlights, bookmarks and collections; AI conversations; reminders; export packages.
+  - Anonymised: reading plans and reading sessions are cut from the user (the user id is removed and cannot be reversed) and kept only as non-attributable statistics, if the owner allows retention (see Open questions); otherwise they are deleted. Public community contributions, if any exist, are shown without author; their text follows the rules decided for the Community context.
+  - Kept: audit records of content administration actions that the law or UC-48 requires to be auditable, with the person's reference reduced to the minimum needed; backups, which expire on their normal rotation and are not restored for deleted users.
+- Canonical Quran content is never affected: Surah, Verse, translations, tafsir and every other content item are not changed, hidden or removed by account deletion, and deletion code touches only data owned by the user.
+- The identity account is a separate record from the User (ADR-002); it is removed in its own step after the domain data, and both must be gone before "UserDeleted" is published.
+- Events and logs about the deletion carry the user id only, never email or other personal data.
+- A deleted email address can be registered again as a new account with no link to the old data.
+- Hard deletion cannot be undone.
+
+Input:
+
+- Authenticated user identity
+- Confirmation
+- Re-authentication credential, only if the owner requires it
+
+Output:
+
+- Deletion request confirmation with the scheduled deletion date
+- After completion, no user data remains except what the rules above keep
+
+Aggregate(s):
+
+- User
+
+Domain Events:
+
+- "UserDeletionRequested"
+- "UserDeleted"
+
+---
+
+## Open questions
+
+1. Legal regime (F11): do Iranian personal-data rules, GDPR, or both apply to Mahyar and its users? This file uses GDPR-style rights as a baseline only. The answer may change the response times, the grace period, what must be kept, and whether the rights exist at all for all users. The owner or legal adviser must decide.
+2. Retention of anonymised reading statistics: may reading plans and sessions be kept without the user link for product statistics, and for how long? If not, they are deleted in UC-56.
+3. Does deletion need re-authentication (password or fresh sign-in), and does the export need it too?
+4. Who can request export or deletion on behalf of a deceased user (family member, executor, nobody), and what proof is needed?
+5. Are the proposed numbers acceptable: grace period 30 days, export link expiry 7 days, one export request per 24 hours?
+6. Should a cancellation of deletion publish its own event? None is proposed here.
+7. How long do backups keep deleted data, and how is this told to the user?
+8. How are content administrator audit records handled when the administrator deletes their own account?
+9. Which of these changes need Domain support (for example a pending-deletion state and the two events on User), and who approves them?

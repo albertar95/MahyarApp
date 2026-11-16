@@ -1,0 +1,99 @@
+﻿# ADR-004: Solution layout and dependency rules
+
+Status: Proposed
+Date: 2026-11-09
+
+## Context
+
+MahyarApp.sln has solution folders Src (Domain, Application, Infrastructure, Persistence, Api), Documentation and Test. Today the attached projects are Mahyar.Documentation (Documentations/), Mahyar.Domain (Domains/Mahyar.Domain), Mahyar.Application (Applications/Mahyar.Application, no source files yet) and Mahyar.Domain.Tests (Tests/Mahyar.Domain.Tests). The Infrastructure, Persistence and Api solution folders are empty. Clients planned are mobile and web (roadmap M3).
+
+Owner decisions that apply: F6 chose EF Core on SQL Server, ASP.NET Core Identity with JWT, and Minimal API (ADR-001, ADR-002, ADR-003). F10 chose plain handler interfaces in the application layer and no MediatR, which has a commercial licence since version 13. F12 (hosting) is open and does not affect the layout.
+
+Facts that shape the rules:
+
+- Project rule PR4: only Mahyar.Domain.Tests may see Domain internals. Mahyar.Domain.csproj already grants InternalsVisibleTo to that test project only.
+- Finding #11: canonical Quran text is protected by internal mutators, so Application and Persistence must never get InternalsVisibleTo.
+- Domain code references use-case ids in comments (for example UC-01, UC-21), and the handover asks to keep that traceability.
+- Scheduling logic is meant to live in a Domain Service, ReadingScheduleService, called from the application layer. The service does not exist yet.
+- The Domain folders already follow bounded contexts: Identity, QuranContent, Reading, SharedKernel and Common.
+- The handover suggests starting the application layer with one use case end to end (UC-01) to establish the pattern before scaling.
+
+## Decision
+
+Use one project per layer, arranged in the folders below, with a strict one-way dependency direction, and one command or query handler per use case.
+
+1. Projects and folders (existing and planned) mapped to the existing solution folders:
+
+   | Folder | Project | Solution folder | State |
+   |---|---|---|---|
+   | Domains/Mahyar.Domain | Mahyar.Domain | Src / Domain | exists |
+   | Applications/Mahyar.Application | Mahyar.Application | Src / Application | exists, empty |
+   | Infrastructure/Mahyar.Infrastructure | Mahyar.Infrastructure | Src / Infrastructure | to be created |
+   | Persistence/Mahyar.Persistence | Mahyar.Persistence | Src / Persistence | to be created |
+   | Api/Mahyar.Api | Mahyar.Api | Src / Api | to be created |
+   | Tests/Mahyar.Domain.Tests | Mahyar.Domain.Tests | Test | exists |
+   | Tests/Mahyar.Application.Tests | Mahyar.Application.Tests | Test | to be created |
+   | Documentations | Mahyar.Documentation | Documentation | exists |
+
+   The solution file itself is not changed by this ADR; adding the new projects to MahyarApp.sln is part of the implementation work. Further test projects (for example Persistence or Api tests) follow the rule of one test project per layer and are created when that layer has tests worth running.
+
+2. Allowed project references (an arrow means "may reference"; everything not listed is forbidden):
+
+   | Project | May reference |
+   |---|---|
+   | Mahyar.Domain | none |
+   | Mahyar.Application | Mahyar.Domain |
+   | Mahyar.Persistence | Mahyar.Application, Mahyar.Domain |
+   | Mahyar.Infrastructure | Mahyar.Application, Mahyar.Domain |
+   | Mahyar.Api | Mahyar.Application, Mahyar.Infrastructure, Mahyar.Persistence |
+   | Mahyar.Domain.Tests | Mahyar.Domain |
+   | Mahyar.Application.Tests | Mahyar.Application, Mahyar.Domain |
+
+   Mahyar.Api is the composition root: it wires Application ports to their Infrastructure and Persistence implementations in dependency injection. Persistence and Infrastructure never reference each other. Mahyar.Domain has no project and no package dependencies. Mahyar.Application has no reference to EF Core, ASP.NET Core or Identity. Mahyar.Api reaches Mahyar.Domain through Mahyar.Application, and does not reference it directly in the project file unless the compiler requires it.
+
+3. Application pattern (F10). The application layer has no mediator library. Each use case has exactly one command or one query and exactly one handler:
+   - Commands change state and implement ICommandHandler, queries only read and implement IQueryHandler. Both interfaces are small, generic in the request and the result, and asynchronous with a cancellation token.
+   - Each use case lives in its own folder inside its context, named after the use case id, for example Reading/Uc21CreateReadingPlan. Inside, the request is UcNNTitleCommand or UcNNTitleQuery, and the handler is UcNNTitleHandler (for example Uc01RegisterUserHandler). The handler carries a documentation comment that states the full id and title (for example "UC-01 Register User"), which keeps the traceability that the Domain code already has.
+   - Endpoints in Mahyar.Api call the handler interface directly. Cross-cutting behaviour (transaction scope, logging, authorisation checks) is added with hand-written decorators registered in dependency injection, not with a pipeline library.
+   - Handlers hold orchestration only: load aggregates, call domain methods and domain services, save, return a result. Business rules stay in the Domain.
+   - Expected failures that a caller can act on (such as not found) are signalled in a way that Mahyar.Api maps to ProblemDetails (ADR-003).
+
+4. Repositories. Repository interfaces (for example IUserRepository, IReadingPlanRepository, IReadingSessionRepository, ISurahRepository) are defined in Mahyar.Application, one per aggregate root, and are implemented in Mahyar.Persistence (ADR-001). Read-only query interfaces for screens that need projections are also defined in Application and implemented in Persistence. Identity ports (ADR-002) are defined in Application and implemented in Mahyar.Infrastructure. Interfaces that describe domain knowledge, such as IQuranStructure, are defined in Mahyar.Domain and implemented in Persistence.
+
+5. Domain services. ReadingScheduleService (UC-21, UC-22, finding #9) is a pure Domain class with no I/O. Handlers create it through dependency injection, pass the data it needs, and hand its result to the aggregate; the aggregate does not call the service.
+
+6. Encapsulation (PR4). Only Mahyar.Domain.Tests may see Domain internals. No other project, and in particular neither Mahyar.Application nor Mahyar.Persistence, receives InternalsVisibleTo from Mahyar.Domain (finding #11). Application tests use the public Domain API. An automated architecture test in Mahyar.Application.Tests (proposed) fails the build when a project reference breaks the table in point 2 or when an InternalsVisibleTo entry other than Mahyar.Domain.Tests appears.
+
+7. Bounded contexts. A new bounded context gets a folder of the context's name inside each layer that needs it (Domain/<Context>, Application/<Context>, Persistence/<Context>, Api endpoints for <Context>, Tests/<Context>), not a new project. A context may become its own set of projects only when it needs separate deployment (for example the AI Assistant or Search context running as its own service), and that change needs its own ADR. Code in one context's folder talks to another context only through its public Application interfaces or through domain events, never through its tables or its aggregates' internals. The shared types in SharedKernel stay small and contain only identifiers and value objects used by several contexts.
+
+8. Order of work. The first vertical slice is UC-01 Register User through all layers, so the pattern is proved before other use cases follow.
+
+## Consequences
+
+- Dependencies point inward, so the Domain and Application can be tested without a database or a web host, and each infrastructure choice (EF Core, Identity) can be replaced without touching handlers.
+- Seven projects (five source and two test projects) are more ceremony than a single project, and each new project must be added to the solution by hand. This is accepted for compile-time enforcement of the layering.
+- Because Persistence and Infrastructure cannot see each other, anything that needs both (for example the registration compensation in ADR-002) must be coordinated in an Application handler through ports.
+- One handler per use case produces many small files. Folders named by use case id make the link to Usecase.txt searchable.
+- Without a mediator, the handlers are injected into endpoints one by one; there is more wiring in Mahyar.Api, but no licence risk and no hidden dispatch.
+- Use cases UC-55 and UC-56 (personal data, proposed) will add handlers in the Identity context and need access to data of several contexts; they will depend on query ports defined in each context rather than on other contexts' tables.
+- Staying with one project per layer means all contexts rebuild together. This is acceptable until the codebase or the team grows.
+- The new Domain interface IQuranStructure and any event-reading interface need a small change in Mahyar.Domain that the owner must approve (ADR-001).
+
+## Alternatives considered
+
+- One project with folders per layer and per context (vertical slices): fewer files and no reference rules to maintain, but nothing stops a slice from calling Entity Framework or the web layer, and it does not match the solution folders that already exist.
+- One project per bounded context from the start (modular monolith with separate assemblies): the strongest context boundaries, but twelve contexts are planned and only three have code; rejected for now and allowed later by point 7.
+- Merging Mahyar.Infrastructure and Mahyar.Persistence into one project: one project fewer, but it would let identity code reach the domain DbContext (which breaks the compensation reasoning in ADR-002) and mixes two reasons to change.
+- A mediator library (MediatR or similar): common in .NET and gives pipelines for free, but F10 excludes MediatR for its commercial licence since version 13, and hand-written decorators cover the need.
+- Repository interfaces in the Domain project: classic DDD placement, and it works, but it makes the Domain know the persistence needs of use cases; the owner's brief puts them in Application.
+- One shared test project for all layers: less setup, but it blurs which layer a failure belongs to and would need references to every project; rejected in favour of one test project per layer.
+
+## Open questions
+
+- Which tool enforces the reference rules automatically (an architecture test library, a build script that reads the project files, or review only)?
+- Are the naming forms UcNNTitleHandler and UcNNTitleCommand accepted, or does the owner prefer plain names with the use case id only in folders and comments?
+- How do handlers report expected failures: exceptions, a result type, or both? This ADR leaves the form to the Application layer design but the owner may want a single rule.
+- Where do the folders Infrastructure, Persistence and Api go on disk (siblings of Domains and Applications, as proposed here), and who updates MahyarApp.sln?
+- When will Mahyar.Persistence.Tests and Mahyar.Api.Tests be created, and do they run against a real SQL Server in the build?
+- What size or deployment need would justify turning a bounded context into its own projects (point 7)? The owner may want a measurable trigger.
+- Should shared read-model projections for several contexts live in Mahyar.Application or in a dedicated reporting project?

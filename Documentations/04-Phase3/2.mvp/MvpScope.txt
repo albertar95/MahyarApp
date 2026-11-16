@@ -1,0 +1,77 @@
+﻿# Mahyar MVP Scope
+Frozen: 2026-11-09
+Source: Documentations/04-Phase3/1.usecases/Usecase.txt
+
+## In scope
+
+### Identity & User Management (4)
+- UC-01 Register User (MVP)
+- UC-02 Update User Profile (MVP)
+- UC-03 Update User Preferences (MVP)
+- UC-04 Login (MVP)
+
+### Quran Reading (7)
+- UC-05 Browse Surahs (MVP)
+- UC-06 Open Surah (MVP)
+- UC-07 Open Verse (MVP)
+- UC-08 Select Translation (MVP)
+- UC-09 Play Recitation (MVP)
+- UC-10 Copy Verse (MVP)
+- UC-11 Share Verse (MVP)
+
+### Bookmark, Notes & Personal Study (8)
+- UC-12 Bookmark Verse (MVP)
+- UC-13 Remove Bookmark (MVP)
+- UC-14 Create Collection (MVP)
+- UC-15 Move Bookmark (MVP)
+- UC-16 Add Note to Verse (MVP)
+- UC-17 Update Note (MVP)
+- UC-18 Delete Note (MVP)
+- UC-19 Highlight Verse (MVP)
+
+### Reading Plans (5)
+- UC-21 Create Reading Plan (MVP)
+- UC-22 Update Reading Plan (MVP)
+- UC-23 Start Reading Session (MVP)
+- UC-24 Complete Reading Session (MVP)
+- UC-25 View Reading Progress (MVP)
+
+### Search & Discovery (2)
+- UC-32 Keyword Search (MVP)
+- UC-34 Search by Topic (MVP / V1+)
+
+### Tafsir, Hadith & Knowledge (2)
+- UC-36 View Translation (MVP)
+- UC-37 View Tafsir (MVP)
+
+### Notifications & Reminders (2)
+- UC-42 Create Reading Reminder (MVP)
+- UC-43 Deliver Reminder (MVP)
+
+### Administration & Content (5)
+- UC-48 Import Quranic Content (MVP / Internal)
+- UC-49 Publish Translation (MVP / Internal)
+- UC-50 Publish Tafsir (MVP / Internal)
+- UC-51 Review Content (MVP / Internal)
+- UC-52 Update Content (MVP / Internal)
+
+### System / Infrastructure Use Cases (1)
+- UC-53 Index Quran Content (MVP)
+
+Total in scope: 36
+
+## Out of scope
+- Bookmark, Notes & Personal Study: 1 (V1+ 1)
+- Learning: 3 (V1+ 3)
+- Memorization: 3 (Future / V1+ 1, Future 2)
+- Search & Discovery: 2 (V1+ 2)
+- Tafsir, Hadith & Knowledge: 1 (V1+ 1)
+- AI Assistant: 3 (V1+ 3)
+- Notifications & Reminders: 1 (V1+ 1)
+- Community: 3 (Future 3)
+- System / Infrastructure Use Cases: 1 (V1+ 1)
+
+## Notes
+- "MVP / Internal" means admin or system use cases needed to run the MVP but not shown to end users.
+- UC-55 and UC-56 (personal data, being drafted) will be added if approved.
+- Change rule: any change to this list needs an owner decision recorded in handover/orchestrator/decisions.md.

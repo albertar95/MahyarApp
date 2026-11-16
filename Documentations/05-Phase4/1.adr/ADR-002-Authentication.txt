@@ -1,0 +1,85 @@
+﻿# ADR-002: Authentication
+
+Status: Proposed
+Date: 2026-11-09
+
+## Context
+
+UC-04 (Login) states that authentication is handled by the Identity infrastructure and that Domain logic must not contain password handling. UC-01 (Register User) states that sensitive authentication information must not be stored directly in the Domain, and it allows for an "Email / external identity" and for the failure of an external identity provider. The User aggregate in Mahyar.Domain therefore holds Email, TimeZone, Preferences and Profile (DisplayName, bio, avatar URL) but no credentials, tokens or provider details. Finding #17 recorded that no provider was chosen and that no infrastructure project existed to host one; the handover lists the same question as open.
+
+The owner has chosen the stack (decision F6): ASP.NET Core Identity with JWT bearer tokens, hosted in an Infrastructure project. ADR-004 names that project Mahyar.Infrastructure; it may reference Mahyar.Application and Mahyar.Domain but not Mahyar.Persistence. ADR-001 keeps the Mahyar domain data in MahyarDbContext inside Mahyar.Persistence.
+
+Other facts that matter:
+
+- The MVP has registration (UC-01), profile and preference updates (UC-02, UC-03) and login (UC-04). No use case exists yet for changing the email or the password, resetting a forgotten password, confirming an email address or logging out.
+- UC-48 names a Content Administrator actor with "required permissions", so at least two roles exist: ordinary user and content administrator.
+- Clients are mobile and web (roadmap M3). Hosting is not decided (F12), so this ADR must not assume where secrets are kept.
+- Finding #18: User holds Email and profile data, and the use cases had no retention, export or deletion rule.
+
+## Decision
+
+Use ASP.NET Core Identity for accounts and passwords and JWT bearer tokens for API access, implemented in Mahyar.Infrastructure.
+
+1. Hosting of identity code. Mahyar.Infrastructure contains the identity account class, an IdentityDbContext of its own (same SQL Server database, separate schema, own migrations history; schema name "identity" is proposed), the token service, and the implementations of identity ports that Mahyar.Application defines (for example an account gateway used by UC-01 and UC-04). The Application layer sees only those interfaces, never Identity types. Mahyar.Api registers the services with AddIdentityCore (no cookie sign-in and no default Identity UI) and with the JWT bearer authentication handler.
+
+2. Separate identity account and Domain User. The identity account (login name, normalised email, password hash, lockout state, security stamp, refresh tokens, role assignments) is a different record from the Domain User aggregate. The two are linked by UserId: the identity account stores the UserId of its User in a unique column, and the "sub" claim of every access token is that UserId. The Domain never references the identity account, and the identity account never holds profile data. Login proves who the caller is; the Domain User says what the caller has in Mahyar.
+
+3. Registration flow (UC-01). The Application handler for UC-01 creates the identity account and the Domain User with compensation, not in one transaction. The sequence is:
+   a. validate the input by building the Domain value objects (Email, DisplayName, Language, TimeZoneId); invalid input fails here with no side effects;
+   b. generate the UserId in the handler;
+   c. create the identity account for that UserId in a disabled state (cannot sign in yet) through the identity port;
+   d. call User.Register and save it through the user repository (ADR-001), which dispatches UserRegistered after the save;
+   e. enable the identity account;
+   f. if step d or e fails, delete the identity account (compensation). If that deletion itself fails, the account stays disabled and a periodic clean-up removes disabled accounts that have no User.
+   Why compensation: the identity context lives in Mahyar.Infrastructure and the domain data in Mahyar.Persistence, and ADR-004 forbids Infrastructure from referencing Persistence, so the two cannot share an EF Core transaction without breaking the layering. A distributed transaction would add operational weight and does not work with an external identity provider, which UC-01 already allows. Creating the account disabled first means a failure at any point leaves no usable half-registered account. The cost is that a crash between steps can leave an orphan disabled account until clean-up runs.
+
+4. Login (UC-04). The identity port checks the credentials, then the handler loads the Domain User by UserId and refuses sign-in when no User exists (or when deletion has been requested, per the personal-data use cases). On success it issues a short-lived access token and a refresh token. The Domain emits no event for login, matching UC-04 ("None required initially").
+
+5. Tokens. Access tokens are signed JWTs validated by the API on each request. Refresh tokens are opaque random values stored only as hashes in the identity schema, rotated on every use, and revoked as a family when a used token is presented again. Claims are limited to sub (UserId), roles and standard timing claims; no email or display name goes into the token. Signing with a symmetric key is acceptable while one API both issues and validates tokens; the key comes from the host's secret store, whose kind depends on hosting (F12, ADR-003).
+
+6. Roles. Two roles are proposed: User (implicit for every account) and ContentAdministrator (for UC-48 to UC-53). Role names are proposed. Role changes are administrative actions and are not part of the MVP use cases.
+
+7. Proposed defaults (all numbers are proposals for the owner to confirm):
+   - Password minimum length: 10 characters (proposed); no forced character-class rules; a check against common or breached passwords is wanted (NIST SP 800-63B guidance), maximum length at least 64 characters (proposed).
+   - Password hashing: the ASP.NET Core Identity default hasher; no custom scheme.
+   - Lockout: 5 failed attempts (proposed), lock for 15 minutes (proposed).
+   - Access token lifetime: 15 minutes (proposed).
+   - Refresh token lifetime: 30 days (proposed), sliding with rotation, with an absolute limit of 90 days (proposed).
+   - Clock skew allowed on validation: 1 minute (proposed).
+   - Unique email: enforced both by the identity account and by the User unique index (ADR-001).
+
+8. Error handling. Authentication and authorisation failures are returned as ProblemDetails with status 401 or 403, as set out in ADR-003. Responses to failed logins and to registration of an existing email must not reveal whether an account exists more than the use case needs (UC-01 rejects an existing account; the exact wording is an open question).
+
+9. Personal data (finding #18). The identity schema holds personal data: login email, password hash, lockout and sign-in timestamps, refresh-token records and role assignments. These are in scope of the personal-data use cases being drafted in Documentations/04-Phase3/1.usecases/PersonalData.txt: UC-55 Export My Data (the export covers the identity account's non-secret data and never the password hash or tokens) and UC-56 Delete My Account (removes the identity account as a separate step, because it is a separate record, and revokes all refresh tokens at the start of the grace period). Domain events and logs must carry UserId, not email addresses. The legal regime is not decided (F11), so retention periods for identity data are not set here.
+
+## Consequences
+
+- Passwords and tokens never enter Mahyar.Domain, which satisfies UC-01 and UC-04 and keeps finding #17 closed.
+- Two records per person (identity account and User) must be kept consistent. Email appears in both: the identity account needs it to sign in, and the User holds it as a Domain value. Until a change-email use case exists, the email is written once at registration; the day it can change, both must change together or one must be the source of truth.
+- Compensation can leave orphan disabled accounts, so a clean-up job and its monitoring are required work. Registration needs tests for each failure point.
+- Mahyar.Application needs identity ports (account creation, credential check, token issue, account removal, token revocation); they must be designed in the Application layer so that Infrastructure can change without touching handlers.
+- A short access-token life limits the damage of a stolen token, but a revoked or deleted user keeps access for up to the remaining token life unless the API also checks account status. The owner must accept that window or pay the cost of a check per request.
+- Using Identity makes the user store a SQL Server table set the team operates and patches itself, including password reset mail and email confirmation once they are added.
+- If an external identity provider is chosen later, the ports in Mahyar.Application stay and only Mahyar.Infrastructure is replaced; compensation already assumes a separate system.
+
+## Alternatives considered
+
+- Hosted identity provider such as Keycloak, Microsoft Entra ID or Auth0: removes password storage and offers social login and multi-factor out of the box, but adds an external service and its cost and availability, and the owner chose in-house Identity (F6); kept as a migration path behind the ports.
+- OpenIddict or another self-hosted OpenID Connect server: standards-based tokens and flows for several clients, but more setup than needed for one API and two first-party clients at MVP.
+- Duende IdentityServer: mature OpenID Connect server, but it requires a commercial licence for many uses; rejected for cost at this stage.
+- ASP.NET Core 8 built-in Identity API endpoints (MapIdentityApi) with bearer tokens: very little code, but the tokens are opaque and proprietary, and the endpoint set and error format are fixed; rejected because the roles, claims and ProblemDetails shape in ADR-003 need control.
+- Adding the password hash and tokens to the Domain User aggregate: simplest storage, but it violates UC-01 and UC-04 and mixes security data with the domain; rejected.
+- One transaction across identity and domain data (shared connection, or distributed transaction): stronger atomicity, but it needs Infrastructure and Persistence to share a connection (breaking ADR-004) or needs distributed transaction support, and it fails for an external provider; rejected in favour of compensation.
+- Cookie-based authentication for the web client: simple for browsers, but the mobile client needs tokens anyway; two schemes would double the testing.
+
+## Open questions
+
+- Confirm or change each proposed number: password minimum length, lockout threshold and duration, access token lifetime, refresh token lifetimes, clock skew.
+- Is email confirmation required before the first login, and who sends the mail (depends on the Notification context and the hosting choice)?
+- Are external logins (Google, Apple and similar) wanted in the MVP, given that UC-01 mentions "Email / external identity"?
+- Which use cases will cover change of email, change of password, forgotten password and logout, and who writes them?
+- Where are signing keys and secrets stored, and how are they rotated (depends on hosting, F12)?
+- Is a window of up to the remaining access-token life acceptable after an account is disabled or deleted, or must the API check account status on every request?
+- Which user is allowed to act as ContentAdministrator, how are the first administrators created, and is multi-factor authentication required for them?
+- Should the registration response reveal that an email already exists, or hide it at the cost of a less helpful message?
+- How long are identity records (sign-in timestamps, refresh-token history) kept? This depends on the legal regime (F11).

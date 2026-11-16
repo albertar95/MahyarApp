@@ -80,6 +80,10 @@ namespace Mahyar.Domain.Reading
             if (Status == ReadingSessionStatus.Completed)
                 throw new InvalidOperationException("This reading session has already been completed.");
 
+            // UC-24: completion cannot precede the start.
+            if (completedAtUtc < StartedAtUtc)
+                throw new ArgumentException("A session cannot complete before it started.", nameof(completedAtUtc));
+
             Status = ReadingSessionStatus.Completed;
             LastPosition = lastPosition;
             CompletedAtUtc = completedAtUtc;
