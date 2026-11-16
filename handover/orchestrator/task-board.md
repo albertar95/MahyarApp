@@ -66,3 +66,13 @@ Sprint 6 result: 7/7 accepted, CI green on 9b92e42 (Domain 81, Application 85, P
 Sprint 7a result: 6/6 accepted, CI green on 74b2b18 (Domain 94, Application 85, Persistence 28, Infrastructure 20, Api 14 = 241 tests). 3 launches as planned. No stray scheduled tasks.
 | 7b-L1 | T46,T47,T48,T49 | Haiku Medium | 154,456 | 136 s |
 | 7b-L2 | T51,T50 (+2 revisions: D48, D49) | Sonnet Medium | 342,151 (3 runs) | 428 s |
+
+Sprint 7b result: 6/6 accepted (T46-T51), CI green on 29e59ec (272 tests). T50 and T51 each needed one revision caused by the brief (D48, D49), not counted as attempts. First-try passes: Haiku Medium 4/4, Sonnet Medium 0/2 (brief defects).
+
+## Sprint 7c plan (proposed, needs approval)
+| Task | Level | Policy |
+| T52 MahyarAccount.CreatedAtUtc, AccountGateway sets it, IAccountGateway lists stale disabled accounts | Sonnet Medium | Ask-first |
+| T53 IUserRepository.Remove, UserRepository, UC-01 compensation removes the saved User (S3) | Sonnet Medium | Ask-first |
+| T54 Application service OrphanAccountCleanup (disabled > 24 h: remove User if any, then account) | Sonnet Medium | Ask-first |
+| T55 Hosted service (hourly) + Program.cs registration + options in appsettings | Haiku Medium | Flag-and-continue |
+| T56 tests (Application + Infrastructure) for T52-T54 | Haiku Medium | Flag-and-continue |
