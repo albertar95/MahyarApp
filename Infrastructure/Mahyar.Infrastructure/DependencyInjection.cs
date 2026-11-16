@@ -1,8 +1,11 @@
 ﻿using Mahyar.Application.Identity;
+using Mahyar.Application.Identity.Tokens;
 using Mahyar.Infrastructure.Identity;
+using Mahyar.Infrastructure.Identity.RefreshTokens;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Mahyar.Infrastructure
 {
@@ -34,6 +37,11 @@ namespace Mahyar.Infrastructure
                 .AddEntityFrameworkStores<MahyarIdentityDbContext>();
 
             services.AddScoped<IAccountGateway, AccountGateway>();
+
+            // refresh tokens (ADR-002 point 5, F53, F55)
+            services.TryAddSingleton(TimeProvider.System);
+            services.TryAddSingleton(new RefreshTokenOptions());
+            services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 
             return services;
         }

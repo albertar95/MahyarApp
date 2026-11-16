@@ -13,9 +13,15 @@ namespace Mahyar.Api.Tests
         private readonly string _connectionString;
         private readonly string _signingKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 
-        public MahyarApiFactory(string connectionString)
+        private readonly IReadOnlyDictionary<string, string> _extraSettings;
+
+        /// <summary>
+        /// Settings that override the defaults below, for a test that needs its own configuration (for example a low rate limit).
+        /// </summary>
+        public MahyarApiFactory(string connectionString, IReadOnlyDictionary<string, string>? extraSettings = null)
         {
             _connectionString = connectionString;
+            _extraSettings = extraSettings ?? new Dictionary<string, string>();
         }
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -25,6 +31,14 @@ namespace Mahyar.Api.Tests
             builder.UseSetting("Jwt:SigningKey", _signingKey);
             builder.UseSetting("Jwt:Issuer", "mahyar-api-tests");
             builder.UseSetting("Jwt:Audience", "mahyar-clients-tests");
+
+            // F56: a high limit so the many requests of the shared end-to-end tests are never rate limited.
+            builder.UseSetting("RateLimiting:Identity:PermitLimit", "1000");
+
+            foreach (var setting in _extraSettings)
+            {
+                builder.UseSetting(setting.Key, setting.Value);
+            }
 
             builder.UseDefaultServiceProvider(options =>
             {

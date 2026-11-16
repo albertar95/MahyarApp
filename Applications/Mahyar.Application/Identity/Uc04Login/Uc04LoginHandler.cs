@@ -2,6 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mahyar.Application.Common;
+using Mahyar.Application.Identity.Tokens;
 using Mahyar.Domain.SharedKernel;
 
 namespace Mahyar.Application.Identity.Uc04Login
@@ -18,12 +19,14 @@ namespace Mahyar.Application.Identity.Uc04Login
         private readonly IAuthenticationGateway _authentication;
         private readonly IUserRepository _users;
         private readonly IAccessTokenIssuer _tokens;
+        private readonly IRefreshTokenService _refreshTokens;
 
-        public Uc04LoginHandler(IAuthenticationGateway authentication, IUserRepository users, IAccessTokenIssuer tokens)
+        public Uc04LoginHandler(IAuthenticationGateway authentication, IUserRepository users, IAccessTokenIssuer tokens, IRefreshTokenService refreshTokens)
         {
             _authentication = authentication;
             _users = users;
             _tokens = tokens;
+            _refreshTokens = refreshTokens;
         }
 
         public async Task<Uc04LoginResult> HandleAsync(Uc04LoginCommand command, CancellationToken cancellationToken)
@@ -49,11 +52,12 @@ namespace Mahyar.Application.Identity.Uc04Login
             if (user is null)
                 throw InvalidCredentials();
 
-            // (4) issue the access token; refresh tokens come in a later sprint (F29)
+            // (4) issue the access token and a new refresh token family (ADR-002 points 4 and 5)
             var token = _tokens.Issue(userId, result.Roles);
+            var refreshToken = await _refreshTokens.IssueAsync(userId, cancellationToken);
 
-            // (5) return the token
-            return new Uc04LoginResult(token.Value, token.ExpiresAtUtc, "Bearer");
+            // (5) return both tokens
+            return new Uc04LoginResult(token.Value, token.ExpiresAtUtc, "Bearer", refreshToken.Token, refreshToken.ExpiresAtUtc);
         }
 
         private static AuthenticationFailedException InvalidCredentials() =>

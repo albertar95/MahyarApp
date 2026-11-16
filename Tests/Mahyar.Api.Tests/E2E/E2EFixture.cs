@@ -26,12 +26,22 @@ namespace Mahyar.Api.Tests.E2E
         public static readonly JsonSerializerOptions Json = CreateJsonOptions();
 
         private MahyarApiFactory? _factory;
+        private string? _connectionString;
 
         /// <summary>HTTP status of the admin's import of the fixture (done once, when the fixture starts).</summary>
         public HttpStatusCode ImportStatus { get; private set; }
 
         public HttpClient CreateClient() =>
             (_factory ?? throw new InvalidOperationException("The end-to-end fixture is not running.")).CreateClient();
+
+        /// <summary>
+        /// Starts a second API host on the fixture's database with extra settings (the caller disposes it).
+        /// Used by tests that need their own configuration, such as a low rate limit.
+        /// </summary>
+        public MahyarApiFactory CreateFactory(IReadOnlyDictionary<string, string> settings) =>
+            new MahyarApiFactory(
+                _connectionString ?? throw new InvalidOperationException("The end-to-end fixture is not running."),
+                settings);
 
         public async Task InitializeAsync()
         {
@@ -46,7 +56,8 @@ namespace Mahyar.Api.Tests.E2E
                 InitialCatalog = "MahyarE2E_" + Guid.NewGuid().ToString("N"),
             };
 
-            _factory = new MahyarApiFactory(builder.ConnectionString);
+            _connectionString = builder.ConnectionString;
+            _factory = new MahyarApiFactory(_connectionString);
 
             await CreateSchemasAsync();
 
