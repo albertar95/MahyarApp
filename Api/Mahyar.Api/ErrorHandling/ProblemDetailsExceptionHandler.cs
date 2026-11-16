@@ -28,6 +28,7 @@ namespace Mahyar.Api.ErrorHandling
             // Order matters: ValidationException is an ArgumentException and ConflictException is an InvalidOperationException.
             var (status, code) = exception switch
             {
+                AuthenticationFailedException authentication => (StatusCodes.Status401Unauthorized, authentication.Code),
                 ValidationException validation => (StatusCodes.Status400BadRequest, validation.Code),
                 BadHttpRequestException => (StatusCodes.Status400BadRequest, "validation.invalid_request"),
                 ArgumentException => (StatusCodes.Status400BadRequest, "validation.invalid_argument"),
@@ -47,6 +48,16 @@ namespace Mahyar.Api.ErrorHandling
                     httpContext.Request.Path.Value);
             }
 
+            await WriteProblemAsync(httpContext, status, code, _problemDetails);
+
+            return true;
+        }
+
+        /// <summary>Writes a ProblemDetails response with the stable "code" and "traceId" members; never any exception text.</summary>
+        public static async ValueTask WriteProblemAsync(HttpContext httpContext, int status, string code, IProblemDetailsService? problemDetails = null)
+        {
+            var service = problemDetails ?? httpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
+
             var problem = new ProblemDetails
             {
                 Status = status,
@@ -57,18 +68,18 @@ namespace Mahyar.Api.ErrorHandling
             problem.Extensions["traceId"] = httpContext.TraceIdentifier;
 
             httpContext.Response.StatusCode = status;
-            await _problemDetails.WriteAsync(new ProblemDetailsContext
+            await service.WriteAsync(new ProblemDetailsContext
             {
                 HttpContext = httpContext,
                 ProblemDetails = problem,
             });
-
-            return true;
         }
 
         private static string TitleFor(int status) => status switch
         {
             StatusCodes.Status400BadRequest => "Bad Request",
+            StatusCodes.Status401Unauthorized => "Unauthorized",
+            StatusCodes.Status403Forbidden => "Forbidden",
             StatusCodes.Status404NotFound => "Not Found",
             StatusCodes.Status409Conflict => "Conflict",
             StatusCodes.Status503ServiceUnavailable => "Service Unavailable",

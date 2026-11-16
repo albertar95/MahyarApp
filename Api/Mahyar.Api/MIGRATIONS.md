@@ -59,3 +59,35 @@ Run every command from the repository root.
    ```
 
    A new email returns `201 Created` with a `Location` header and body `{"userId":"<guid>"}`. A repeated email returns `409` as `application/problem+json`.
+
+## Development secrets
+
+The JWT signing key is never committed (decision D21). In development it comes from user-secrets; the API refuses to start without it (`InvalidOperationException`: "JWT options are invalid: SigningKey."). Run from the repository root:
+
+```
+dotnet user-secrets init --project Api/Mahyar.Api
+dotnet user-secrets set "Jwt:SigningKey" "<at least 32 random characters>" --project Api/Mahyar.Api
+```
+
+Issuer, audience and token lifetime are in the `Jwt` section of `appsettings.json` (`mahyar-api`, `mahyar-clients`, `00:15:00`).
+
+Log in (UC-04) and read the `accessToken` from the response:
+
+```
+curl -i -X POST http://localhost:5000/api/v1/identity/login -H "Content-Type: application/json" -d '{"email":"ali@example.com","password":"Str0ngPassword!"}'
+```
+
+A successful login returns `200` with `{"accessToken":"...","expiresAtUtc":"...","tokenType":"Bearer"}`. Wrong credentials return `401` as `application/problem+json`.
+
+Development-only step: giving an account the `ContentAdministrator` role (needed for `POST /api/v1/content/quran/import`). Role management has no use case yet, so insert the rows by hand into the identity tables (schema `auth`). Replace `<user-id>` with the account id (`auth.AspNetUsers.Id`). Do not do this in production.
+
+```sql
+IF NOT EXISTS (SELECT 1 FROM auth.AspNetRoles WHERE NormalizedName = 'CONTENTADMINISTRATOR')
+    INSERT INTO auth.AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
+    VALUES (NEWID(), 'ContentAdministrator', 'CONTENTADMINISTRATOR', NEWID());
+
+INSERT INTO auth.AspNetUserRoles (UserId, RoleId)
+SELECT '<user-id>', Id FROM auth.AspNetRoles WHERE NormalizedName = 'CONTENTADMINISTRATOR';
+```
+
+Log in again after the insert: the role is read when the token is issued.
