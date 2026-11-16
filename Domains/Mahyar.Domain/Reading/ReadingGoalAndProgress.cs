@@ -28,6 +28,11 @@ namespace Mahyar.Domain.Reading
 
         public static ReadingGoal Create(ReadingRange target, ReadingFrequency frequency, DateOnly? deadline)
         {
+            // UC-21: a goal needs a valid target range and a known frequency.
+            ArgumentNullException.ThrowIfNull(target);
+            if (!Enum.IsDefined(frequency))
+                throw new ArgumentOutOfRangeException(nameof(frequency), frequency, "Unknown reading frequency.");
+
             return new ReadingGoal(target, frequency, deadline);
         }
 

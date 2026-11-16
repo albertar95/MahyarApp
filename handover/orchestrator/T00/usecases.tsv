@@ -1,0 +1,55 @@
+id	title	priority	context	actor
+UC-01	Register User	MVP	Identity & User Management	User
+UC-02	Update User Profile	MVP	Identity & User Management	User
+UC-03	Update User Preferences	MVP	Identity & User Management	User
+UC-04	Login	MVP	Identity & User Management	User
+UC-05	Browse Surahs	MVP	Quran Reading	User
+UC-06	Open Surah	MVP	Quran Reading	User
+UC-07	Open Verse	MVP	Quran Reading	User
+UC-08	Select Translation	MVP	Quran Reading	User
+UC-09	Play Recitation	MVP	Quran Reading	User
+UC-10	Copy Verse	MVP	Quran Reading	User
+UC-11	Share Verse	MVP	Quran Reading	User
+UC-12	Bookmark Verse	MVP	Bookmark, Notes & Personal Study	User
+UC-13	Remove Bookmark	MVP	Bookmark, Notes & Personal Study	User
+UC-14	Create Collection	MVP	Bookmark, Notes & Personal Study	User
+UC-15	Move Bookmark	MVP	Bookmark, Notes & Personal Study	User
+UC-16	Add Note to Verse	MVP	Bookmark, Notes & Personal Study	User
+UC-17	Update Note	MVP	Bookmark, Notes & Personal Study	User
+UC-18	Delete Note	MVP	Bookmark, Notes & Personal Study	User
+UC-19	Highlight Verse	MVP	Bookmark, Notes & Personal Study	User
+UC-20	Create Reflection	V1+	Bookmark, Notes & Personal Study	User
+UC-21	Create Reading Plan	MVP	Reading Plans	User
+UC-22	Update Reading Plan	MVP	Reading Plans	User
+UC-23	Start Reading Session	MVP	Reading Plans	User
+UC-24	Complete Reading Session	MVP	Reading Plans	User
+UC-25	View Reading Progress	MVP	Reading Plans	User
+UC-26	Start Learning Journey	V1+	Learning	User
+UC-27	Start Lesson	V1+	Learning	User
+UC-28	Complete Lesson	V1+	Learning	User
+UC-29	Create Memorization Plan	Future / V1+	Memorization	User
+UC-30	Complete Memorization Session	Future	Memorization	User
+UC-31	Schedule Revision	Future	Memorization	System
+UC-32	Keyword Search	MVP	Search & Discovery	User
+UC-33	Semantic Search	V1+	Search & Discovery	User
+UC-34	Search by Topic	MVP / V1+	Search & Discovery	User
+UC-35	Explore Related Content	V1+	Search & Discovery	User
+UC-36	View Translation	MVP	Tafsir, Hadith & Knowledge	User
+UC-37	View Tafsir	MVP	Tafsir, Hadith & Knowledge	User
+UC-38	View Related Hadith	V1+	Tafsir, Hadith & Knowledge	User
+UC-39	Ask Quran Question	V1+	AI Assistant	User
+UC-40	Continue AI Conversation	V1+	AI Assistant	User
+UC-41	View AI Conversation History	V1+	AI Assistant	User
+UC-42	Create Reading Reminder	MVP	Notifications & Reminders	User
+UC-43	Deliver Reminder	MVP	Notifications & Reminders	System
+UC-44	Snooze Reminder	V1+	Notifications & Reminders	User
+UC-45	Create Discussion	Future	Community	User
+UC-46	Add Comment	Future	Community	User
+UC-47	Report Content	Future	Community	User
+UC-48	Import Quranic Content	MVP / Internal	Administration & Content	Content Administrator
+UC-49	Publish Translation	MVP / Internal	Administration & Content	Content Administrator
+UC-50	Publish Tafsir	MVP / Internal	Administration & Content	Content Administrator
+UC-51	Review Content	MVP / Internal	Administration & Content	Content Reviewer
+UC-52	Update Content	MVP / Internal	Administration & Content	Content Administrator
+UC-53	Index Quran Content	MVP	System / Infrastructure Use Cases	System
+UC-54	Generate Recommendations	V1+	System / Infrastructure Use Cases	System

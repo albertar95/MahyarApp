@@ -1,0 +1,82 @@
+﻿# ADR-003: API style and hosting
+
+Status: Proposed
+Date: 2026-11-09
+
+## Context
+
+MahyarApp has a domain layer and an empty application layer. The roadmap (M2 and M3) plans a walking skeleton that takes UC-01 Register through an API to the database, then an MVP reader used from mobile and web clients. The API must therefore serve more than one client type, and its contract (Phase 7) will outlive any single client.
+
+Decisions already taken by the owner: F6 chose ASP.NET Core Minimal API for the API, and ASP.NET Core Identity with JWT bearer tokens for authentication (ADR-002). F10 chose plain handler interfaces in the Application layer without MediatR, so endpoints call handlers directly (ADR-004). F12, the hosting target, is not decided and is not decided here.
+
+Facts from the code and documents that shape the API:
+
+- The domain signals invalid input with ArgumentException (and its subclass ArgumentOutOfRangeException) and invalid state with InvalidOperationException. There is no domain "not found" exception. Surah.GetVerse throws InvalidOperationException when a verse number does not exist, which would map to a conflict, although a missing verse is really a missing resource.
+- Domain exception messages are written in English for developers and include input values.
+- The bounded contexts with code are Identity, Quran Content and Reading. Contextes.txt lists nine more that will add endpoints later.
+- The product is Persian-oriented, the Quran text is Arabic, and there is no locale strategy yet (finding #16). Product principle 7 asks for access regardless of language; principle 10 says privacy is a trust, so error responses must not echo personal data; principle 11 asks for decisions that support maintainability.
+- The MVP scope (MvpScope.txt) includes content administration use cases (UC-48 to UC-53) that need a role-protected area.
+
+## Decision
+
+Use ASP.NET Core Minimal API on .NET 8 in Mahyar.Api, with one endpoint group per bounded context.
+
+1. Structure. Mahyar.Api is the composition root and the only project that references Mahyar.Application, Mahyar.Infrastructure and Mahyar.Persistence (ADR-004). Each bounded context has one static class that registers its endpoints on a route group (MapGroup), for example Identity, Quran and Reading. Endpoint methods stay thin: bind the request, call one ICommandHandler or IQueryHandler, map the result to an HTTP response. No business rules live in endpoints.
+
+2. Versioning. The version is part of the URL: all routes start with /api/v1. A breaking change creates /api/v2 next to it; the old version stays until its removal date is announced. The group prefix is built in one place so the number is not repeated. Per-context prefixes are proposed as /api/v1/identity, /api/v1/quran, /api/v1/reading and /api/v1/content (for the administrator functions of UC-48 to UC-53); the names are proposed.
+
+3. Format. Requests and responses are JSON (System.Text.Json, camelCase). Identifiers are sent as strings (Guids). Dates use ISO 8601; reading dates (DateOnly) are sent as plain dates. Verses are referenced as surah and verse numbers, not as storage keys.
+
+4. Errors. Every error response is ProblemDetails (application/problem+json) following RFC 9457. The API registers AddProblemDetails and a central IExceptionHandler. Each problem has the standard fields (type, title, status, detail, instance) and two extension members: a stable machine-readable "code" (for example "validation.display_name_length") and a "traceId". Exceptions map as follows:
+   - ArgumentException, including ArgumentOutOfRangeException: 400 Bad Request.
+   - InvalidOperationException: 409 Conflict.
+   - Not found: 404 Not Found. The Application layer defines a not-found signal (an exception or a result value; the form is an internal choice) that handlers use when a User, ReadingPlan, ReadingSession or Surah does not exist. Handlers must check existence before calling domain members that throw InvalidOperationException for a missing child, so that a missing verse gives 404 and not 409.
+   - Authentication failure: 401; permission failure: 403 (both as ProblemDetails, from the JWT bearer events and the authorisation handler).
+   - Any other exception: 500 with a generic problem body; details go to logs only, never to the response.
+   The raw exception message is not copied into "detail" (it is English and carries input values, which could be personal data). Instead the "code" selects a localised message.
+
+5. Authentication and authorisation. Endpoints are protected by default with the JWT bearer scheme from ADR-002; anonymous access is granted explicitly per endpoint (registration, login, public Quran reading if the owner allows it). The caller's UserId is read from the "sub" claim by the Api layer and passed to handlers as an argument; handlers never read HTTP context. The content administration group requires the ContentAdministrator role.
+
+6. Localisation (proposal). Problem titles and details are localised for fa, ar and en. The language is taken from the Accept-Language header; if absent, from the authenticated user's saved preference (UserPreferences.Language); if absent, from a configured default. Messages are kept in resource files in Mahyar.Api, keyed by the error code, with English as the fallback. Quran text and translations are content and are selected by request parameters, not by this mechanism. Right-to-left layout is a client concern and is not handled by the API.
+
+7. OpenAPI. The API publishes an OpenAPI 3 document for each version, generated from the endpoint metadata (names, tags per bounded context, produced status codes and ProblemDetails). On .NET 8 this uses Swashbuckle.AspNetCore (proposed tool); a later move to the built-in generator that arrived with .NET 9 is possible. The document is the contract for client generation and for Phase 7. Whether the document and its interactive page are public is an open question.
+
+8. Cross-cutting. CORS allows only an explicit list of client origins from configuration. Request size limits and rate limiting use the built-in ASP.NET Core middleware, with limits chosen when load is known. Request validation that is not domain validation (missing fields, malformed Guids) uses endpoint filters and returns 400 ProblemDetails with the same error codes.
+
+9. Hosting. This ADR does not choose a hosting target. The API runs on Kestrel in every option below and has no dependency on one of them. The options and their trade-offs are:
+   - Windows server with IIS, on-premise: familiar to teams that already run Windows servers and gives direct control of the data location; but the owner must run patching, backups, certificates, availability and scaling, and the setup ties deployment to Windows.
+   - Linux container (Docker image run on a single host or an orchestrator): the same image runs in development, test and production, and it fits any provider or an on-premise host; but it needs container skills and a registry, and an orchestrator adds its own operational load.
+   - Managed cloud service (a platform-as-a-service web app or a container service, with a managed SQL Server): least server administration, automatic scaling and managed backups; but it brings recurring cost, vendor dependency, and constraints from data-residency rules and from which providers the owner can use and pay for from their location, which are not assumed here.
+   The choice also decides where secrets live (ADR-002), which SQL Server edition is available (ADR-001), how migrations are applied, and how monitoring (roadmap Phase 11) is wired. It is left to the owner (F12).
+
+## Consequences
+
+- One style (Minimal API, groups per context) matches the bounded-context map and keeps endpoint code small because handlers hold the logic (ADR-004).
+- URL versioning is visible in logs, caches and client code, but a version bump touches every client route; acceptable at this size.
+- Because messages are keyed by code, clients can also localise by code themselves; the API-side messages are a convenience, not the only route.
+- The mapping of InvalidOperationException to 409 is blunt: any invariant violation inside an aggregate becomes a conflict. Handlers must therefore avoid letting "not found" conditions surface as InvalidOperationException. A test per use case should assert the status for each error path.
+- ArgumentException messages never reach the client, so developers get less text in the browser and must rely on codes and logs.
+- Minimal API does not validate request models by itself in .NET 8, so the endpoint filters must be written and tested.
+- Swashbuckle needs maintenance attention; the OpenAPI choice may be revisited when the project moves to a newer .NET release.
+- With hosting open, deployment scripts, secret storage, connection strings and monitoring cannot be designed yet; the walking skeleton (M2) can still run locally.
+
+## Alternatives considered
+
+- MVC controllers: familiar and rich in filters and model validation, but heavier for this endpoint-per-use-case style, and F6 chose Minimal API.
+- GraphQL: lets clients shape queries and could suit later search and knowledge-graph views, but adds a schema layer and caching complexity that the MVP does not need; may be reconsidered for Phase 7 queries.
+- gRPC: compact and fast for mobile, but weaker browser support (it needs gRPC-Web) and harder to debug; rejected for the first version.
+- Header or query-string versioning: keeps URLs stable, but the version is hidden from logs, links and simple tools; URL versioning was chosen.
+- A custom error envelope instead of ProblemDetails: freely shaped, but non-standard; ProblemDetails (RFC 9457) is understood by tooling and by ASP.NET Core directly.
+- Returning domain exception messages as "detail": less code, but it leaks English developer text and possibly personal data (principle 10); rejected.
+- A mediator library between endpoints and handlers: removes direct references, but F10 excludes MediatR because of its commercial licence since version 13.
+
+## Open questions
+
+- F12: where will the API be hosted (Windows IIS on-premise, Linux container, cloud, or another option), and who operates it?
+- What is the default language when neither Accept-Language nor a saved preference exists (fa, ar or en)?
+- Is the OpenAPI document and its interactive page public, restricted to development, or published to partners?
+- Which client technologies and origins will call the API (the use case document mentions Blazor and mobile clients), so that the CORS list can be defined?
+- May Quran reading endpoints (UC-05 to UC-07) be used without logging in? Product principle 7 suggests free access, but the owner must confirm.
+- What deprecation period applies to an old API version?
+- What request rate limits and size limits are acceptable for anonymous and for signed-in callers?
+- Is the OpenAPI tool (Swashbuckle, proposed) acceptable, or should another generator be used?

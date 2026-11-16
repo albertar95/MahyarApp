@@ -10,11 +10,6 @@ Quran
  └── Surah
       └── Verse
 
-Juz
-Hizb
-Page
-Ruku
-
 ### Value Objects
 
 SurahNumber
@@ -22,7 +17,10 @@ VerseNumber
 JuzNumber
 HizbNumber
 PageNumber
+RukuNumber
 RevelationInfo
+
+Note: Juz, Hizb, Page and Ruku are structural positions of a Verse, modelled as value objects (see Domains/Mahyar.Domain/SharedKernel/StructuralNumbers.cs), not as entities.
 
 ### Aggregate
 
@@ -435,10 +433,7 @@ Quran
 ├── Surah
 │ └── Verse
 │
-├── Juz
-├── Hizb
-├── Page
-└── Ruku
+└── Structural positions (JuzNumber, HizbNumber, PageNumber, RukuNumber - value objects on Verse)
 
 
 ## KNOWLEDGE

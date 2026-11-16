@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mahyar.Domain", "Domains\Ma
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mahyar.Application", "Applications\Mahyar.Application\Mahyar.Application.csproj", "{4000A4EF-7929-4B24-8DF6-822BD9055115}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Mahyar.Domain.Tests", "Tests\Mahyar.Domain.Tests\Mahyar.Domain.Tests.csproj", "{77F87412-0439-4CAC-9CA7-F82C0F4CC438}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -43,6 +45,10 @@ Global
 		{4000A4EF-7929-4B24-8DF6-822BD9055115}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4000A4EF-7929-4B24-8DF6-822BD9055115}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4000A4EF-7929-4B24-8DF6-822BD9055115}.Release|Any CPU.Build.0 = Release|Any CPU
+		{77F87412-0439-4CAC-9CA7-F82C0F4CC438}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{77F87412-0439-4CAC-9CA7-F82C0F4CC438}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{77F87412-0439-4CAC-9CA7-F82C0F4CC438}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{77F87412-0439-4CAC-9CA7-F82C0F4CC438}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -56,6 +62,7 @@ Global
 		{F35D7662-1215-43C7-B995-54E1742F85A9} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{A7054199-086B-416D-835C-D45E90EAED1D} = {7BA398CB-20AD-4E71-B167-CA95F21BD72D}
 		{4000A4EF-7929-4B24-8DF6-822BD9055115} = {DE49BA26-CA55-4551-A2BF-21FBEC9CA52C}
+		{77F87412-0439-4CAC-9CA7-F82C0F4CC438} = {9978C971-630B-4FA3-B52C-ECD628A07B35}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {ECEB4A38-5E5A-49CC-B675-C4B908718985}

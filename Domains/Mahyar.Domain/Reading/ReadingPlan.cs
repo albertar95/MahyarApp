@@ -48,6 +48,8 @@ namespace Mahyar.Domain.Reading
             ReadingGoal goal,
             DateOnly startDate)
         {
+            EnsureDeadlineAfterStart(goal, startDate, "goal");
+
             var plan = new ReadingPlan(id, userId, goal, startDate);
 
             plan.RaiseDomainEvent(new ReadingPlanCreated(id, userId));
@@ -59,23 +61,45 @@ namespace Mahyar.Domain.Reading
         /// (typically produced by ReadingScheduleService) rather than computed here.</summary>
         public void UpdateGoal(ReadingGoal newGoal)
         {
-            EnsureNotCompleted();
+            EnsureModifiable();
+            EnsureDeadlineAfterStart(newGoal, StartDate, "newGoal");
 
             Goal = newGoal;
 
             RaiseDomainEvent(new ReadingPlanUpdated(Id));
         }
 
+        /// <summary>UC-22 — Pause Reading Plan. Only an active plan can be paused.</summary>
         public void Pause()
         {
-            EnsureNotCompleted();
+            if (Status != ReadingPlanStatus.Active)
+                throw new InvalidOperationException("Only an active reading plan can be paused.");
+
             Status = ReadingPlanStatus.Paused;
+
+            RaiseDomainEvent(new ReadingPlanPaused(Id));
         }
 
+        /// <summary>UC-22 — Resume Reading Plan. Only a paused plan can be resumed.</summary>
         public void Resume()
         {
-            EnsureNotCompleted();
+            if (Status != ReadingPlanStatus.Paused)
+                throw new InvalidOperationException("Only a paused reading plan can be resumed.");
+
             Status = ReadingPlanStatus.Active;
+
+            RaiseDomainEvent(new ReadingPlanResumed(Id));
+        }
+
+        /// <summary>UC-22 — Cancel Reading Plan. Allowed from Active or Paused; Cancelled is terminal.</summary>
+        public void Cancel()
+        {
+            if (Status is not (ReadingPlanStatus.Active or ReadingPlanStatus.Paused))
+                throw new InvalidOperationException("Only an active or paused reading plan can be cancelled.");
+
+            Status = ReadingPlanStatus.Cancelled;
+
+            RaiseDomainEvent(new ReadingPlanCancelled(Id, UserId));
         }
 
         /// <summary>
@@ -86,7 +110,7 @@ namespace Mahyar.Domain.Reading
         /// </summary>
         public void ApplyProgress(ReadingProgress progress)
         {
-            EnsureNotCompleted();
+            EnsureModifiable();
 
             Progress = progress;
 
@@ -99,10 +123,16 @@ namespace Mahyar.Domain.Reading
             }
         }
 
-        private void EnsureNotCompleted()
+        private void EnsureModifiable()
         {
-            if (Status == ReadingPlanStatus.Completed)
-                throw new InvalidOperationException("A completed reading plan cannot be modified.");
+            if (Status is ReadingPlanStatus.Completed or ReadingPlanStatus.Cancelled)
+                throw new InvalidOperationException("A completed or cancelled reading plan cannot be modified.");
+        }
+
+        private static void EnsureDeadlineAfterStart(ReadingGoal goal, DateOnly startDate, string paramName)
+        {
+            if (goal.Deadline is { } deadline && deadline <= startDate)
+                throw new ArgumentException("The goal deadline must be after the plan start date.", paramName);
         }
     }
 }
