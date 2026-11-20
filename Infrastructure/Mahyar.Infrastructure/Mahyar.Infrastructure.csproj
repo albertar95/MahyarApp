@@ -20,4 +20,8 @@
     <ProjectReference Include="..\..\Applications\Mahyar.Application\Mahyar.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Identity\Passwords\common-passwords.txt" LogicalName="Mahyar.Infrastructure.Identity.CommonPasswords.txt" />
+  </ItemGroup>
+
 </Project>

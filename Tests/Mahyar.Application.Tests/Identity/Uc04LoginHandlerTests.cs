@@ -1,7 +1,9 @@
 ﻿using System;
 using Mahyar.Application.Common;
 using Mahyar.Application.Identity;
+using Mahyar.Application.Identity.Tokens;
 using Mahyar.Application.Identity.Uc04Login;
+using Mahyar.Application.Tests.Identity.Tokens;
 using Mahyar.Domain.SharedKernel;
 
 namespace Mahyar.Application.Tests.Identity
@@ -13,13 +15,14 @@ namespace Mahyar.Application.Tests.Identity
 
         private readonly List<string> _calls = new List<string>();
         private readonly Uc04Fakes _fakes;
+        private readonly FakeRefreshTokenService _refreshTokens = new FakeRefreshTokenService();
         private readonly Uc04LoginHandler _handler;
 
         public Uc04LoginHandlerTests()
         {
             _fakes = new Uc04Fakes(_calls);
             _fakes.Stored.Add(Uc04Fakes.CreateUser(Uc04Fakes.KnownUserId));
-            _handler = new Uc04LoginHandler(_fakes, _fakes, _fakes);
+            _handler = new Uc04LoginHandler(_fakes, _fakes, _fakes, _refreshTokens);
         }
 
         private static Uc04LoginCommand ValidCommand() => new("ali@example.com", "P@ssw0rd!");
@@ -40,6 +43,29 @@ namespace Mahyar.Application.Tests.Identity
             Assert.Equal("token-value", result.AccessToken);
             Assert.Equal(new DateTime(2026, 1, 1, 0, 15, 0, DateTimeKind.Utc), result.ExpiresAtUtc);
             Assert.Equal("Bearer", result.TokenType);
+        }
+
+        [Fact]
+        public async Task Login_success_returns_the_refresh_token_and_its_expiry_issued_for_the_logged_in_user()
+        {
+            var expiry = new DateTime(2026, 1, 31, 0, 0, 0, DateTimeKind.Utc);
+            _refreshTokens.Issued = new IssuedRefreshToken("refresh-value", expiry);
+
+            var result = await _handler.HandleAsync(ValidCommand(), CancellationToken.None);
+
+            Assert.Equal("refresh-value", result.RefreshToken);
+            Assert.Equal(expiry, result.RefreshTokenExpiresAtUtc);
+            Assert.Equal<UserId?>(Uc04Fakes.KnownUserId, _refreshTokens.IssuedFor);
+        }
+
+        [Fact]
+        public async Task Login_failure_does_not_call_IssueAsync()
+        {
+            _fakes.GatewayResult = AuthenticationResult.Failed(AuthenticationFailure.InvalidCredentials);
+
+            await AssertInvalidCredentials(() => _handler.HandleAsync(ValidCommand(), CancellationToken.None));
+
+            Assert.Empty(_refreshTokens.Calls);
         }
 
         [Fact]

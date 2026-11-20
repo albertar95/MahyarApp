@@ -82,5 +82,7 @@ namespace Mahyar.Application.Tests.Identity
         {
             throw new NotSupportedException("UC-04 does not add users.");
         }
+
+        public void Remove(User user) => throw new NotSupportedException("These tests do not remove users.");
     }
 }

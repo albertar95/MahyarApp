@@ -13,5 +13,8 @@ namespace Mahyar.Application.Identity
         Task<bool> ExistsByEmailAsync(Email email, CancellationToken cancellationToken);
 
         void Add(User user);
+
+        /// <summary>Marks the User for removal; saving is done by the unit of work.</summary>
+        void Remove(User user);
     }
 }

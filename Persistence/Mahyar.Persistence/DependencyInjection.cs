@@ -1,9 +1,11 @@
 ﻿using Mahyar.Application.Common;
 using Mahyar.Application.Identity;
 using Mahyar.Application.QuranContent;
+using Mahyar.Application.Reading;
 using Mahyar.Domain.Reading.Services;
 using Mahyar.Persistence.Identity;
 using Mahyar.Persistence.QuranContent;
+using Mahyar.Persistence.Reading;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,6 +22,9 @@ namespace Mahyar.Persistence
             services.AddScoped<IQuranImportLog, QuranImportLog>();
             services.AddScoped<IQuranReadQueries, QuranReadQueries>();
             services.AddScoped<IQuranStructure, QuranStructure>();
+            services.AddScoped<IReadingPlanRepository, ReadingPlanRepository>();
+            services.AddScoped<IReadingSessionRepository, ReadingSessionRepository>();
+            services.AddScoped<IReadingProgressQueries, ReadingProgressQueries>();
 
             return services;
         }

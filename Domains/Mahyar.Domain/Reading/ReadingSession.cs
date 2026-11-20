@@ -26,6 +26,12 @@ namespace Mahyar.Domain.Reading
         public DateTime? CompletedAtUtc { get; private set; }
         public VerseReference? LastPosition { get; private set; }
 
+        // EF Core materialisation only.
+        private ReadingSession()
+            : base(default)
+        {
+        }
+
         private ReadingSession(
             ReadingSessionId id,
             UserId userId,

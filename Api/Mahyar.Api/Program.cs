@@ -1,9 +1,15 @@
 ﻿using System.Text;
 using System.Text.Json.Serialization;
+using Mahyar.Api.Background;
 using Mahyar.Api.Endpoints;
 using Mahyar.Api.ErrorHandling;
+using Mahyar.Api.RateLimiting;
 using Mahyar.Application.Common;
+using Mahyar.Application.Identity.Cleanup;
+using Mahyar.Application.Identity.Tokens;
 using Mahyar.Application.Identity.Uc01RegisterUser;
+using Mahyar.Application.Identity.Uc02UpdateProfile;
+using Mahyar.Application.Identity.Uc03UpdatePreferences;
 using Mahyar.Application.Identity.Uc04Login;
 using Mahyar.Application.QuranContent;
 using Mahyar.Application.QuranContent.Uc05BrowseSurahs;
@@ -43,6 +49,14 @@ builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 builder.Services.AddScoped<ICommandHandler<Uc01RegisterUserCommand, Uc01RegisterUserResult>, Uc01RegisterUserHandler>();
 builder.Services.AddScoped<ICommandHandler<Uc04LoginCommand, Uc04LoginResult>, Uc04LoginHandler>();
+builder.Services.AddScoped<ICommandHandler<RefreshAccessTokenCommand, RefreshAccessTokenResult>, RefreshAccessTokenHandler>();
+builder.Services.AddScoped<ICommandHandler<LogoutCommand, LogoutResult>, LogoutHandler>();
+var orphanCleanupOptions = builder.Configuration.GetSection("OrphanAccountCleanup").Get<OrphanAccountCleanupOptions>() ?? new OrphanAccountCleanupOptions();
+builder.Services.AddSingleton(orphanCleanupOptions);
+builder.Services.AddScoped<OrphanAccountCleanup>();
+builder.Services.AddHostedService<OrphanAccountCleanupHostedService>();
+builder.Services.AddScoped<ICommandHandler<Uc02UpdateProfileCommand, Uc02UpdateProfileResult>, Uc02UpdateProfileHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc03UpdatePreferencesCommand, Uc03UpdatePreferencesResult>, Uc03UpdatePreferencesHandler>();
 builder.Services.AddScoped<ICommandHandler<Uc48ImportQuranContentCommand, Uc48ImportQuranContentResult>, Uc48ImportQuranContentHandler>();
 builder.Services.AddScoped<QuranImportService>();
 builder.Services.AddScoped<IQueryHandler<Uc05BrowseSurahsQuery, Uc05BrowseSurahsResult>, Uc05BrowseSurahsHandler>();
@@ -103,6 +117,7 @@ builder.Services.AddAuthorization(options =>
 });
 
 builder.Services.AddProblemDetails();
+builder.Services.AddIdentityRateLimiting(builder.Configuration);
 builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -116,12 +131,22 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseExceptionHandler();
+
+// Transport security outside Development (security review S5, F52). CORS is not changed here (S11 waits for OD10).
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapIdentityEndpoints();
 app.MapQuranEndpoints();
 app.MapContentEndpoints();
 app.MapReadingEndpoints();
+app.MapUserEndpoints();
 
 app.Run();
 

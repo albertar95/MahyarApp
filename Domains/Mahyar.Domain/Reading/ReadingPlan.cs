@@ -28,6 +28,14 @@ namespace Mahyar.Domain.Reading
         public DateOnly StartDate { get; private set; }
         public ReadingPlanStatus Status { get; private set; }
 
+        // EF Core materialisation only.
+        private ReadingPlan()
+            : base(default)
+        {
+            Goal = null!;
+            Progress = null!;
+        }
+
         private ReadingPlan(
             ReadingPlanId id,
             UserId userId,

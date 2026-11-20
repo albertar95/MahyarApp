@@ -11,6 +11,13 @@ namespace Mahyar.Domain.Reading
         public VerseReference From { get; }
         public VerseReference To { get; }
 
+        // EF Core materialisation only.
+        private ReadingRange()
+        {
+            From = null!;
+            To = null!;
+        }
+
         private ReadingRange(VerseReference from, VerseReference to)
         {
             From = from;
