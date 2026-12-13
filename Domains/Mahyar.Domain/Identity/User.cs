@@ -19,6 +19,14 @@ namespace Mahyar.Domain.Identity
         public UserPreferences Preferences { get; private set; }
         public UserProfile Profile { get; private set; }
 
+        /// <summary>UC-56: when deletion was requested; null while no deletion is pending.</summary>
+        public DateTime? DeletionRequestedAtUtc { get; private set; }
+
+        /// <summary>UC-56: when the grace period ends and the data is deleted; null while no deletion is pending.</summary>
+        public DateTime? ScheduledDeletionAtUtc { get; private set; }
+
+        public bool IsPendingDeletion => ScheduledDeletionAtUtc is not null;
+
         // EF Core materialisation only.
         private User()
             : base(default)
@@ -75,6 +83,54 @@ namespace Mahyar.Domain.Identity
             Preferences = UserPreferences.Create(language, theme, notificationsEnabled);
 
             RaiseDomainEvent(new UserPreferencesUpdated(Id));
+        }
+
+        /// <summary>UC-55 — Export My Data: records that an export was asked for. Exporting changes no data.</summary>
+        public void RequestDataExport()
+        {
+            RaiseDomainEvent(new UserDataExportRequested(Id));
+        }
+
+        /// <summary>UC-56 — Delete My Account: marks the account as pending deletion (soft delete).</summary>
+        public void RequestDeletion(DateTime requestedAtUtc, TimeSpan gracePeriod)
+        {
+            if (IsPendingDeletion)
+                throw new InvalidOperationException("Deletion of this account has already been requested.");
+
+            if (gracePeriod <= TimeSpan.Zero)
+                throw new ArgumentOutOfRangeException(nameof(gracePeriod), gracePeriod, "The grace period must be positive.");
+
+            DeletionRequestedAtUtc = requestedAtUtc;
+            ScheduledDeletionAtUtc = requestedAtUtc + gracePeriod;
+
+            RaiseDomainEvent(new UserDeletionRequested(Id));
+        }
+
+        /// <summary>UC-56: cancels a pending deletion. Not possible once the grace period has ended.</summary>
+        public void CancelDeletion(DateTime nowUtc)
+        {
+            if (!IsPendingDeletion)
+                throw new InvalidOperationException("No deletion of this account is pending.");
+
+            if (IsDueForDeletion(nowUtc))
+                throw new InvalidOperationException("The grace period has ended.");
+
+            DeletionRequestedAtUtc = null;
+            ScheduledDeletionAtUtc = null;
+        }
+
+        public bool IsDueForDeletion(DateTime nowUtc) =>
+            ScheduledDeletionAtUtc is { } scheduled && nowUtc >= scheduled;
+
+        /// <summary>
+        /// UC-56: called when every other piece of the user's data is gone, just before the User itself is removed.
+        /// </summary>
+        public void MarkDeleted(DateTime nowUtc)
+        {
+            if (!IsDueForDeletion(nowUtc))
+                throw new InvalidOperationException("The account is not due for deletion.");
+
+            RaiseDomainEvent(new UserDeleted(Id));
         }
 
         public void ChangeTimeZone(TimeZoneId timeZone)

@@ -1,4 +1,5 @@
 ﻿using Mahyar.Application.Identity;
+using Mahyar.Application.Identity.PersonalData;
 using Mahyar.Application.Identity.Tokens;
 using Mahyar.Infrastructure.Identity;
 using Mahyar.Infrastructure.Identity.RefreshTokens;
@@ -39,6 +40,7 @@ namespace Mahyar.Infrastructure
             services.AddScoped<IPasswordValidator<MahyarAccount>>(_ => new CommonPasswordValidator());
 
             services.AddScoped<IAccountGateway, AccountGateway>();
+            services.AddScoped<IAccountDataReader, AccountDataReader>();
 
             // refresh tokens (ADR-002 point 5, F53, F55)
             services.TryAddSingleton(TimeProvider.System);

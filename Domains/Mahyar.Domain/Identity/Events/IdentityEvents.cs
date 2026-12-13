@@ -11,4 +11,13 @@ namespace Mahyar.Domain.Identity.Events
 
     // UC-03 Update User Preferences
     public sealed record UserPreferencesUpdated(UserId UserId) : DomainEvent;
+
+    // UC-55 Export My Data
+    public sealed record UserDataExportRequested(UserId UserId) : DomainEvent;
+
+    // UC-56 Delete My Account
+    public sealed record UserDeletionRequested(UserId UserId) : DomainEvent;
+
+    // UC-56 Delete My Account
+    public sealed record UserDeleted(UserId UserId) : DomainEvent;
 }

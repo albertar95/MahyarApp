@@ -35,6 +35,10 @@ namespace Mahyar.Api.Tests
             // F56: a high limit so the many requests of the shared end-to-end tests are never rate limited.
             builder.UseSetting("RateLimiting:Identity:PermitLimit", "1000");
 
+            // UC-55/56: background jobs off (zero interval) unless a test turns them on.
+            builder.UseSetting("PersonalData:ExportInterval", "00:00:00");
+            builder.UseSetting("PersonalData:DeletionInterval", "00:00:00");
+
             foreach (var setting in _extraSettings)
             {
                 builder.UseSetting(setting.Key, setting.Value);

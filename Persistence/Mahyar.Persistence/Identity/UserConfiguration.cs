@@ -20,6 +20,14 @@ namespace Mahyar.Persistence.Identity
 
             builder.Ignore(user => user.DomainEvents);
 
+            // UC-56: deletion state. Both null while no deletion is pending.
+            builder.Ignore(user => user.IsPendingDeletion);
+            builder.Property(user => user.DeletionRequestedAtUtc)
+                .HasConversion(new NullableUtcDateTimeConverter());
+            builder.Property(user => user.ScheduledDeletionAtUtc)
+                .HasConversion(new NullableUtcDateTimeConverter());
+            builder.HasIndex(user => user.ScheduledDeletionAtUtc);
+
             builder.Property(user => user.Email)
                 .HasConversion(new EmailConverter())
                 .HasMaxLength(256)
