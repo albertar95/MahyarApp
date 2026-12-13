@@ -142,3 +142,4 @@ See checkpoint message Q1–Q5.
 - F71 (default): no notification when an export is ready (no email channel); the client polls GET /api/v1/users/me/exports.
 - F72 (default): Quran import audit records hold no user reference, so UC-56 keeps them unchanged.
 - D61: independent review by one agent; findings 1, 2, 3, 7 and the lockout and sign-in part of 6 fixed; 4, 5 and export history left open (low).
+- D62: Owner confirmed F66-F72 and the merge of PR #10 (2026-12-13).
