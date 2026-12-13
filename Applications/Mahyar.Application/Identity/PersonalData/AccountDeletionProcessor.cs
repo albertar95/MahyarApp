@@ -40,14 +40,15 @@ namespace Mahyar.Application.Identity.PersonalData
         }
 
         public Task<IReadOnlyList<UserId>> ListDueAsync(CancellationToken cancellationToken) =>
-            _statuses.ListDueForDeletionAsync(_timeProvider.GetUtcNow().UtcDateTime, _options.BatchSize, cancellationToken);
+            _statuses.ListDueForDeletionAsync(
+                _timeProvider.GetUtcNow().UtcDateTime - _options.DeletionSafetyDelay, _options.BatchSize, cancellationToken);
 
         /// <summary>Returns true when the user was deleted, false when there is nothing to do.</summary>
         public async Task<bool> DeleteAsync(UserId userId, CancellationToken cancellationToken)
         {
             var now = _timeProvider.GetUtcNow().UtcDateTime;
             var user = await _users.GetByIdAsync(userId, cancellationToken);
-            if (user is null || !user.IsDueForDeletion(now))
+            if (user is null || !user.IsDueForDeletion(now - _options.DeletionSafetyDelay))
             {
                 return false;
             }

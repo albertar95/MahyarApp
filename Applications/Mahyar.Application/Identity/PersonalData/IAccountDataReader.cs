@@ -13,6 +13,8 @@ namespace Mahyar.Application.Identity.PersonalData
         DateTime CreatedAtUtc,
         DateTime? EnabledAtUtc,
         IReadOnlyList<string> Roles,
+        DateTimeOffset? LockoutEndUtc,
+        int FailedSignInCount,
         IReadOnlyList<SignInRecord> SignIns);
 
     public sealed record SignInRecord(DateTime CreatedAtUtc, DateTime ExpiresAtUtc);

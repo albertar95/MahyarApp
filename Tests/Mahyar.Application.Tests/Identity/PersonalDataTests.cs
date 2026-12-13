@@ -2,6 +2,7 @@ using System.IO.Compression;
 using Mahyar.Application.Common;
 using Mahyar.Application.Identity;
 using Mahyar.Application.Identity.PersonalData;
+using Mahyar.Application.Identity.Tokens;
 using Mahyar.Application.Identity.Uc55ExportMyData;
 using Mahyar.Application.Identity.Uc56DeleteMyAccount;
 using Mahyar.Application.Tests.Fakes;
@@ -150,6 +151,38 @@ namespace Mahyar.Application.Tests.Identity
         }
 
         [Fact]
+        public async Task RequestDeletion_WhenRevokingFails_LeavesTheAccountActive()
+        {
+            var handler = new Uc56RequestAccountDeletionHandler(
+                _users, _authentication, new FailingTokens(), _unitOfWork, _clock, _options);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => handler.HandleAsync(
+                new Uc56RequestAccountDeletionCommand(_user.Id.Value, "secret-password"), CancellationToken.None));
+
+            Assert.False(_user.IsPendingDeletion);
+        }
+
+        [Fact]
+        public async Task Delete_InsideTheSafetyDelay_DoesNothing()
+        {
+            await RequestDeletion();
+            _clock.Now = Start.AddDays(30).AddMinutes(4);
+
+            Assert.False(await Deleter().DeleteAsync(_user.Id, CancellationToken.None));
+        }
+
+        [Fact]
+        public async Task RequestExport_OnceDeletionIsDue_IsRejected()
+        {
+            await RequestDeletion();
+            _clock.Now = Start.AddDays(30);
+
+            var ex = await Assert.ThrowsAsync<ConflictException>(RequestExport);
+
+            Assert.Equal("identity.deletion_in_progress", ex.Code);
+        }
+
+        [Fact]
         public async Task Delete_BeforeTheGracePeriodEnds_DoesNothing()
         {
             await RequestDeletion();
@@ -165,7 +198,7 @@ namespace Mahyar.Application.Tests.Identity
         public async Task Delete_WhenDue_RemovesDataThenAccountThenUser()
         {
             await RequestDeletion();
-            _clock.Now = Start.AddDays(30);
+            _clock.Now = Start.AddDays(30).AddMinutes(5);
             _calls.Clear();
 
             Assert.True(await Deleter().DeleteAsync(_user.Id, CancellationToken.None));
@@ -177,13 +210,25 @@ namespace Mahyar.Application.Tests.Identity
         public async Task Delete_WhenTheAccountCannotBeDeleted_KeepsTheUserForTheNextRun()
         {
             await RequestDeletion();
-            _clock.Now = Start.AddDays(30);
+            _clock.Now = Start.AddDays(30).AddMinutes(5);
             _accounts.ThrowOnDelete = true;
 
             await Assert.ThrowsAsync<InvalidOperationException>(
                 () => Deleter().DeleteAsync(_user.Id, CancellationToken.None));
 
             Assert.Empty(_users.Removed);
+        }
+
+        private sealed class FailingTokens : IRefreshTokenService
+        {
+            public Task<IssuedRefreshToken> IssueAsync(UserId userId, CancellationToken cancellationToken) =>
+                throw new NotSupportedException();
+
+            public Task<RefreshTokenRotation> RotateAsync(string refreshToken, CancellationToken cancellationToken) =>
+                throw new NotSupportedException();
+
+            public Task RevokeAllAsync(UserId userId, CancellationToken cancellationToken) =>
+                Task.FromException(new InvalidOperationException("The tokens could not be revoked."));
         }
 
         private sealed class Clock : TimeProvider

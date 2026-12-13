@@ -5,6 +5,12 @@ namespace Mahyar.Application.Identity.PersonalData
     {
         public TimeSpan DeletionGracePeriod { get; set; } = TimeSpan.FromDays(30);
 
+        /// <summary>
+        /// Deletion starts this long after the grace period ends, so that a cancellation or an export request
+        /// accepted just before the end is saved before anything is destroyed.
+        /// </summary>
+        public TimeSpan DeletionSafetyDelay { get; set; } = TimeSpan.FromMinutes(5);
+
         public TimeSpan ExportLifetime { get; set; } = TimeSpan.FromDays(7);
 
         /// <summary>At most one export request in this window; failed exports do not count.</summary>

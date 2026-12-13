@@ -36,6 +36,9 @@ namespace Mahyar.Application.Identity.Uc55ExportMyData
                 ?? throw new NotFoundException("identity.user_not_found", "The user does not exist.");
 
             var now = _timeProvider.GetUtcNow().UtcDateTime;
+            if (user.IsDueForDeletion(now))
+                throw new ConflictException("identity.deletion_in_progress", "The account is being deleted.");
+
             var existing = await _exports.ListAsync(userId, cancellationToken);
 
             if (existing.Any(e => e.Status == DataExportStatus.Pending))

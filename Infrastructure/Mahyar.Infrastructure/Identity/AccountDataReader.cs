@@ -23,7 +23,7 @@ namespace Mahyar.Infrastructure.Identity
             var account = await _db.Users
                 .AsNoTracking()
                 .Where(a => a.DomainUserId == domainUserId)
-                .Select(a => new { a.Id, a.CreatedAtUtc, a.EnabledAtUtc })
+                .Select(a => new { a.Id, a.CreatedAtUtc, a.EnabledAtUtc, a.LockoutEnd, a.AccessFailedCount })
                 .FirstOrDefaultAsync(cancellationToken);
             if (account is null)
             {
@@ -39,15 +39,21 @@ namespace Mahyar.Infrastructure.Identity
             var tokens = await _db.RefreshTokens
                 .AsNoTracking()
                 .Where(t => t.AccountId == account.Id)
-                .OrderBy(t => t.CreatedAtUtc)
-                .Select(t => new { t.CreatedAtUtc, t.ExpiresAtUtc })
+                .Select(t => new { t.FamilyId, t.CreatedAtUtc, t.ExpiresAtUtc })
                 .ToListAsync(cancellationToken);
 
             return new AccountData(
                 Utc(account.CreatedAtUtc),
                 account.EnabledAtUtc is { } enabled ? Utc(enabled) : null,
                 roles,
-                tokens.Select(t => new SignInRecord(Utc(t.CreatedAtUtc), Utc(t.ExpiresAtUtc))).ToList());
+                account.LockoutEnd,
+                account.AccessFailedCount,
+                // one token family is one sign-in; rotations inside it only extend it
+                tokens.GroupBy(t => t.FamilyId)
+                    .Select(family => new SignInRecord(
+                        Utc(family.Min(t => t.CreatedAtUtc)), Utc(family.Max(t => t.ExpiresAtUtc))))
+                    .OrderBy(signIn => signIn.CreatedAtUtc)
+                    .ToList());
         }
 
         private static DateTime Utc(DateTime value) => DateTime.SpecifyKind(value, DateTimeKind.Utc);

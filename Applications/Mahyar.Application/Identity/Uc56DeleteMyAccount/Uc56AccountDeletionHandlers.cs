@@ -55,9 +55,12 @@ namespace Mahyar.Application.Identity.Uc56DeleteMyAccount
             if (authentication is null || !authentication.Succeeded || authentication.UserId != userId)
                 throw new ValidationException("identity.invalid_password", "The password was not accepted.");
 
+            // Revoke first: if this fails nothing has changed and the request can be repeated. The other order
+            // could leave a pending account whose refresh tokens are never revoked.
+            await _refreshTokens.RevokeAllAsync(userId, cancellationToken);
+
             user.RequestDeletion(_timeProvider.GetUtcNow().UtcDateTime, _options.DeletionGracePeriod);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            await _refreshTokens.RevokeAllAsync(userId, cancellationToken);
 
             return new AccountDeletionState(user.DeletionRequestedAtUtc, user.ScheduledDeletionAtUtc);
         }

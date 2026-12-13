@@ -42,24 +42,15 @@ namespace Mahyar.Persistence.Identity
                 .Take(maxCount)
                 .ToListAsync(cancellationToken);
 
-        public async Task<int> DeleteExpiredAsync(DateTime nowUtc, CancellationToken cancellationToken)
-        {
-            var expired = await _context.DataExports
+        // ExecuteDelete: the packages are never loaded into memory.
+        public Task<int> DeleteExpiredAsync(DateTime nowUtc, CancellationToken cancellationToken) =>
+            _context.DataExports
                 .Where(export => export.ExpiresAtUtc != null && export.ExpiresAtUtc <= nowUtc)
-                .ToListAsync(cancellationToken);
-            _context.DataExports.RemoveRange(expired);
-            await _context.SaveChangesAsync(cancellationToken);
+                .ExecuteDeleteAsync(cancellationToken);
 
-            return expired.Count;
-        }
-
-        public async Task DeleteAllForUserAsync(UserId userId, CancellationToken cancellationToken)
-        {
-            var exports = await _context.DataExports
+        public Task DeleteAllForUserAsync(UserId userId, CancellationToken cancellationToken) =>
+            _context.DataExports
                 .Where(export => export.UserId == userId)
-                .ToListAsync(cancellationToken);
-            _context.DataExports.RemoveRange(exports);
-            await _context.SaveChangesAsync(cancellationToken);
-        }
+                .ExecuteDeleteAsync(cancellationToken);
     }
 }

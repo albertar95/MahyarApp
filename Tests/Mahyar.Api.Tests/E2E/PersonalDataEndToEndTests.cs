@@ -35,7 +35,7 @@ namespace Mahyar.Api.Tests.E2E
             await using var factory = _fixture.CreateFactory(FastJobs);
             var user = await _fixture.RegisterAndLoginAsync();
             var other = await _fixture.RegisterAndLoginAsync();
-            using var client = E2EFixture.WithToken(factory.CreateClient(), user.Token);
+            using var client = E2EFixture.WithToken(factory.CreateClient(), await LoginOnAsync(factory, user));
 
             var request = await client.PostAsync(Exports, null);
             Assert.Equal(HttpStatusCode.Accepted, request.StatusCode);
@@ -62,7 +62,7 @@ namespace Mahyar.Api.Tests.E2E
             Assert.DoesNotContain("passwordHash", identity, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("tokenHash", identity, StringComparison.OrdinalIgnoreCase);
 
-            using var stranger = E2EFixture.WithToken(factory.CreateClient(), other.Token);
+            using var stranger = E2EFixture.WithToken(factory.CreateClient(), await LoginOnAsync(factory, other));
             Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync($"{Exports}/{id}/download")).StatusCode);
         }
 
@@ -95,9 +95,10 @@ namespace Mahyar.Api.Tests.E2E
             {
                 ["PersonalData:DeletionGracePeriod"] = "00:00:01",
                 ["PersonalData:DeletionInterval"] = "00:00:01",
+                ["PersonalData:DeletionSafetyDelay"] = "00:00:00",
             });
             var user = await _fixture.RegisterAndLoginAsync();
-            using var client = E2EFixture.WithToken(factory.CreateClient(), user.Token);
+            using var client = E2EFixture.WithToken(factory.CreateClient(), await LoginOnAsync(factory, user));
 
             var request = await client.PostAsJsonAsync(Deletion, new DeleteAccountRequest(user.Password), E2EFixture.Json);
             Assert.Equal(HttpStatusCode.Accepted, request.StatusCode);
@@ -115,6 +116,18 @@ namespace Mahyar.Api.Tests.E2E
                 new RegisterUserRequest(user.Email, user.Password, "Again", "en", "UTC"),
                 E2EFixture.Json);
             Assert.Equal(HttpStatusCode.Created, register.StatusCode);
+        }
+
+        private static async Task<string> LoginOnAsync(MahyarApiFactory factory, TestUser user)
+        {
+            using var client = factory.CreateClient();
+            var response = await client.PostAsJsonAsync(
+                "/api/v1/identity/login", new LoginRequest(user.Email, user.Password), E2EFixture.Json);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var body = await response.Content.ReadFromJsonAsync<LoginResponse>(E2EFixture.Json);
+            Assert.NotNull(body);
+
+            return body.AccessToken;
         }
 
         private static Task<HttpResponseMessage> PutProfileAsync(HttpClient client) =>
