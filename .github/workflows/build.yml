@@ -35,6 +35,13 @@ jobs:
         run: dotnet build MahyarApp.sln --no-restore -c Release -warnaserror:nullable
       - name: Build projects not yet in the solution
         run: for p in $(git ls-files '*.csproj'); do dotnet build "$p" -c Release -warnaserror:nullable || exit 1; done
+      - name: Check for model changes without a migration
+        run: |
+          dotnet tool install --global dotnet-ef --version 8.0.11
+          # Random key used only so the app can start at design time.
+          export Jwt__SigningKey="$(openssl rand -base64 48)"
+          dotnet ef migrations has-pending-model-changes -p Persistence/Mahyar.Persistence -s Api/Mahyar.Api -c MahyarDbContext --configuration Release --no-build
+          dotnet ef migrations has-pending-model-changes -p Infrastructure/Mahyar.Infrastructure -s Api/Mahyar.Api -c MahyarIdentityDbContext --configuration Release --no-build
       - name: Test
         env:
           ConnectionStrings__Mahyar: "Server=localhost,1433;Database=MahyarE2E;User Id=sa;Password=Mahyar-E2E-Ci-Pa55word;TrustServerCertificate=True"
