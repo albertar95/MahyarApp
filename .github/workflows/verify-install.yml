@@ -1,0 +1,38 @@
+# Temporary: runs the local install guide on Windows with LocalDB.
+name: verify-install
+on:
+  push:
+    branches: [ "verify-install" ]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Follow the guide
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          function Ok { if ($LASTEXITCODE -ne 0) { throw "command failed" } }
+          sqllocaldb start MSSQLLocalDB; Ok
+          dotnet tool install --global dotnet-ef --version 8.0.11; Ok
+          $bytes = New-Object byte[] 48
+          [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+          $env:Jwt__SigningKey = [Convert]::ToBase64String($bytes)
+          dotnet ef database update -p Persistence/Mahyar.Persistence -s Api/Mahyar.Api -c MahyarDbContext; Ok
+          dotnet ef database update -p Infrastructure/Mahyar.Infrastructure -s Api/Mahyar.Api -c MahyarIdentityDbContext; Ok
+          dotnet publish Api/Mahyar.Api -c Release -o C:\Mahyar; Ok
+          $env:ASPNETCORE_ENVIRONMENT = "Development"
+          $env:ASPNETCORE_URLS = "http://localhost:5000"
+          $api = Start-Process C:\Mahyar\Mahyar.Api.exe -WorkingDirectory C:\Mahyar -PassThru -RedirectStandardOutput api.log
+          Start-Sleep -Seconds 10
+          try {
+            $swagger = Invoke-WebRequest -UseBasicParsing http://localhost:5000/swagger/index.html
+            Write-Host "swagger $($swagger.StatusCode)"
+            powershell -NoProfile -ExecutionPolicy Bypass -File verify\test-mahyar.ps1; Ok
+          } finally {
+            Stop-Process -Id $api.Id
+            Get-Content api.log -Tail 60
+          }
