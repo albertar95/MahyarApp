@@ -22,6 +22,42 @@ namespace Mahyar.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Mahyar.Application.Identity.PersonalData.DataExport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("Package")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<DateTime>("RequestedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAtUtc");
+
+                    b.HasIndex(new[] { "UserId" }, "IX_DataExports_OnePending")
+                        .IsUnique()
+                        .HasFilter("[Status] = 0");
+
+                    b.HasIndex(new[] { "UserId" }, "IX_DataExports_UserId");
+
+                    b.ToTable("DataExports", "identity");
+                });
+
             modelBuilder.Entity("Mahyar.Application.QuranContent.QuranImportRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -64,11 +100,17 @@ namespace Mahyar.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("DeletionRequestedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(256)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime?>("ScheduledDeletionAtUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("TimeZone")
                         .IsRequired()
@@ -80,6 +122,8 @@ namespace Mahyar.Persistence.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("ScheduledDeletionAtUtc");
 
                     b.ToTable("Users", "identity");
                 });
