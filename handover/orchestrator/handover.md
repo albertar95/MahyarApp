@@ -3,26 +3,28 @@ Prompt version: Orchestrator v6.8 - Last updated: 2026-11-16 15:20 Tehran - Mode
 Repo: https://github.com/albertar95/MahyarApp. Branches orchestrator/sprint-6 -> sprint-7 -> sprint-7b (holds 7b and 7c) are merged into master (PR #7, PR #8). CI builds every csproj and runs every Tests/*.csproj on .NET 8, now with a SQL Server service for the API E2E tests. No .NET SDK in the cloud session: CI is the validation; read results and job logs through the GitHub API (job logs are readable without a token).
 
 ## In one minute
-Last time: sprints 7b and 7c done on branch orchestrator/sprint-7b. 7b: UC-02/UC-03 + PUT /api/v1/users/me/profile|preferences, common-password check, S1/S2 login fixes. 7c: S3 (UC-01 compensation removes the User), MahyarAccount.CreatedAtUtc/EnabledAtUtc, OrphanAccountCleanup + hourly hosted service (only never-enabled accounts older than 24 h, F63). CI green on 09fb4c0: 293 tests (Api 18, Application 117, Domain 85, Infrastructure 44, Persistence 29).
-Now:       stopped at the sprint 7c checkpoint; 7d questions sent to the owner.
-Next:      new session -> answer/confirm the 7d questions (see Waiting on the user) -> plan and run sprint 7d (UC-55 Export My Data, UC-56 Delete My Account; numbers from D46).
+Last time (2026-12-13, no orchestrator): sprint 7d (UC-55 Export My Data, UC-56 Delete My Account) on branch sprint-7d, migration AddAccountDeletionAndDataExport included. CI green on f7450ee: 316 tests (Api 21, Application 131, Domain 91, Infrastructure 44, Persistence 29). E2E tests now apply the real migrations.
+Now:       the sprint 7d PR waits for the owner to approve the merge.
+Next:      sprint 8 (Personal Study). It must register an IPersonalDataSection so that UC-55 exports and UC-56 deletes collections, bookmarks, notes and highlights.
 
 ## Goal
 Build the MahyarApp MVP backend (Quran companion, .NET 8, DDD): the 36 use cases in Documentations/04-Phase3/2.mvp/MvpScope.txt. Sprint list for the owner: handover/sprints.md.
 
 ## Where we are
-Stop: sprint 7c checkpoint. Done: sprints 1-6, 7a, 7b, 7c. Remaining: 7d, sprints 8-13 (roadmap.md v2.0; sprint 7 split per D47).
+Stop: sprint 7c checkpoint. Done: sprints 1-6, 7a, 7b, 7c. Remaining: sprints 8-13 (roadmap.md v2.0; sprint 7 split per D47).
 Security review: handover/orchestrator/reviews/T39-security-review.md (S2-S5 Verified, S1 Unverified, rest Low/planned).
 
 ## Decisions that shape the remaining work
 decisions.md D13-D57, F13-F65. Key: one branch + PR per sprint; owner makes EF migrations locally (D32); reading times read back as UTC (F42); E2E tests skip without ConnectionStrings__Mahyar; all test projects are in MahyarApp.sln; architecture tests enforce ADR-004 reference table; JWT key only from user-secrets; EF ctors marked "// EF Core materialisation only." approved (OD1).
 
 ## Waiting on the user
-0. ANSWERED 2026-12-13: Q1-Q4 = A. Sprint 7d questions (UC-55/56): Q1 export storage: A) database table holding the zipped JSON, deleted at expiry (rec.) B) file folder on the server. Q2 export build: A) background job like the clean-up, status via GET /api/v1/users/me/exports (rec., no email channel exists) B) built synchronously in the request. Q3 Domain change: A) add a pending-deletion state (DeletionRequestedAtUtc, ScheduledDeletionAtUtc) and events UserDeletionRequested / UserDeleted to the User aggregate (rec.) B) keep it outside the Domain. Q4 legal regime (PersonalData.txt open question 1) stays open; build GDPR-style baseline: A) yes (rec.).
+0. Confirm F66-F72 (decisions.md).
 1. Done: sprints 6, 7a, 7b, 7c are on master.
 2. Done 2026-12-13 (T37): initial EF migrations for both contexts are in the repo; CI fails on model changes without a migration.
 3. Done 2026-12-13: owner confirmed F42-F46.
 4. Before sprint 9: there is no production way to create an admin account (UC-48 is admin-only; only the E2E fixture does it, F46).
+
+Open from the 7d review (low): failing deletions can hold back others (oldest 50 first, first run one interval after start); an export whose package cannot be saved stays pending; export request history is not in the export.
 
 ## How to run a sprint here (lessons)
 - Orchestrator tools are not in the synced skill folder: extract them from SKILL.md into /home/claude/orch/tools (D15).
