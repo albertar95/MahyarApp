@@ -22,6 +22,10 @@ using Mahyar.Application.Reading.Uc22UpdateReadingPlan;
 using Mahyar.Application.Reading.Uc23StartReadingSession;
 using Mahyar.Application.Reading.Uc24CompleteReadingSession;
 using Mahyar.Application.Reading.Uc25ViewReadingProgress;
+using Mahyar.Api.Auth;
+using Mahyar.Application.Identity.PersonalData;
+using Mahyar.Application.Identity.Uc55ExportMyData;
+using Mahyar.Application.Identity.Uc56DeleteMyAccount;
 using Mahyar.Domain.QuranContent.Services;
 using Mahyar.Domain.Reading.Services;
 using Mahyar.Infrastructure;
@@ -67,6 +71,20 @@ builder.Services.AddScoped<ICommandHandler<Uc22UpdateReadingPlanCommand, Uc22Upd
 builder.Services.AddScoped<ICommandHandler<Uc23StartReadingSessionCommand, Uc23StartReadingSessionResult>, Uc23StartReadingSessionHandler>();
 builder.Services.AddScoped<ICommandHandler<Uc24CompleteReadingSessionCommand, Uc24CompleteReadingSessionResult>, Uc24CompleteReadingSessionHandler>();
 builder.Services.AddScoped<IQueryHandler<Uc25ViewReadingProgressQuery, ReadingProgressDto>, Uc25ViewReadingProgressHandler>();
+// UC-55 Export My Data, UC-56 Delete My Account
+var personalDataOptions = builder.Configuration.GetSection("PersonalData").Get<PersonalDataOptions>() ?? new PersonalDataOptions();
+builder.Services.AddSingleton(personalDataOptions);
+builder.Services.AddScoped<IPersonalDataSection, IdentityPersonalDataSection>();
+builder.Services.AddScoped<DataExportProcessor>();
+builder.Services.AddScoped<AccountDeletionProcessor>();
+builder.Services.AddHostedService<DataExportHostedService>();
+builder.Services.AddHostedService<AccountDeletionHostedService>();
+builder.Services.AddScoped<ICommandHandler<Uc55RequestDataExportCommand, DataExportSummary>, Uc55RequestDataExportHandler>();
+builder.Services.AddScoped<IQueryHandler<Uc55ListDataExportsQuery, IReadOnlyList<DataExportSummary>>, Uc55ListDataExportsHandler>();
+builder.Services.AddScoped<IQueryHandler<Uc55DownloadDataExportQuery, DataExportFile>, Uc55DownloadDataExportHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc56RequestAccountDeletionCommand, AccountDeletionState>, Uc56RequestAccountDeletionHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc56CancelAccountDeletionCommand, AccountDeletionState>, Uc56CancelAccountDeletionHandler>();
+builder.Services.AddScoped<IQueryHandler<Uc56GetDeletionStateQuery, AccountDeletionState>, Uc56GetDeletionStateHandler>();
 builder.Services.AddScoped<ReadingScheduleService>();
 builder.Services.AddScoped<ReadingProgressCalculator>();
 
@@ -142,11 +160,13 @@ if (!app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
+app.UseMiddleware<AccountStatusMiddleware>();
 app.MapIdentityEndpoints();
 app.MapQuranEndpoints();
 app.MapContentEndpoints();
 app.MapReadingEndpoints();
 app.MapUserEndpoints();
+app.MapPersonalDataEndpoints();
 
 app.Run();
 

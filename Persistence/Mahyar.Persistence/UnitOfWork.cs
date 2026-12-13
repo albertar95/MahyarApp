@@ -40,7 +40,16 @@ namespace Mahyar.Persistence
             }
 
             // 2. Save. If this throws, nothing is dispatched and no events are cleared.
-            await _context.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException exception) when (exception.InnerException?.Message.Contains(
+                Identity.DataExportConfiguration.OnePendingIndex, StringComparison.Ordinal) == true)
+            {
+                // UC-55: two requests at once; the unique index lets only one through.
+                throw new ConflictException("identity.export_in_progress", "An export is already being prepared.");
+            }
 
             // 3. Dispatch.
             if (domainEvents.Count > 0)

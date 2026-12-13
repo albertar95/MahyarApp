@@ -50,6 +50,7 @@ namespace Mahyar.Api.Endpoints
             group.MapPost("/logout", LogoutAsync)
                 .WithName("Logout")
                 .RequireAuthorization()
+                .WithMetadata(AllowPendingDeletion.Instance)
                 .Produces(StatusCodes.Status204NoContent)
                 .ProducesProblem(StatusCodes.Status401Unauthorized);
 

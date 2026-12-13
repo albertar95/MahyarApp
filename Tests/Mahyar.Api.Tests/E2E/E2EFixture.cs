@@ -9,8 +9,6 @@ using Mahyar.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Mahyar.Api.Tests.E2E
@@ -175,14 +173,12 @@ namespace Mahyar.Api.Tests.E2E
         {
             using var scope = _factory!.Services.CreateScope();
 
-            // EnsureCreated creates the database and the tables of the main context.
+            // Apply the real migrations, so that they are proven on SQL Server.
             var mainContext = scope.ServiceProvider.GetRequiredService<MahyarDbContext>();
-            await mainContext.Database.EnsureCreatedAsync();
+            await mainContext.Database.MigrateAsync();
 
-            // The database now exists, so EnsureCreated would do nothing for the identity context: create its tables directly.
             var identityContext = scope.ServiceProvider.GetRequiredService<MahyarIdentityDbContext>();
-            var creator = identityContext.Database.GetService<IRelationalDatabaseCreator>();
-            await creator.CreateTablesAsync();
+            await identityContext.Database.MigrateAsync();
         }
 
         private static JsonSerializerOptions CreateJsonOptions()
