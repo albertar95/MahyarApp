@@ -39,6 +39,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Mahyar.Persistence.Tests", 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Mahyar.Infrastructure.Tests", "Tests\Mahyar.Infrastructure.Tests\Mahyar.Infrastructure.Tests.csproj", "{8432C87D-F81E-428B-81B3-C743393B286F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mahyar.Api.Tests", "Tests\Mahyar.Api.Tests\Mahyar.Api.Tests.csproj", "{14F59F33-FB37-4A2F-9399-472924D576D1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -85,6 +87,10 @@ Global
 		{8432C87D-F81E-428B-81B3-C743393B286F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8432C87D-F81E-428B-81B3-C743393B286F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8432C87D-F81E-428B-81B3-C743393B286F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{14F59F33-FB37-4A2F-9399-472924D576D1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{14F59F33-FB37-4A2F-9399-472924D576D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{14F59F33-FB37-4A2F-9399-472924D576D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{14F59F33-FB37-4A2F-9399-472924D576D1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -105,6 +111,7 @@ Global
 		{F3999651-F7BA-44CF-ADBE-E178B602A8BC} = {9978C971-630B-4FA3-B52C-ECD628A07B35}
 		{C7977F5F-5F8B-4AF9-9E67-493E1B91BA1E} = {9978C971-630B-4FA3-B52C-ECD628A07B35}
 		{8432C87D-F81E-428B-81B3-C743393B286F} = {9978C971-630B-4FA3-B52C-ECD628A07B35}
+		{14F59F33-FB37-4A2F-9399-472924D576D1} = {9978C971-630B-4FA3-B52C-ECD628A07B35}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {ECEB4A38-5E5A-49CC-B675-C4B908718985}

@@ -1,5 +1,7 @@
 # MahyarApp – Handover
 
+> **Outdated (2026-10-30 snapshot).** The current handover is `handover/orchestrator/handover.md`.
+
 **Date:** 2026-10-30
 **Repo path:** `E:\Dev\projects\MahyarApp`
 **Remote:** https://github.com/albertar95/MahyarApp.git
