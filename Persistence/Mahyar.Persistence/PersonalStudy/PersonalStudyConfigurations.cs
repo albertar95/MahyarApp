@@ -74,6 +74,8 @@ namespace Mahyar.Persistence.PersonalStudy
                 .HasConversion(new ValueConverter<BookmarkId, Guid>(id => id.Value, value => new BookmarkId(value)))
                 .ValueGeneratedNever();
 
+            builder.Ignore(bookmark => bookmark.DomainEvents);
+
             // the foreign key to the collection; declared here so that the index below can use it
             builder.Property<CollectionId>("CollectionId")
                 .HasConversion(new ValueConverter<CollectionId, Guid>(id => id.Value, value => new CollectionId(value)));

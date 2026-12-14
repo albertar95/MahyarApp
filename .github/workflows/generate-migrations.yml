@@ -1,4 +1,4 @@
-# One-off: creates the sprint 8 migration and the first OpenAPI contract file. Removed after use.
+# One-off: creates the sprint 8 migration and the first OpenAPI contract file. Removed after use. (second run)
 name: generate-migrations
 
 on:
