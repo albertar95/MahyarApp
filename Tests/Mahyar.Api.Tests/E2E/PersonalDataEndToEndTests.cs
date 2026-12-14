@@ -1,4 +1,4 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -54,7 +54,7 @@ namespace Mahyar.Api.Tests.E2E
             Assert.Equal(HttpStatusCode.OK, download.StatusCode);
             using var archive = new ZipArchive(await download.Content.ReadAsStreamAsync(), ZipArchiveMode.Read);
             Assert.Equal(
-                new[] { "identity.json", "manifest.json", "reading.json" },
+                new[] { "identity.json", "manifest.json", "reading.json", "study.json" },
                 archive.Entries.Select(entry => entry.Name).Order());
             using var reader = new StreamReader(archive.GetEntry("identity.json")!.Open());
             var identity = await reader.ReadToEndAsync();

@@ -24,6 +24,8 @@ using Mahyar.Application.Reading.Uc24CompleteReadingSession;
 using Mahyar.Application.Reading.Uc25ViewReadingProgress;
 using Mahyar.Api.Auth;
 using Mahyar.Application.Identity.PersonalData;
+using Mahyar.Api;
+using Mahyar.Application.PersonalStudy;
 using Mahyar.Application.Identity.Uc55ExportMyData;
 using Mahyar.Application.Identity.Uc56DeleteMyAccount;
 using Mahyar.Domain.QuranContent.Services;
@@ -85,6 +87,21 @@ builder.Services.AddScoped<IQueryHandler<Uc55DownloadDataExportQuery, DataExport
 builder.Services.AddScoped<ICommandHandler<Uc56RequestAccountDeletionCommand, AccountDeletionState>, Uc56RequestAccountDeletionHandler>();
 builder.Services.AddScoped<ICommandHandler<Uc56CancelAccountDeletionCommand, AccountDeletionState>, Uc56CancelAccountDeletionHandler>();
 builder.Services.AddScoped<IQueryHandler<Uc56GetDeletionStateQuery, AccountDeletionState>, Uc56GetDeletionStateHandler>();
+// UC-12 to UC-19 Personal Study
+builder.Services.AddScoped<ICommandHandler<Uc12BookmarkVerseCommand, Uc12BookmarkVerseResult>, Uc12BookmarkVerseHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc13RemoveBookmarkCommand, bool>, Uc13RemoveBookmarkHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc14CreateCollectionCommand, CollectionDto>, Uc14CreateCollectionHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc15MoveBookmarkCommand, BookmarkDto>, Uc15MoveBookmarkHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc16AddNoteCommand, NoteDto>, Uc16AddNoteHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc17UpdateNoteCommand, NoteDto>, Uc17UpdateNoteHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc18DeleteNoteCommand, bool>, Uc18DeleteNoteHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc19HighlightVerseCommand, HighlightDto>, Uc19HighlightVerseHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc19ChangeHighlightColorCommand, HighlightDto>, Uc19ChangeHighlightColorHandler>();
+builder.Services.AddScoped<ICommandHandler<Uc19RemoveHighlightCommand, bool>, Uc19RemoveHighlightHandler>();
+builder.Services.AddScoped<IQueryHandler<ListCollectionsQuery, ItemList<CollectionDto>>, PersonalStudyReadHandlers>();
+builder.Services.AddScoped<IQueryHandler<ListBookmarksQuery, ItemList<BookmarkDto>>, PersonalStudyReadHandlers>();
+builder.Services.AddScoped<IQueryHandler<ListNotesQuery, ItemList<NoteDto>>, PersonalStudyReadHandlers>();
+builder.Services.AddScoped<IQueryHandler<ListHighlightsQuery, ItemList<HighlightDto>>, PersonalStudyReadHandlers>();
 builder.Services.AddScoped<ReadingScheduleService>();
 builder.Services.AddScoped<ReadingProgressCalculator>();
 
@@ -138,7 +155,10 @@ builder.Services.AddProblemDetails();
 builder.Services.AddIdentityRateLimiting(builder.Configuration);
 builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(OpenApi.Configure);
+// Swashbuckle reads the MVC JSON options: without this the document would show enums as numbers.
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options =>
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
 
@@ -167,6 +187,7 @@ app.MapContentEndpoints();
 app.MapReadingEndpoints();
 app.MapUserEndpoints();
 app.MapPersonalDataEndpoints();
+app.MapPersonalStudyEndpoints();
 
 app.Run();
 

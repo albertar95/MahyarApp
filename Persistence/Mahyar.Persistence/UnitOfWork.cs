@@ -44,11 +44,10 @@ namespace Mahyar.Persistence
             {
                 await _context.SaveChangesAsync(cancellationToken);
             }
-            catch (DbUpdateException exception) when (exception.InnerException?.Message.Contains(
-                Identity.DataExportConfiguration.OnePendingIndex, StringComparison.Ordinal) == true)
+            catch (DbUpdateException exception) when (ConflictFor(exception) is { } conflict)
             {
-                // UC-55: two requests at once; the unique index lets only one through.
-                throw new ConflictException("identity.export_in_progress", "An export is already being prepared.");
+                // two requests at once: the unique index lets only one through
+                throw conflict;
             }
 
             // 3. Dispatch.
@@ -62,6 +61,22 @@ namespace Mahyar.Persistence
             {
                 source.ClearEvents();
             }
+        }
+
+        /// <summary>The conflict behind a violated unique index, or null for any other database error.</summary>
+        private static ConflictException? ConflictFor(DbUpdateException exception)
+        {
+            var message = exception.InnerException?.Message ?? string.Empty;
+            bool Violates(string index) => message.Contains(index, StringComparison.Ordinal);
+
+            if (Violates(Identity.DataExportConfiguration.OnePendingIndex))
+                return new ConflictException("identity.export_in_progress", "An export is already being prepared.");
+            if (Violates(PersonalStudy.PersonalStudyModel.BookmarkVerseIndex))
+                return new ConflictException("study.already_bookmarked", "The verse is already bookmarked there.");
+            if (Violates(PersonalStudy.PersonalStudyModel.OneDefaultCollectionIndex))
+                return new ConflictException("study.collection_conflict", "Please repeat the request.");
+
+            return null;
         }
 
         /// <summary>Reads and clears the events of one Entity of TId through reflection.</summary>

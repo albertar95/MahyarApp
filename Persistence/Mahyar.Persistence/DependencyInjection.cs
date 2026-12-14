@@ -1,6 +1,8 @@
 ﻿using Mahyar.Application.Common;
 using Mahyar.Application.Identity;
 using Mahyar.Application.Identity.PersonalData;
+using Mahyar.Application.PersonalStudy;
+using Mahyar.Persistence.PersonalStudy;
 using Mahyar.Application.QuranContent;
 using Mahyar.Application.Reading;
 using Mahyar.Domain.Reading.Services;
@@ -31,6 +33,13 @@ namespace Mahyar.Persistence
             services.AddScoped<IDataExportStore, DataExportStore>();
             services.AddScoped<IAccountStatusQueries, AccountStatusQueries>();
             services.AddScoped<IPersonalDataSection, ReadingPersonalDataSection>();
+
+            // UC-12 to UC-19
+            services.AddScoped<ICollectionRepository, CollectionRepository>();
+            services.AddScoped<INoteRepository, NoteRepository>();
+            services.AddScoped<IHighlightRepository, HighlightRepository>();
+            services.AddScoped<IPersonalStudyQueries, PersonalStudyQueries>();
+            services.AddScoped<IPersonalDataSection, PersonalStudyPersonalDataSection>();
 
             return services;
         }
