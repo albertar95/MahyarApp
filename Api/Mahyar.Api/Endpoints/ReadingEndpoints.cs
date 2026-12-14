@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+using RequiredAttribute = System.ComponentModel.DataAnnotations.RequiredAttribute;
 using System.Security.Claims;
 using Mahyar.Api.Auth;
 using Mahyar.Application.Common;

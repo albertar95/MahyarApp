@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+using RequiredAttribute = System.ComponentModel.DataAnnotations.RequiredAttribute;
 using Mahyar.Application.Common;
 using Mahyar.Application.QuranContent.Uc48ImportQuranContent;
 using Mahyar.Domain.QuranContent;
