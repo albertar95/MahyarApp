@@ -28,6 +28,9 @@ namespace Mahyar.Application.PersonalStudy
             var content = NoteContent.Create(command.Content);
             var (reference, _) = await PersonalStudyRules.RequireVerseAsync(_quran, command.Surah, command.Verse, cancellationToken);
 
+            PersonalStudyLimits.Ensure(
+                await _notes.CountAsync(UserId.From(command.UserId), cancellationToken), PersonalStudyLimits.Notes);
+
             var note = Note.Create(
                 NoteId.New(), UserId.From(command.UserId), reference, content, _timeProvider.GetUtcNow().UtcDateTime);
 
@@ -157,6 +160,9 @@ namespace Mahyar.Application.PersonalStudy
 
             if (command.StartOffset < 0 || command.EndOffset <= command.StartOffset || command.EndOffset > text.Length)
                 throw new ValidationException("study.highlight_range_invalid", "The highlight range is not valid.");
+
+            PersonalStudyLimits.Ensure(
+                await _highlights.CountAsync(UserId.From(command.UserId), cancellationToken), PersonalStudyLimits.Highlights);
 
             var highlight = Highlight.Create(
                 HighlightId.New(), UserId.From(command.UserId), reference,

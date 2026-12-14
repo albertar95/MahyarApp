@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using Mahyar.Application.Common;
 using Mahyar.Domain.Common;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +44,11 @@ namespace Mahyar.Persistence
             {
                 await _context.SaveChangesAsync(cancellationToken);
             }
+            catch (DbUpdateConcurrencyException)
+            {
+                // the row was changed or removed by another request after it was read
+                throw new ConflictException("common.concurrent_change", "The item was changed. Please read it again.");
+            }
             catch (DbUpdateException exception) when (ConflictFor(exception) is { } conflict)
             {
                 // two requests at once: the unique index lets only one through
@@ -62,6 +67,8 @@ namespace Mahyar.Persistence
                 source.ClearEvents();
             }
         }
+
+        public void DiscardChanges() => _context.ChangeTracker.Clear();
 
         /// <summary>The conflict behind a violated unique index, or null for any other database error.</summary>
         private static ConflictException? ConflictFor(DbUpdateException exception)

@@ -1,4 +1,5 @@
-﻿using Mahyar.Application.Common;
+using System.ComponentModel.DataAnnotations;
+using Mahyar.Application.Common;
 using Mahyar.Application.QuranContent.Uc48ImportQuranContent;
 using Mahyar.Domain.QuranContent;
 using Mahyar.Domain.QuranContent.Services;
@@ -82,24 +83,24 @@ namespace Mahyar.Api.Endpoints
 
     /// <summary>Body of POST /api/v1/content/quran/import (camelCase JSON).</summary>
     public sealed record ImportQuranContentRequest(
-        string? Source,
-        string? Version,
-        List<ImportSurahRequest>? Surahs);
+        string Source,
+        string Version,
+        List<ImportSurahRequest> Surahs);
 
     /// <summary>One surah of the import body; revelationType is "Meccan" or "Medinan".</summary>
     public sealed record ImportSurahRequest(
         int Number,
-        string? ArabicName,
-        string? TransliteratedName,
-        string? EnglishMeaning,
-        RevelationType? RevelationType,
-        int? OrderOfRevelation,
-        List<ImportVerseRequest>? Verses);
+        string ArabicName,
+        string TransliteratedName,
+        string EnglishMeaning,
+        [property: Required] RevelationType? RevelationType,
+        [property: Required] int? OrderOfRevelation,
+        List<ImportVerseRequest> Verses);
 
     /// <summary>One verse of the import body.</summary>
     public sealed record ImportVerseRequest(
         int VerseNumber,
-        string? ArabicText,
+        string ArabicText,
         int Juz,
         int Hizb,
         int Page,

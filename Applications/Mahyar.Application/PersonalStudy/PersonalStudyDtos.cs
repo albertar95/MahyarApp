@@ -2,8 +2,8 @@ using Mahyar.Domain.PersonalStudy;
 
 namespace Mahyar.Application.PersonalStudy
 {
-    /// <summary>Lists are wrapped, so that paging fields can be added later without breaking API v1.</summary>
-    public sealed record ItemList<T>(IReadOnlyList<T> Items);
+    /// <summary>One page of a list. NextCursor is null on the last page.</summary>
+    public sealed record ItemList<T>(IReadOnlyList<T> Items, string? NextCursor);
 
     public sealed record CollectionDto(Guid Id, string Name, bool IsDefault, DateTime CreatedAtUtc, int BookmarkCount);
 

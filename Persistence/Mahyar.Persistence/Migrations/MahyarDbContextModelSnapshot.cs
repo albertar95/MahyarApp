@@ -153,116 +153,6 @@ namespace Mahyar.Persistence.Migrations
                     b.ToTable("UserProfiles", "identity");
                 });
 
-            modelBuilder.Entity("Mahyar.Domain.PersonalStudy.Bookmark", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CollectionId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("Verse")
-                        .HasColumnType("int")
-                        .HasColumnName("VerseKey");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CollectionId", "Verse")
-                        .IsUnique()
-                        .HasDatabaseName("IX_Bookmarks_CollectionVerse");
-
-                    b.ToTable("Bookmarks", "study");
-                });
-
-            modelBuilder.Entity("Mahyar.Domain.PersonalStudy.Collection", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsDefault")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex(new[] { "UserId" }, "IX_Collections_OneDefault")
-                        .IsUnique()
-                        .HasFilter("[IsDefault] = 1");
-
-                    b.HasIndex(new[] { "UserId" }, "IX_Collections_UserId");
-
-                    b.ToTable("Collections", "study");
-                });
-
-            modelBuilder.Entity("Mahyar.Domain.PersonalStudy.Highlight", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("Color")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("EndOffset")
-                        .HasColumnType("int");
-
-                    b.Property<int>("StartOffset")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Highlights", "study");
-                });
-
-            modelBuilder.Entity("Mahyar.Domain.PersonalStudy.Note", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasMaxLength(5000)
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Notes", "study");
-                });
-
             modelBuilder.Entity("Mahyar.Domain.QuranContent.Surah", b =>
                 {
                     b.Property<short>("Id")
@@ -418,69 +308,6 @@ namespace Mahyar.Persistence.Migrations
                         .WithOne("Profile")
                         .HasForeignKey("Mahyar.Domain.Identity.UserProfile", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Mahyar.Domain.PersonalStudy.Bookmark", b =>
-                {
-                    b.HasOne("Mahyar.Domain.PersonalStudy.Collection", null)
-                        .WithMany("Bookmarks")
-                        .HasForeignKey("CollectionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Mahyar.Domain.PersonalStudy.Highlight", b =>
-                {
-                    b.OwnsOne("Mahyar.Domain.SharedKernel.VerseReference", "Verse", b1 =>
-                        {
-                            b1.Property<Guid>("HighlightId")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<short>("Surah")
-                                .HasColumnType("smallint")
-                                .HasColumnName("Surah");
-
-                            b1.Property<short>("Verse")
-                                .HasColumnType("smallint")
-                                .HasColumnName("Verse");
-
-                            b1.HasKey("HighlightId");
-
-                            b1.ToTable("Highlights", "study");
-
-                            b1.WithOwner()
-                                .HasForeignKey("HighlightId");
-                        });
-
-                    b.Navigation("Verse")
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Mahyar.Domain.PersonalStudy.Note", b =>
-                {
-                    b.OwnsOne("Mahyar.Domain.SharedKernel.VerseReference", "Verse", b1 =>
-                        {
-                            b1.Property<Guid>("NoteId")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<short>("Surah")
-                                .HasColumnType("smallint")
-                                .HasColumnName("Surah");
-
-                            b1.Property<short>("Verse")
-                                .HasColumnType("smallint")
-                                .HasColumnName("Verse");
-
-                            b1.HasKey("NoteId");
-
-                            b1.ToTable("Notes", "study");
-
-                            b1.WithOwner()
-                                .HasForeignKey("NoteId");
-                        });
-
-                    b.Navigation("Verse")
                         .IsRequired();
                 });
 
@@ -680,11 +507,6 @@ namespace Mahyar.Persistence.Migrations
                 {
                     b.Navigation("Profile")
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("Mahyar.Domain.PersonalStudy.Collection", b =>
-                {
-                    b.Navigation("Bookmarks");
                 });
 
             modelBuilder.Entity("Mahyar.Domain.QuranContent.Surah", b =>

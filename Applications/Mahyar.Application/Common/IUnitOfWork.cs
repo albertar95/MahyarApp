@@ -1,4 +1,4 @@
-﻿using System.Threading;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Mahyar.Application.Common
@@ -9,5 +9,8 @@ namespace Mahyar.Application.Common
     public interface IUnitOfWork
     {
         Task SaveChangesAsync(CancellationToken cancellationToken);
+
+        /// <summary>Forgets every unsaved change and loaded entity, to start again after a conflict.</summary>
+        void DiscardChanges();
     }
 }

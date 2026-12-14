@@ -62,10 +62,12 @@ namespace Mahyar.Api.Endpoints
 
         private static async Task<Ok<ItemList<BookmarkDto>>> ListBookmarksAsync(
             Guid collectionId,
+            int? limit,
+            string? cursor,
             ClaimsPrincipal user,
             IQueryHandler<ListBookmarksQuery, ItemList<BookmarkDto>> handler,
             CancellationToken cancellationToken) =>
-            TypedResults.Ok(await handler.HandleAsync(new ListBookmarksQuery(user.GetUserId(), collectionId), cancellationToken));
+            TypedResults.Ok(await handler.HandleAsync(new ListBookmarksQuery(user.GetUserId(), collectionId, limit, cursor), cancellationToken));
 
         // 201 for a new bookmark, 200 when the verse was already bookmarked there
         private static async Task<IResult> BookmarkVerseAsync(
@@ -120,10 +122,12 @@ namespace Mahyar.Api.Endpoints
         private static async Task<Ok<ItemList<NoteDto>>> ListNotesAsync(
             int? surah,
             int? verse,
+            int? limit,
+            string? cursor,
             ClaimsPrincipal user,
             IQueryHandler<ListNotesQuery, ItemList<NoteDto>> handler,
             CancellationToken cancellationToken) =>
-            TypedResults.Ok(await handler.HandleAsync(new ListNotesQuery(user.GetUserId(), surah, verse), cancellationToken));
+            TypedResults.Ok(await handler.HandleAsync(new ListNotesQuery(user.GetUserId(), surah, verse, limit, cursor), cancellationToken));
 
         private static async Task<Ok<NoteDto>> UpdateNoteAsync(
             Guid noteId,
@@ -165,10 +169,12 @@ namespace Mahyar.Api.Endpoints
         private static async Task<Ok<ItemList<HighlightDto>>> ListHighlightsAsync(
             int? surah,
             int? verse,
+            int? limit,
+            string? cursor,
             ClaimsPrincipal user,
             IQueryHandler<ListHighlightsQuery, ItemList<HighlightDto>> handler,
             CancellationToken cancellationToken) =>
-            TypedResults.Ok(await handler.HandleAsync(new ListHighlightsQuery(user.GetUserId(), surah, verse), cancellationToken));
+            TypedResults.Ok(await handler.HandleAsync(new ListHighlightsQuery(user.GetUserId(), surah, verse, limit, cursor), cancellationToken));
 
         private static async Task<Ok<HighlightDto>> ChangeHighlightColorAsync(
             Guid highlightId,
@@ -194,19 +200,19 @@ namespace Mahyar.Api.Endpoints
         }
     }
 
-    public sealed record CreateCollectionRequest(string? Name);
+    public sealed record CreateCollectionRequest(string Name);
 
     /// <summary>Without collectionId the bookmark goes to the default collection.</summary>
     public sealed record BookmarkVerseRequest(int Surah, int Verse, Guid? CollectionId);
 
     public sealed record MoveBookmarkRequest(Guid CollectionId);
 
-    public sealed record AddNoteRequest(int Surah, int Verse, string? Content);
+    public sealed record AddNoteRequest(int Surah, int Verse, string Content);
 
-    public sealed record UpdateNoteRequest(string? Content);
+    public sealed record UpdateNoteRequest(string Content);
 
     /// <summary>Offsets are UTF-16 positions in the Arabic text, end exclusive; color: Yellow, Green, Blue or Pink.</summary>
-    public sealed record HighlightVerseRequest(int Surah, int Verse, int StartOffset, int EndOffset, string? Color);
+    public sealed record HighlightVerseRequest(int Surah, int Verse, int StartOffset, int EndOffset, string Color);
 
-    public sealed record ChangeHighlightColorRequest(string? Color);
+    public sealed record ChangeHighlightColorRequest(string Color);
 }

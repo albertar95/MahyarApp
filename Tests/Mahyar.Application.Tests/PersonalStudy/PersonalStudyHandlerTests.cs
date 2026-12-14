@@ -2,6 +2,8 @@ using Mahyar.Application.Common;
 using Mahyar.Application.PersonalStudy;
 using Mahyar.Application.Tests.Fakes;
 using Mahyar.Application.Tests.QuranContent;
+using Mahyar.Domain.PersonalStudy;
+using Mahyar.Domain.SharedKernel;
 
 namespace Mahyar.Application.Tests.PersonalStudy
 {
@@ -66,6 +68,48 @@ namespace Mahyar.Application.Tests.PersonalStudy
             Assert.True(collection.IsDefault);
             Assert.Single(collection.Bookmarks);
             Assert.Single(_calls);
+        }
+
+        [Fact]
+        public async Task A_bookmark_that_loses_a_race_answers_with_the_bookmark_that_was_saved()
+        {
+            var winner = Collection.CreateDefault(CollectionId.New(), UserId.From(User), DateTime.UtcNow);
+            winner.AddBookmark(BookmarkId.New(), VerseReference.Create(1, 1), DateTime.UtcNow);
+            _unitOfWork.NextSaveException = new ConflictException("study.collection_conflict", "race");
+            _unitOfWork.OnDiscard = () =>
+            {
+                _collections.Items.Clear();
+                _collections.Items.Add(winner);
+            };
+
+            var result = await BookmarkAsync(User);
+
+            Assert.False(result.Created);
+            Assert.Equal(winner.Id.Value, result.Bookmark.CollectionId);
+        }
+
+        [Fact]
+        public async Task The_number_of_collections_is_limited()
+        {
+            for (var i = 0; i < PersonalStudyLimits.Collections; i++)
+                await CreateCollectionAsync(User, "c" + i);
+
+            var error = await Assert.ThrowsAsync<ConflictException>(() => CreateCollectionAsync(User, "one more"));
+
+            Assert.Equal("study.limit_reached", error.Code);
+        }
+
+        [Fact]
+        public void Paging_follows_the_cursor_and_rejects_bad_values()
+        {
+            var first = Paging.Page(new[] { 1, 2, 3 }, 0, 2);
+            Assert.Equal(new[] { 1, 2 }, first.Items);
+            Assert.Equal((2, 2), Paging.Read(2, first.NextCursor));
+            Assert.Null(Paging.Page(new[] { 3 }, 2, 2).NextCursor);
+
+            Assert.Throws<ValidationException>(() => Paging.Read(0, null));
+            Assert.Throws<ValidationException>(() => Paging.Read(Paging.MaxLimit + 1, null));
+            Assert.Throws<ValidationException>(() => Paging.Read(null, "not a cursor"));
         }
 
         [Fact]

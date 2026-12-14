@@ -1,4 +1,5 @@
-﻿﻿using System.Security.Claims;
+using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using Mahyar.Api.Auth;
 using Mahyar.Application.Common;
 using Mahyar.Application.Reading;
@@ -149,8 +150,8 @@ namespace Mahyar.Api.Endpoints
         int FromVerse,
         int ToSurah,
         int ToVerse,
-        string? Frequency,
-        DateOnly? StartDate,
+        string Frequency,
+        [property: Required] DateOnly? StartDate,
         DateOnly? Deadline);
 
     /// <summary>Body of PUT /api/v1/reading/plans/{planId} (camelCase JSON).</summary>
@@ -159,7 +160,7 @@ namespace Mahyar.Api.Endpoints
         int FromVerse,
         int ToSurah,
         int ToVerse,
-        string? Frequency,
+        string Frequency,
         DateOnly? Deadline);
 
     /// <summary>Optional body of POST /api/v1/reading/sessions (camelCase JSON).</summary>

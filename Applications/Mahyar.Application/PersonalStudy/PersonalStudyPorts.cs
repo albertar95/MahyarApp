@@ -13,6 +13,8 @@ namespace Mahyar.Application.PersonalStudy
         /// <summary>The user's collection that holds this bookmark, or null (also for another user's bookmark).</summary>
         Task<Collection?> FindByBookmarkAsync(UserId userId, BookmarkId bookmarkId, CancellationToken cancellationToken);
 
+        Task<int> CountAsync(UserId userId, CancellationToken cancellationToken);
+
         void Add(Collection collection);
     }
 
@@ -20,12 +22,17 @@ namespace Mahyar.Application.PersonalStudy
     {
         Task<Note?> GetByIdAsync(NoteId id, CancellationToken cancellationToken);
 
+        /// <summary>All stored notes of the user, deleted ones included.</summary>
+        Task<int> CountAsync(UserId userId, CancellationToken cancellationToken);
+
         void Add(Note note);
     }
 
     public interface IHighlightRepository
     {
         Task<Highlight?> GetByIdAsync(HighlightId id, CancellationToken cancellationToken);
+
+        Task<int> CountAsync(UserId userId, CancellationToken cancellationToken);
 
         void Add(Highlight highlight);
 
@@ -38,11 +45,14 @@ namespace Mahyar.Application.PersonalStudy
         Task<IReadOnlyList<CollectionDto>> ListCollectionsAsync(UserId userId, CancellationToken cancellationToken);
 
         /// <summary>Null when the user has no collection with this id.</summary>
-        Task<IReadOnlyList<BookmarkDto>?> ListBookmarksAsync(UserId userId, CollectionId collectionId, CancellationToken cancellationToken);
+        Task<IReadOnlyList<BookmarkDto>?> ListBookmarksAsync(
+            UserId userId, CollectionId collectionId, int skip, int take, CancellationToken cancellationToken);
 
         /// <summary>Notes that are not deleted, optionally of one surah or verse.</summary>
-        Task<IReadOnlyList<NoteDto>> ListNotesAsync(UserId userId, int? surah, int? verse, CancellationToken cancellationToken);
+        Task<IReadOnlyList<NoteDto>> ListNotesAsync(
+            UserId userId, int? surah, int? verse, int skip, int take, CancellationToken cancellationToken);
 
-        Task<IReadOnlyList<HighlightDto>> ListHighlightsAsync(UserId userId, int? surah, int? verse, CancellationToken cancellationToken);
+        Task<IReadOnlyList<HighlightDto>> ListHighlightsAsync(
+            UserId userId, int? surah, int? verse, int skip, int take, CancellationToken cancellationToken);
     }
 }

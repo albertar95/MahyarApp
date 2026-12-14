@@ -100,5 +100,5 @@ namespace Mahyar.Api.Endpoints
     }
 
     /// <summary>Body of POST /api/v1/users/me/deletion: the password again (decision D46).</summary>
-    public sealed record DeleteAccountRequest(string? Password);
+    public sealed record DeleteAccountRequest(string Password);
 }

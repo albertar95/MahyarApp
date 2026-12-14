@@ -27,6 +27,9 @@ namespace Mahyar.Persistence.PersonalStudy
             WithBookmarks.FirstOrDefaultAsync(
                 c => c.UserId == userId && c.Bookmarks.Any(b => b.Id == bookmarkId), cancellationToken);
 
+        public Task<int> CountAsync(UserId userId, CancellationToken cancellationToken) =>
+            _context.Set<Collection>().CountAsync(c => c.UserId == userId, cancellationToken);
+
         public void Add(Collection collection) => _context.Set<Collection>().Add(collection);
     }
 
@@ -43,6 +46,9 @@ namespace Mahyar.Persistence.PersonalStudy
         public Task<Note?> GetByIdAsync(NoteId id, CancellationToken cancellationToken) =>
             _context.Set<Note>().FirstOrDefaultAsync(n => n.Id == id, cancellationToken);
 
+        public Task<int> CountAsync(UserId userId, CancellationToken cancellationToken) =>
+            _context.Set<Note>().CountAsync(n => n.UserId == userId, cancellationToken);
+
         public void Add(Note note) => _context.Set<Note>().Add(note);
     }
 
@@ -58,6 +64,9 @@ namespace Mahyar.Persistence.PersonalStudy
 
         public Task<Highlight?> GetByIdAsync(HighlightId id, CancellationToken cancellationToken) =>
             _context.Set<Highlight>().FirstOrDefaultAsync(h => h.Id == id, cancellationToken);
+
+        public Task<int> CountAsync(UserId userId, CancellationToken cancellationToken) =>
+            _context.Set<Highlight>().CountAsync(h => h.UserId == userId, cancellationToken);
 
         public void Add(Highlight highlight) => _context.Set<Highlight>().Add(highlight);
 

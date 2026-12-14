@@ -126,6 +126,9 @@ namespace Mahyar.Persistence.PersonalStudy
             builder.Property(note => note.CreatedAtUtc).HasConversion(new UtcDateTimeConverter());
             builder.Property(note => note.UpdatedAtUtc).HasConversion(new NullableUtcDateTimeConverter());
             builder.Property(note => note.IsDeleted);
+
+            // an edit and a delete at the same time must not both succeed
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
         }
     }
 

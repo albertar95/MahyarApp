@@ -29,21 +29,30 @@ namespace Mahyar.Persistence.PersonalStudy
         }
 
         public async Task<IReadOnlyList<BookmarkDto>?> ListBookmarksAsync(
-            UserId userId, CollectionId collectionId, CancellationToken cancellationToken)
+            UserId userId, CollectionId collectionId, int skip, int take, CancellationToken cancellationToken)
         {
-            var collection = await _context.Set<Collection>()
-                .AsNoTracking()
-                .Include(c => c.Bookmarks)
-                .FirstOrDefaultAsync(c => c.Id == collectionId && c.UserId == userId, cancellationToken);
+            var owned = await _context.Set<Collection>()
+                .AnyAsync(c => c.Id == collectionId && c.UserId == userId, cancellationToken);
+            if (!owned)
+                return null;
 
-            return collection?.Bookmarks
+            var bookmarks = await _context.Set<Bookmark>()
+                .AsNoTracking()
+                .Where(b => EF.Property<CollectionId>(b, "CollectionId") == collectionId)
                 .OrderBy(b => b.CreatedAtUtc)
-                .Select(b => BookmarkDto.From(collection, b))
+                .ThenBy(b => b.Id)
+                .Skip(skip)
+                .Take(take)
+                .ToListAsync(cancellationToken);
+
+            return bookmarks
+                .Select(b => new BookmarkDto(
+                    b.Id.Value, collectionId.Value, b.Verse.Surah.Value, b.Verse.Verse.Value, b.CreatedAtUtc))
                 .ToList();
         }
 
         public async Task<IReadOnlyList<NoteDto>> ListNotesAsync(
-            UserId userId, int? surah, int? verse, CancellationToken cancellationToken)
+            UserId userId, int? surah, int? verse, int skip, int take, CancellationToken cancellationToken)
         {
             var query = _context.Set<Note>().AsNoTracking().Where(n => n.UserId == userId && !n.IsDeleted);
             if (surah is { } s)
@@ -58,13 +67,18 @@ namespace Mahyar.Persistence.PersonalStudy
                 query = query.Where(n => n.Verse.Verse == number);
             }
 
-            var notes = await query.OrderBy(n => n.CreatedAtUtc).ToListAsync(cancellationToken);
+            var notes = await query
+                .OrderBy(n => n.CreatedAtUtc)
+                .ThenBy(n => n.Id)
+                .Skip(skip)
+                .Take(take)
+                .ToListAsync(cancellationToken);
 
             return notes.Select(NoteDto.From).ToList();
         }
 
         public async Task<IReadOnlyList<HighlightDto>> ListHighlightsAsync(
-            UserId userId, int? surah, int? verse, CancellationToken cancellationToken)
+            UserId userId, int? surah, int? verse, int skip, int take, CancellationToken cancellationToken)
         {
             var query = _context.Set<Highlight>().AsNoTracking().Where(h => h.UserId == userId);
             if (surah is { } s)
@@ -79,7 +93,12 @@ namespace Mahyar.Persistence.PersonalStudy
                 query = query.Where(h => h.Verse.Verse == number);
             }
 
-            var highlights = await query.OrderBy(h => h.CreatedAtUtc).ToListAsync(cancellationToken);
+            var highlights = await query
+                .OrderBy(h => h.CreatedAtUtc)
+                .ThenBy(h => h.Id)
+                .Skip(skip)
+                .Take(take)
+                .ToListAsync(cancellationToken);
 
             return highlights.Select(HighlightDto.From).ToList();
         }

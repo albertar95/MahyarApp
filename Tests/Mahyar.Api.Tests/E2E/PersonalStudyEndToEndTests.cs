@@ -101,6 +101,19 @@ namespace Mahyar.Api.Tests.E2E
             Assert.Equal(HttpStatusCode.NotFound, (await client.DeleteAsync($"{Notes}/{noteId}")).StatusCode);
             Assert.Empty(await ItemsAsync(client, Notes));
 
+            // two pages of one item; a verse number that would wrap around in the database is rejected
+            await client.PostAsJsonAsync(Notes, new AddNoteRequest(1, 1, "a"), E2EFixture.Json);
+            await client.PostAsJsonAsync(Notes, new AddNoteRequest(1, 2, "b"), E2EFixture.Json);
+            var page = await ReadAsync(await client.GetAsync($"{Notes}?limit=1"));
+            Assert.Equal("a", page.GetProperty("items")[0].GetProperty("content").GetString());
+            var cursor = Uri.EscapeDataString(page.GetProperty("nextCursor").GetString()!);
+            var next = await ReadAsync(await client.GetAsync($"{Notes}?limit=1&cursor={cursor}"));
+            Assert.Equal("b", next.GetProperty("items")[0].GetProperty("content").GetString());
+            Assert.Equal(JsonValueKind.Null, next.GetProperty("nextCursor").ValueKind);
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync($"{Notes}?surah=1&verse=65537")).StatusCode);
+            var wrapped = await client.PostAsJsonAsync(Bookmarks, new BookmarkVerseRequest(1, 65537, null), E2EFixture.Json);
+            Assert.Equal(HttpStatusCode.BadRequest, wrapped.StatusCode);
+
             // the fixture's verse 2:1 is "text 2:1" (8 characters)
             var tooLong = await client.PostAsJsonAsync(
                 Highlights, new HighlightVerseRequest(2, 1, 0, 9, "Yellow"), E2EFixture.Json);

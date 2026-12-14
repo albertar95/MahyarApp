@@ -55,9 +55,13 @@ namespace Mahyar.Application.PersonalStudy
 
         public async Task<CollectionDto> HandleAsync(Uc14CreateCollectionCommand command, CancellationToken cancellationToken)
         {
+            var owner = UserId.From(command.UserId);
+            PersonalStudyLimits.Ensure(
+                await _collections.CountAsync(owner, cancellationToken), PersonalStudyLimits.Collections);
+
             var collection = Collection.Create(
                 CollectionId.New(),
-                UserId.From(command.UserId),
+                owner,
                 CollectionName.Create(command.Name),
                 _timeProvider.GetUtcNow().UtcDateTime);
 
@@ -94,6 +98,21 @@ namespace Mahyar.Application.PersonalStudy
         }
 
         public async Task<Uc12BookmarkVerseResult> HandleAsync(Uc12BookmarkVerseCommand command, CancellationToken cancellationToken)
+        {
+            try
+            {
+                return await BookmarkAsync(command, cancellationToken);
+            }
+            catch (ConflictException conflict)
+                when (conflict.Code is "study.already_bookmarked" or "study.collection_conflict")
+            {
+                // a concurrent request saved first: read again and answer as for a repeat
+                _unitOfWork.DiscardChanges();
+                return await BookmarkAsync(command, cancellationToken);
+            }
+        }
+
+        private async Task<Uc12BookmarkVerseResult> BookmarkAsync(Uc12BookmarkVerseCommand command, CancellationToken cancellationToken)
         {
             var userId = UserId.From(command.UserId);
             var (reference, _) = await PersonalStudyRules.RequireVerseAsync(_quran, command.Surah, command.Verse, cancellationToken);
@@ -178,6 +197,9 @@ namespace Mahyar.Application.PersonalStudy
             var bookmark = source.Bookmarks.First(b => b.Id == bookmarkId);
             if (source.Id != target.Id)
             {
+                if (target.Bookmarks.Any(b => b.Verse.Equals(bookmark.Verse)))
+                    throw new ConflictException("study.already_bookmarked", "The verse is already bookmarked there.");
+
                 source.MoveBookmarkTo(bookmarkId, target);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
