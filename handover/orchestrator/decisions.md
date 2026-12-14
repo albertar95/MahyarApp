@@ -143,3 +143,14 @@ See checkpoint message Q1–Q5.
 - F72 (default): Quran import audit records hold no user reference, so UC-56 keeps them unchanged.
 - D61: independent review by one agent; findings 1, 2, 3, 7 and the lockout and sign-in part of 6 fixed; 4, 5 and export history left open (low).
 - D62: Owner confirmed F66-F72 and the merge of PR #10 (2026-12-13).
+
+## Sprint 8 (2026-12-14) - F73-F80 are defaults awaiting the owner
+- F73: bookmarking an already bookmarked verse returns it (200; 201 when new). The default collection is created on first use.
+- F74: added beyond the use cases: list endpoints, highlight colour change and removal. No collection rename or delete (no use case).
+- F75: lists take limit (default 100, max 200) and an opaque cursor, and return nextCursor; collections are not paged (at most 100).
+- F76: per-user limits: 100 collections created, 10000 notes (deleted ones count), 10000 highlights; 409 study.limit_reached.
+- F77: a deleted note is kept as a tombstone, is hidden from the API, is included in the export and is removed with the account.
+- F78: highlight offsets are UTF-16 positions in the Arabic text, end exclusive; colours Yellow, Green, Blue, Pink.
+- F79: verse numbers above 286 are invalid in the Domain (they wrapped around in the smallint column).
+- F80: the v1 contract is frozen as committed; required members and nullability follow the C# types.
+- D63: independent review by one agent, 8 findings: 2, 3, 4, 5, 6, 8 fixed; 1 fixed except write rate limiting; 7 fixed for overlapping requests only.

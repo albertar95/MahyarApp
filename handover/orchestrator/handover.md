@@ -3,9 +3,9 @@ Prompt version: Orchestrator v6.8 - Last updated: 2026-11-16 15:20 Tehran - Mode
 Repo: https://github.com/albertar95/MahyarApp. Branches orchestrator/sprint-6 -> sprint-7 -> sprint-7b (holds 7b and 7c) are merged into master (PR #7, PR #8). CI builds every csproj and runs every Tests/*.csproj on .NET 8, now with a SQL Server service for the API E2E tests. No .NET SDK in the cloud session: CI is the validation; read results and job logs through the GitHub API (job logs are readable without a token).
 
 ## In one minute
-Last time (2026-12-13, no orchestrator): sprint 7d (UC-55 Export My Data, UC-56 Delete My Account) merged into master (PR #10), migration AddAccountDeletionAndDataExport included. CI green on f7450ee: 316 tests (Api 21, Application 131, Domain 91, Infrastructure 44, Persistence 29). E2E tests now apply the real migrations.
-Now:       sprint 7d is done; sprint 8 is not started.
-Next:      sprint 8 (Personal Study). It must register an IPersonalDataSection so that UC-55 exports and UC-56 deletes collections, bookmarks, notes and highlights.
+Last time (2026-12-14, no orchestrator): sprint 8 (Personal Study, UC-12..UC-19) and the API v1 contract (Documentations/05-Phase4/2.api/openapi-v1.json, checked by a test) on branch sprint-8, migration AddPersonalStudy included. CI green: 335 tests (Api 26, Application 145, Domain 91, Infrastructure 44, Persistence 29).
+Now:       sprint 8 waits for the owner to approve F73-F80 and the merge to master.
+Next:      sprint 9 (real Quran content). Needs OD4/OD5 and a production way to create an admin account (F46). Re-importing text can invalidate highlight offsets.
 
 ## Goal
 Build the MahyarApp MVP backend (Quran companion, .NET 8, DDD): the 36 use cases in Documentations/04-Phase3/2.mvp/MvpScope.txt. Sprint list for the owner: handover/sprints.md.
@@ -18,13 +18,13 @@ Security review: handover/orchestrator/reviews/T39-security-review.md (S2-S5 Ver
 decisions.md D13-D57, F13-F65. Key: one branch + PR per sprint; owner makes EF migrations locally (D32); reading times read back as UTC (F42); E2E tests skip without ConnectionStrings__Mahyar; all test projects are in MahyarApp.sln; architecture tests enforce ADR-004 reference table; JWT key only from user-secrets; EF ctors marked "// EF Core materialisation only." approved (OD1).
 
 ## Waiting on the user
-0. Nothing: F66-F72 confirmed 2026-12-13.
-1. Done: sprints 6, 7a, 7b, 7c are on master.
-2. Done 2026-12-13 (T37): initial EF migrations for both contexts are in the repo; CI fails on model changes without a migration.
-3. Done 2026-12-13: owner confirmed F42-F46.
-4. Before sprint 9: there is no production way to create an admin account (UC-48 is admin-only; only the E2E fixture does it, F46).
+0. Sprint 8: confirm F73-F80 (decisions.md) and approve the merge.
+1. Done: sprints 6, 7a, 7b, 7c, 7d are on master; initial migrations and F42-F46, F66-F72 confirmed.
+2. Before sprint 9: there is no production way to create an admin account (UC-48 is admin-only; only the E2E fixture does it, F46).
 
-Open from the 7d review (low): failing deletions can hold back others (oldest 50 first, first run one interval after start); an export whose package cannot be saved stays pending; export request history is not in the export.
+To change the API on purpose: run Tests/Mahyar.Api.Tests with UPDATE_OPENAPI=1 and commit the contract file.
+Open (low), sprint 8: no rate limit on study writes; two devices editing one note overwrite each other silently (the rowversion only protects requests that overlap; a version field can be added later as optional); quota counts are not atomic.
+Open (low), sprint 7d: failing deletions can hold back others (oldest 50 first); an export whose package cannot be saved stays pending; export request history is not in the export.
 
 ## How to run a sprint here (lessons)
 - Orchestrator tools are not in the synced skill folder: extract them from SKILL.md into /home/claude/orch/tools (D15).
