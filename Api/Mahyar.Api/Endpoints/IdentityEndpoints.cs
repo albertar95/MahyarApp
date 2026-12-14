@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Mahyar.Api.Auth;
 using Mahyar.Api.RateLimiting;
 using Mahyar.Application.Common;
@@ -129,23 +129,23 @@ namespace Mahyar.Api.Endpoints
 
     /// <summary>Body of POST /api/v1/identity/register (camelCase JSON).</summary>
     public sealed record RegisterUserRequest(
-        string? Email,
-        string? Password,
-        string? DisplayName,
-        string? Language,
-        string? TimeZone);
+        string Email,
+        string Password,
+        string DisplayName,
+        string Language,
+        string TimeZone);
 
     /// <summary>Body of the 201 response: the id of the new user.</summary>
     public sealed record RegisterUserResponse(Guid UserId);
 
     /// <summary>Body of POST /api/v1/identity/login (camelCase JSON).</summary>
-    public sealed record LoginRequest(string? Email, string? Password);
+    public sealed record LoginRequest(string Email, string Password);
 
     /// <summary>Body of the 200 response of login: the access token, the refresh token and when each expires.</summary>
     public sealed record LoginResponse(string AccessToken, DateTime ExpiresAtUtc, string TokenType, string RefreshToken, DateTime RefreshTokenExpiresAtUtc);
 
     /// <summary>Body of POST /api/v1/identity/refresh (camelCase JSON): {"refreshToken": "..."}.</summary>
-    public sealed record RefreshRequest(string? RefreshToken);
+    public sealed record RefreshRequest(string RefreshToken);
 
     /// <summary>Body of the 200 response of refresh: a new access token and the rotated refresh token.</summary>
     public sealed record RefreshResponse(string AccessToken, DateTime ExpiresAtUtc, string TokenType, string RefreshToken, DateTime RefreshTokenExpiresAtUtc);

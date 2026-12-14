@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Mahyar.Domain.Common;
 
@@ -11,6 +11,9 @@ namespace Mahyar.Domain.SharedKernel
     {
         public const int MinValue = 1;
 
+        /// <summary>The longest Surah has 286 verses.</summary>
+        public const int MaxValue = 286;
+
         public int Value { get; }
 
         private VerseNumber(int value)
@@ -20,11 +23,11 @@ namespace Mahyar.Domain.SharedKernel
 
         public static VerseNumber Create(int value)
         {
-            if (value < MinValue)
+            if (value < MinValue || value > MaxValue)
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    $"Verse number must be at least {MinValue}.");
+                    $"Verse number must be between {MinValue} and {MaxValue}.");
 
             return new VerseNumber(value);
         }

@@ -68,8 +68,8 @@ namespace Mahyar.Api.Endpoints
     }
 
     /// <summary>Body of PUT /api/v1/users/me/profile (camelCase JSON). Full replacement: a null Bio or AvatarUrl clears it.</summary>
-    public sealed record UpdateProfileRequest(string? DisplayName, string? Bio, string? AvatarUrl);
+    public sealed record UpdateProfileRequest(string DisplayName, string? Bio, string? AvatarUrl);
 
     /// <summary>Body of PUT /api/v1/users/me/preferences (camelCase JSON). Full replacement; the handler validates the values.</summary>
-    public sealed record UpdatePreferencesRequest(string? Language, string? Theme, bool NotificationsEnabled);
+    public sealed record UpdatePreferencesRequest(string Language, string Theme, bool NotificationsEnabled);
 }
