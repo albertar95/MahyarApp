@@ -4,7 +4,7 @@ Repo: https://github.com/albertar95/MahyarApp. Branches orchestrator/sprint-6 ->
 
 ## In one minute
 Last time (2026-12-14, no orchestrator): sprint 8 (Personal Study, UC-12..UC-19) and the API v1 contract (Documentations/05-Phase4/2.api/openapi-v1.json, checked by a test) on branch sprint-8, migration AddPersonalStudy included. CI green: 335 tests (Api 26, Application 145, Domain 91, Infrastructure 44, Persistence 29).
-Now:       sprint 8 waits for the owner to approve F73-F80 and the merge to master.
+Now:       sprint 8 is done: merged into master (PR #11), F73-F80 confirmed 2026-12-14. Sprint 9 is not started.
 Next:      sprint 9 (real Quran content). Needs OD4/OD5 and a production way to create an admin account (F46). Re-importing text can invalidate highlight offsets.
 
 ## Goal
@@ -18,7 +18,7 @@ Security review: handover/orchestrator/reviews/T39-security-review.md (S2-S5 Ver
 decisions.md D13-D57, F13-F65. Key: one branch + PR per sprint; owner makes EF migrations locally (D32); reading times read back as UTC (F42); E2E tests skip without ConnectionStrings__Mahyar; all test projects are in MahyarApp.sln; architecture tests enforce ADR-004 reference table; JWT key only from user-secrets; EF ctors marked "// EF Core materialisation only." approved (OD1).
 
 ## Waiting on the user
-0. Sprint 8: confirm F73-F80 (decisions.md) and approve the merge.
+0. Nothing for sprint 8: F73-F80 confirmed 2026-12-14.
 1. Done: sprints 6, 7a, 7b, 7c, 7d are on master; initial migrations and F42-F46, F66-F72 confirmed.
 2. Before sprint 9: there is no production way to create an admin account (UC-48 is admin-only; only the E2E fixture does it, F46).
 
