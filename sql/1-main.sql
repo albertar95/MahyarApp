@@ -1,0 +1,457 @@
+﻿IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
+BEGIN
+    CREATE TABLE [__EFMigrationsHistory] (
+        [MigrationId] nvarchar(150) NOT NULL,
+        [ProductVersion] nvarchar(32) NOT NULL,
+        CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])
+    );
+END;
+GO
+
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    IF SCHEMA_ID(N'quran') IS NULL EXEC(N'CREATE SCHEMA [quran];');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    IF SCHEMA_ID(N'reading') IS NULL EXEC(N'CREATE SCHEMA [reading];');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    IF SCHEMA_ID(N'identity') IS NULL EXEC(N'CREATE SCHEMA [identity];');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    CREATE TABLE [quran].[ImportRecords] (
+        [Id] uniqueidentifier NOT NULL,
+        [Source] nvarchar(200) NOT NULL,
+        [Version] nvarchar(50) NOT NULL,
+        [Checksum] nvarchar(64) NOT NULL,
+        [SurahCount] int NOT NULL,
+        [VerseCount] int NOT NULL,
+        [ImportedAtUtc] datetime2 NOT NULL,
+        CONSTRAINT [PK_ImportRecords] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    CREATE TABLE [reading].[ReadingPlans] (
+        [Id] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [FromSurah] smallint NOT NULL,
+        [FromVerse] smallint NOT NULL,
+        [ToSurah] smallint NOT NULL,
+        [ToVerse] smallint NOT NULL,
+        [Goal_Frequency] int NOT NULL,
+        [Goal_Deadline] date NULL,
+        [Progress_CurrentPosition_Surah] smallint NULL,
+        [Progress_CurrentPosition_Verse] smallint NULL,
+        [Progress_PercentageComplete] float NOT NULL,
+        [StartDate] date NOT NULL,
+        [Status] int NOT NULL,
+        CONSTRAINT [PK_ReadingPlans] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    CREATE TABLE [reading].[ReadingSessions] (
+        [Id] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [ReadingPlanId] uniqueidentifier NULL,
+        [Status] int NOT NULL,
+        [StartedAtUtc] datetime2 NOT NULL,
+        [CompletedAtUtc] datetime2 NULL,
+        [LastPosition_Surah] smallint NULL,
+        [LastPosition_Verse] smallint NULL,
+        CONSTRAINT [PK_ReadingSessions] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    CREATE TABLE [quran].[Surahs] (
+        [Number] smallint NOT NULL,
+        [ArabicName] nvarchar(64) NOT NULL,
+        [TransliteratedName] nvarchar(64) NOT NULL,
+        [EnglishMeaning] nvarchar(128) NOT NULL,
+        [RevelationType] nvarchar(16) NOT NULL,
+        [OrderOfRevelation] smallint NULL,
+        CONSTRAINT [PK_Surahs] PRIMARY KEY ([Number])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    CREATE TABLE [identity].[Users] (
+        [Id] uniqueidentifier NOT NULL,
+        [Email] nvarchar(256) NOT NULL,
+        [TimeZone] nvarchar(64) NOT NULL,
+        [PreferredLanguage] nvarchar(16) NOT NULL,
+        [Theme] nvarchar(16) NOT NULL,
+        [NotificationsEnabled] bit NOT NULL,
+        CONSTRAINT [PK_Users] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    CREATE TABLE [quran].[Verses] (
+        [Id] int NOT NULL,
+        [ArabicText] nvarchar(max) NOT NULL,
+        [Juz] smallint NOT NULL,
+        [Hizb] smallint NOT NULL,
+        [Page] smallint NOT NULL,
+        [Ruku] smallint NOT NULL,
+        [SurahNumber] smallint NOT NULL,
+        CONSTRAINT [PK_Verses] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_Verses_Surahs_SurahNumber] FOREIGN KEY ([SurahNumber]) REFERENCES [quran].[Surahs] ([Number]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    CREATE TABLE [identity].[UserProfiles] (
+        [UserId] uniqueidentifier NOT NULL,
+        [DisplayName] nvarchar(50) NOT NULL,
+        [Bio] nvarchar(max) NULL,
+        [AvatarUrl] nvarchar(2048) NULL,
+        CONSTRAINT [PK_UserProfiles] PRIMARY KEY ([UserId]),
+        CONSTRAINT [FK_UserProfiles_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [identity].[Users] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    CREATE INDEX [IX_ReadingPlans_UserId] ON [reading].[ReadingPlans] ([UserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    CREATE INDEX [IX_ReadingSessions_ReadingPlanId] ON [reading].[ReadingSessions] ([ReadingPlanId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    CREATE INDEX [IX_ReadingSessions_UserId] ON [reading].[ReadingSessions] ([UserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Users_Email] ON [identity].[Users] ([Email]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    CREATE INDEX [IX_Verses_SurahNumber] ON [quran].[Verses] ([SurahNumber]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213070543_InitialCreate'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261213070543_InitialCreate', N'8.0.11');
+END;
+GO
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213072852_AddAccountDeletionAndDataExport'
+)
+BEGIN
+    ALTER TABLE [identity].[Users] ADD [DeletionRequestedAtUtc] datetime2 NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213072852_AddAccountDeletionAndDataExport'
+)
+BEGIN
+    ALTER TABLE [identity].[Users] ADD [ScheduledDeletionAtUtc] datetime2 NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213072852_AddAccountDeletionAndDataExport'
+)
+BEGIN
+    CREATE TABLE [identity].[DataExports] (
+        [Id] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [Status] int NOT NULL,
+        [RequestedAtUtc] datetime2 NOT NULL,
+        [CompletedAtUtc] datetime2 NULL,
+        [ExpiresAtUtc] datetime2 NULL,
+        [Package] varbinary(max) NULL,
+        CONSTRAINT [PK_DataExports] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213072852_AddAccountDeletionAndDataExport'
+)
+BEGIN
+    CREATE INDEX [IX_Users_ScheduledDeletionAtUtc] ON [identity].[Users] ([ScheduledDeletionAtUtc]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213072852_AddAccountDeletionAndDataExport'
+)
+BEGIN
+    CREATE INDEX [IX_DataExports_ExpiresAtUtc] ON [identity].[DataExports] ([ExpiresAtUtc]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213072852_AddAccountDeletionAndDataExport'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_DataExports_OnePending] ON [identity].[DataExports] ([UserId]) WHERE [Status] = 0');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213072852_AddAccountDeletionAndDataExport'
+)
+BEGIN
+    CREATE INDEX [IX_DataExports_UserId] ON [identity].[DataExports] ([UserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213072852_AddAccountDeletionAndDataExport'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261213072852_AddAccountDeletionAndDataExport', N'8.0.11');
+END;
+GO
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261214140157_AddPersonalStudy'
+)
+BEGIN
+    IF SCHEMA_ID(N'study') IS NULL EXEC(N'CREATE SCHEMA [study];');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261214140157_AddPersonalStudy'
+)
+BEGIN
+    CREATE TABLE [study].[Collections] (
+        [Id] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [IsDefault] bit NOT NULL,
+        [CreatedAtUtc] datetime2 NOT NULL,
+        CONSTRAINT [PK_Collections] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261214140157_AddPersonalStudy'
+)
+BEGIN
+    CREATE TABLE [study].[Highlights] (
+        [Id] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [Surah] smallint NOT NULL,
+        [Verse] smallint NOT NULL,
+        [StartOffset] int NOT NULL,
+        [EndOffset] int NOT NULL,
+        [Color] int NOT NULL,
+        [CreatedAtUtc] datetime2 NOT NULL,
+        CONSTRAINT [PK_Highlights] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261214140157_AddPersonalStudy'
+)
+BEGIN
+    CREATE TABLE [study].[Notes] (
+        [Id] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [Surah] smallint NOT NULL,
+        [Verse] smallint NOT NULL,
+        [Content] nvarchar(max) NOT NULL,
+        [CreatedAtUtc] datetime2 NOT NULL,
+        [UpdatedAtUtc] datetime2 NULL,
+        [IsDeleted] bit NOT NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_Notes] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261214140157_AddPersonalStudy'
+)
+BEGIN
+    CREATE TABLE [study].[Bookmarks] (
+        [Id] uniqueidentifier NOT NULL,
+        [VerseKey] int NOT NULL,
+        [CreatedAtUtc] datetime2 NOT NULL,
+        [CollectionId] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_Bookmarks] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_Bookmarks_Collections_CollectionId] FOREIGN KEY ([CollectionId]) REFERENCES [study].[Collections] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261214140157_AddPersonalStudy'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Bookmarks_CollectionVerse] ON [study].[Bookmarks] ([CollectionId], [VerseKey]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261214140157_AddPersonalStudy'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_Collections_OneDefault] ON [study].[Collections] ([UserId]) WHERE [IsDefault] = 1');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261214140157_AddPersonalStudy'
+)
+BEGIN
+    CREATE INDEX [IX_Collections_UserId] ON [study].[Collections] ([UserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261214140157_AddPersonalStudy'
+)
+BEGIN
+    CREATE INDEX [IX_Highlights_UserId] ON [study].[Highlights] ([UserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261214140157_AddPersonalStudy'
+)
+BEGIN
+    CREATE INDEX [IX_Notes_UserId] ON [study].[Notes] ([UserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261214140157_AddPersonalStudy'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261214140157_AddPersonalStudy', N'8.0.11');
+END;
+GO
+
+COMMIT;
+GO
+
