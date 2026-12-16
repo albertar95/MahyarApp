@@ -15,3 +15,8 @@ Files here are used verbatim. They must not be edited, reformatted or corrected 
 ## Hashes (SHA-256)
 e77654ca916889e9a5e2f1ee7135f4ecda210ad0bd876d48fa5ac73f23a0500c  persian_ih_v1.1.3-xml.1.xml
 51ec08ba4e8febbed9f0ee2f145c784c6c1d79d2d47e4900a696915c11eb60ad  quran-uthmani-min.xml
+
+## Metadata: Tanzil quran-data.xml (version 1.0, licence cc-by)
+- File: quran-data.xml. Holds surah names, revelation type and order, and the start positions of juz, hizb quarters, pages and rukus. Credit: Tanzil Project.
+- tools/build-quran-import.py turns the text and this file into the UC-48 import body. Checksum expected from the import of the Tanzil Uthmani text: 0f2765253eeed796ff8eab4c2c64950baf1498e462131aa7e476bc1f8021212c
+8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a  quran-data.xml
