@@ -144,7 +144,7 @@ See checkpoint message Q1–Q5.
 - D61: independent review by one agent; findings 1, 2, 3, 7 and the lockout and sign-in part of 6 fixed; 4, 5 and export history left open (low).
 - D62: Owner confirmed F66-F72 and the merge of PR #10 (2026-12-13).
 
-## Sprint 8 (2026-12-14) - F73-F80 are defaults awaiting the owner
+## Sprint 8 (2026-12-14) - F73-F80 confirmed by the owner
 - F73: bookmarking an already bookmarked verse returns it (200; 201 when new). The default collection is created on first use.
 - F74: added beyond the use cases: list endpoints, highlight colour change and removal. No collection rename or delete (no use case).
 - F75: lists take limit (default 100, max 200) and an opaque cursor, and return nextCursor; collections are not paged (at most 100).
@@ -154,3 +154,5 @@ See checkpoint message Q1–Q5.
 - F79: verse numbers above 286 are invalid in the Domain (they wrapped around in the smallint column).
 - F80: the v1 contract is frozen as committed; required members and nullability follow the C# types.
 - D63: independent review by one agent, 8 findings: 2, 3, 4, 5, 6, 8 fixed; 1 fixed except write rate limiting; 7 fixed for overlapping requests only.
+- D64: Owner confirmed F73-F80 and the merge of PR #11 (2026-12-14). CI green on master cc5dc0b.
+- D65 (2026-12-16): owner installed the API locally; database created from CI-generated SQL scripts; JWT key via user-secrets. See handover items 0b and 0c.
