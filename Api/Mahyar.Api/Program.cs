@@ -81,6 +81,7 @@ builder.Services.AddScoped<DataExportProcessor>();
 builder.Services.AddScoped<AccountDeletionProcessor>();
 builder.Services.AddHostedService<DataExportHostedService>();
 builder.Services.AddHostedService<AccountDeletionHostedService>();
+builder.Services.AddHostedService<AdminBootstrapHostedService>();
 builder.Services.AddScoped<ICommandHandler<Uc55RequestDataExportCommand, DataExportSummary>, Uc55RequestDataExportHandler>();
 builder.Services.AddScoped<IQueryHandler<Uc55ListDataExportsQuery, IReadOnlyList<DataExportSummary>>, Uc55ListDataExportsHandler>();
 builder.Services.AddScoped<IQueryHandler<Uc55DownloadDataExportQuery, DataExportFile>, Uc55DownloadDataExportHandler>();
