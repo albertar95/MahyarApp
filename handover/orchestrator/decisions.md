@@ -156,3 +156,6 @@ See checkpoint message Q1–Q5.
 - D63: independent review by one agent, 8 findings: 2, 3, 4, 5, 6, 8 fixed; 1 fixed except write rate limiting; 7 fixed for overlapping requests only.
 - D64: Owner confirmed F73-F80 and the merge of PR #11 (2026-12-14). CI green on master cc5dc0b.
 - D65 (2026-12-16): owner installed the API locally; database created from CI-generated SQL scripts; JWT key via user-secrets. See handover items 0b and 0c.
+
+## Sprint 9 (2026-12-16)
+- D66: Owner answered OD4: Arabic text from Tanzil (Uthmani Minimal 1.1, CC BY 3.0), one Persian translation only for now: QuranEnc persian_ih v1.1.3-xml.1. The app will be published, so both sources need visible credit. Files and terms are in Content/QuranSources/SOURCES.md. OD5 stays two-person review (D27).
