@@ -1,4 +1,4 @@
-# One-off: creates the sprint 9 migration. Removed after use.
+# One-off: creates the sprint 9 migration. Removed after use. (run 2)
 name: generate-migrations
 on:
   push:
