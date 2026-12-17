@@ -1,6 +1,7 @@
-﻿using Mahyar.Application.QuranContent;
+using Mahyar.Application.QuranContent;
 using Mahyar.Domain.QuranContent;
 using Mahyar.Domain.SharedKernel;
+using Mahyar.Persistence.Translations;
 using Microsoft.EntityFrameworkCore;
 
 namespace Mahyar.Persistence.QuranContent
@@ -9,7 +10,7 @@ namespace Mahyar.Persistence.QuranContent
     /// Read-side implementation of IQuranReadQueries (ADR-004 point 4): no-tracking projections into DTOs.
     /// Value objects are unwrapped and results are ordered in memory (114 Surahs, at most a few hundred
     /// verses per Surah), so the queries do not depend on how a provider orders converted values.
-    /// Translations are not stored yet and are always an empty array.
+    /// UC-07 also returns the published translations of the verse.
     /// </summary>
     public sealed class QuranReadQueries : IQuranReadQueries
     {
@@ -129,7 +130,25 @@ namespace Mahyar.Persistence.QuranContent
                 verse.Page.Value,
                 verse.Ruku.Value);
 
-            return new VerseDetailDto(verseDto, names.ArabicName, names.TransliteratedName, Array.Empty<TranslationDto>());
+            // every published translation of this verse (UC-07)
+            var surahColumn = (short)reference.Surah.Value;
+            var verseColumn = (short)reference.Verse.Value;
+            var published = await _context.Set<Translation>().AsNoTracking()
+                .Where(t => t.Status == TranslationStatus.Published)
+                .ToListAsync(cancellationToken);
+            var publishedIds = published.Select(t => t.Id.Value).ToList();
+            var texts = publishedIds.Count == 0
+                ? new Dictionary<Guid, string>()
+                : await _context.Set<TranslationVerseRow>().AsNoTracking()
+                    .Where(r => publishedIds.Contains(r.TranslationId) && r.Surah == surahColumn && r.Verse == verseColumn)
+                    .ToDictionaryAsync(r => r.TranslationId, r => r.Text, cancellationToken);
+            var translations = published
+                .Where(t => texts.ContainsKey(t.Id.Value))
+                .OrderBy(t => t.Language.Code).ThenBy(t => t.Name)
+                .Select(t => new TranslationDto(t.Id.Value, t.Language.Code, t.Publisher, texts[t.Id.Value]))
+                .ToList();
+
+            return new VerseDetailDto(verseDto, names.ArabicName, names.TransliteratedName, translations);
         }
     }
 }
