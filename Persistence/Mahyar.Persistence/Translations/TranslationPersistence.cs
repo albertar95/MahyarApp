@@ -18,7 +18,7 @@ namespace Mahyar.Persistence.Translations
     /// <summary>One verse text of a translation. Stored apart from the aggregate; written once, with the import.</summary>
     internal sealed class TranslationVerseRow
     {
-        public Guid TranslationId { get; set; }
+        public TranslationId TranslationId { get; set; }
 
         public short Surah { get; set; }
 
@@ -69,6 +69,8 @@ namespace Mahyar.Persistence.Translations
             builder.ToTable("TranslationVerses", TranslationModel.Schema);
 
             builder.HasKey(r => new { r.TranslationId, r.Surah, r.Verse });
+            builder.Property(r => r.TranslationId)
+                .HasConversion(new ValueConverter<TranslationId, Guid>(id => id.Value, value => new TranslationId(value)));
             builder.Property(r => r.Text).IsRequired();
             builder.Property(r => r.Footnotes);
 
@@ -110,7 +112,7 @@ namespace Mahyar.Persistence.Translations
         public void AddRange(TranslationId id, IReadOnlyList<TranslationTextDto> verses) =>
             _context.Set<TranslationVerseRow>().AddRange(verses.Select(v => new TranslationVerseRow
             {
-                TranslationId = id.Value,
+                TranslationId = id,
                 Surah = (short)v.Surah,
                 Verse = (short)v.Verse,
                 Text = v.Text,
@@ -161,7 +163,7 @@ namespace Mahyar.Persistence.Translations
             var verse = (short)reference.Verse.Value;
 
             return await _context.Set<TranslationVerseRow>().AsNoTracking()
-                .Where(r => r.TranslationId == id.Value && r.Surah == surah && r.Verse == verse)
+                .Where(r => r.TranslationId == id && r.Surah == surah && r.Verse == verse)
                 .Select(r => new TranslationTextDto(r.Surah, r.Verse, r.Text, r.Footnotes))
                 .FirstOrDefaultAsync(cancellationToken);
         }
@@ -172,7 +174,7 @@ namespace Mahyar.Persistence.Translations
             var surah = (short)surahNumber.Value;
 
             return await _context.Set<TranslationVerseRow>().AsNoTracking()
-                .Where(r => r.TranslationId == id.Value && r.Surah == surah)
+                .Where(r => r.TranslationId == id && r.Surah == surah)
                 .OrderBy(r => r.Verse)
                 .Select(r => new TranslationTextDto(r.Surah, r.Verse, r.Text, r.Footnotes))
                 .ToListAsync(cancellationToken);
