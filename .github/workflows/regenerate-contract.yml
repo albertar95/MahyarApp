@@ -1,0 +1,24 @@
+# One-off: rewrites the OpenAPI contract for the sprint 9 additions. Removed after use.
+name: regenerate-contract
+on:
+  push:
+    branches: [ "sprint-9" ]
+    paths: [ ".github/workflows/regenerate-contract.yml" ]
+permissions:
+  contents: write
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - env:
+          UPDATE_OPENAPI: "1"
+        run: dotnet test Tests/Mahyar.Api.Tests --filter OpenApiContractTests
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Documentations/05-Phase4/2.api
+          git commit -m "Update the OpenAPI contract for translations" && git push
