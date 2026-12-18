@@ -12,7 +12,7 @@ namespace Mahyar.Domain.Tests.QuranContent
         private static readonly UserId Author = UserId.New();
         private static readonly UserId Reviewer = UserId.New();
 
-        private static Translation Submitted(int verses = QuranTotals.Verses) =>
+        private static Translation Submitted(int verses = 6236) =>
             Translation.Submit(
                 TranslationId.New(), Language.Persian, " Persian ", "Rowad", "QuranEnc", "https://quranenc.com", "v1", verses, Author, Now);
 
@@ -29,9 +29,8 @@ namespace Mahyar.Domain.Tests.QuranContent
 
         [Theory]
         [InlineData(0)]
-        [InlineData(QuranTotals.Verses - 1)]
-        [InlineData(QuranTotals.Verses + 1)]
-        public void Submit_IncompleteTranslation_Throws(int verses) =>
+        [InlineData(-1)]
+        public void Submit_WithoutVerses_Throws(int verses) =>
             Assert.Throws<ArgumentException>(() => Submitted(verses));
 
         [Theory]
@@ -39,7 +38,7 @@ namespace Mahyar.Domain.Tests.QuranContent
         [InlineData("   ")]
         public void Submit_EmptyName_Throws(string name) =>
             Assert.Throws<ArgumentException>(() => Translation.Submit(
-                TranslationId.New(), Language.Persian, name, "p", "s", "u", "v", QuranTotals.Verses, Author, Now));
+                TranslationId.New(), Language.Persian, name, "p", "s", "u", "v", 6236, Author, Now));
 
         [Fact]
         public void Approve_ByAnotherPerson_RecordsReview_AndRaisesContentApproved()

@@ -25,9 +25,9 @@ namespace Mahyar.Application.Tests.Translations
             _unitOfWork = new FakeUnitOfWork(_calls);
         }
 
-        // 114 surahs with 6236 verses in total: 113 surahs of 54 verses and one of 134
+        // a small Quran: 3 surahs
         private static IReadOnlyList<SurahSummaryDto> FullQuran() =>
-            Enumerable.Range(1, 114).Select(n => FakeQuranReadQueries.CreateSurahSummary(n, n == 114 ? 134 : 54)).ToList();
+            Enumerable.Range(1, 3).Select(n => FakeQuranReadQueries.CreateSurahSummary(n, 4 + n)).ToList();
 
         private static List<TranslationTextDto> AllVerses(IEnumerable<SurahSummaryDto> surahs) =>
             surahs.SelectMany(s => Enumerable.Range(1, s.NumberOfVerses).Select(v => new TranslationTextDto(s.Number, v, $"t {s.Number}:{v}", null))).ToList();
@@ -54,7 +54,7 @@ namespace Mahyar.Application.Tests.Translations
 
             Assert.Equal(TranslationStatus.InReview, result.Status);
             Assert.Equal(Author, result.SubmittedBy);
-            Assert.Equal(QuranTotals.Verses, _store.Count);
+            Assert.Equal(_quran.Surahs.Sum(s => s.NumberOfVerses), _store.Count);
             Assert.Single(_calls);
         }
 
@@ -81,7 +81,7 @@ namespace Mahyar.Application.Tests.Translations
             Assert.Equal("translation.duplicate_verse", (await Assert.ThrowsAsync<ValidationException>(() => ImportAsync(Command(duplicate)))).Code);
 
             var unknown = verses.ToList();
-            unknown[0] = new TranslationTextDto(1, 55, "x", null);
+            unknown[0] = new TranslationTextDto(1, 99, "x", null);
             Assert.Equal("translation.unknown_verse", (await Assert.ThrowsAsync<ValidationException>(() => ImportAsync(Command(unknown)))).Code);
 
             var empty = verses.ToList();

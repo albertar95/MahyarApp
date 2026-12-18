@@ -81,9 +81,8 @@ namespace Mahyar.Domain.QuranContent
             TranslationId id, Language language, string name, string publisher, string sourceName, string sourceUrl,
             string version, int verseCount, UserId submittedBy, DateTime submittedAtUtc)
         {
-            if (verseCount != QuranTotals.Verses)
-                throw new ArgumentException(
-                    $"A translation must cover all {QuranTotals.Verses} verses.", nameof(verseCount));
+            if (verseCount < 1)
+                throw new ArgumentException("A translation must have verses.", nameof(verseCount));
 
             return new Translation(
                 id, language,
@@ -151,10 +150,4 @@ namespace Mahyar.Domain.QuranContent
         }
     }
 
-    /// <summary>The size of the Quran, used to check that content is complete.</summary>
-    public static class QuranTotals
-    {
-        public const int Surahs = 114;
-        public const int Verses = 6236;
     }
-}

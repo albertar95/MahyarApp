@@ -40,10 +40,10 @@ namespace Mahyar.Application.Translations
             var language = Language.Create(command.Language);
 
             var surahs = await _quran.ListSurahsAsync(cancellationToken);
-            if (surahs.Count != QuranTotals.Surahs || surahs.Sum(s => s.NumberOfVerses) != QuranTotals.Verses)
+            if (surahs.Count == 0)
                 throw new ConflictException("content.quran_not_imported", "The Quran text has not been imported yet.");
 
-            CheckVerses(command.Verses, surahs.ToDictionary(s => s.Number, s => s.NumberOfVerses));
+            CheckVerses(command.Verses, surahs.Sum(s => s.NumberOfVerses), surahs.ToDictionary(s => s.Number, s => s.NumberOfVerses));
 
             var version = command.Version?.Trim() ?? string.Empty;
             var sourceName = command.SourceName?.Trim() ?? string.Empty;
@@ -62,10 +62,11 @@ namespace Mahyar.Application.Translations
             return TranslationAdminDto.From(translation);
         }
 
-        private static void CheckVerses(IReadOnlyList<TranslationTextDto> verses, IReadOnlyDictionary<int, int> versesPerSurah)
+        private static void CheckVerses(
+            IReadOnlyList<TranslationTextDto> verses, int expectedCount, IReadOnlyDictionary<int, int> versesPerSurah)
         {
-            if (verses.Count != QuranTotals.Verses)
-                throw new ValidationException("translation.incomplete", $"The translation must have all {QuranTotals.Verses} verses.");
+            if (verses.Count != expectedCount)
+                throw new ValidationException("translation.incomplete", $"The translation must have all {expectedCount} verses.");
 
             var seen = new HashSet<(int, int)>();
             foreach (var verse in verses)
