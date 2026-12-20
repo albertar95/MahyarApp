@@ -37,7 +37,13 @@ namespace Mahyar.Application.Translations
 
         public async Task<TranslationAdminDto> HandleAsync(ImportTranslationCommand command, CancellationToken cancellationToken)
         {
-            var language = Language.Create(command.Language);
+            if (command.Verses is null || command.Verses.Any(v => v is null))
+                throw new ValidationException("translation.incomplete", "The verses are missing.");
+
+            if (!Uri.TryCreate(command.SourceUrl, UriKind.Absolute, out var sourceUrl) || sourceUrl.Scheme != Uri.UriSchemeHttps)
+                throw new ValidationException("translation.invalid_source_url", "The source URL must be an https address.");
+
+            var language = Language.Create(command.Language ?? string.Empty);
 
             var surahs = await _quran.ListSurahsAsync(cancellationToken);
             if (surahs.Count == 0)

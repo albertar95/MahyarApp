@@ -3,6 +3,7 @@ using Mahyar.Api.Auth;
 using Mahyar.Application.Common;
 using Mahyar.Application.Translations;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Mahyar.Api.Endpoints
 {
@@ -12,6 +13,9 @@ namespace Mahyar.Api.Endpoints
     /// </summary>
     public static class TranslationEndpoints
     {
+        // a whole translation is about 2 MB
+        private const long MaxImportBytes = 16 * 1024 * 1024;
+
         public static void MapTranslationEndpoints(this IEndpointRouteBuilder app)
         {
             var reader = app.MapGroup("/api/v1/translations").WithTags("Translations").AllowAnonymous();
@@ -22,8 +26,18 @@ namespace Mahyar.Api.Endpoints
 
             var admin = app.MapGroup("/api/v1/content/translations").WithTags("Content").RequireAuthorization("ContentAdministrator");
 
+            // the error answers the handlers can give (ADR-003)
+            reader.WithMetadata(new ProducesResponseTypeAttribute(typeof(ProblemDetails), StatusCodes.Status404NotFound));
+            admin.WithMetadata(
+                new ProducesResponseTypeAttribute(typeof(ProblemDetails), StatusCodes.Status400BadRequest),
+                new ProducesResponseTypeAttribute(typeof(ProblemDetails), StatusCodes.Status403Forbidden),
+                new ProducesResponseTypeAttribute(typeof(ProblemDetails), StatusCodes.Status404NotFound),
+                new ProducesResponseTypeAttribute(typeof(ProblemDetails), StatusCodes.Status409Conflict));
+
             admin.MapGet("/", ListAllAsync).WithName("ListAllTranslations");
-            admin.MapPost("/import", ImportAsync).WithName("ImportTranslation");
+            admin.MapPost("/import", ImportAsync).WithName("ImportTranslation")
+                .WithMetadata(new RequestSizeLimitAttribute(MaxImportBytes))
+                .Produces<TranslationAdminDto>(StatusCodes.Status201Created);
             admin.MapPost("/{translationId:guid}/review", ReviewAsync).WithName("ReviewTranslation");
             admin.MapPost("/{translationId:guid}/publish", PublishAsync).WithName("PublishTranslation");
         }
@@ -61,7 +75,7 @@ namespace Mahyar.Api.Endpoints
         {
             var command = new ImportTranslationCommand(
                 user.GetUserId(), request.Language, request.Name, request.Publisher, request.SourceName, request.SourceUrl,
-                request.Version, request.Verses.Select(v => new TranslationTextDto(v.Surah, v.Verse, v.Text, v.Footnotes)).ToList());
+                request.Version, (request.Verses ?? new List<ImportTranslationVerse>()).Select(v => v is null ? null! : new TranslationTextDto(v.Surah, v.Verse, v.Text, v.Footnotes)).ToList());
 
             var result = await handler.HandleAsync(command, cancellationToken);
 

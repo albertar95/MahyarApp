@@ -57,26 +57,34 @@ public sealed class AdminBootstrapHostedService : IHostedService
 
             foreach (var email in emails)
             {
-                var account = await users.FindByEmailAsync(email);
-                if (account is null || !account.IsEnabled)
+                try
                 {
-                    _logger.LogWarning("Admin:Emails lists {Email}, but no enabled account has this email. Register it first.", email);
-                    continue;
-                }
+                    var account = await users.FindByEmailAsync(email);
+                    if (account is null || !account.IsEnabled)
+                    {
+                        _logger.LogWarning("Admin:Emails lists {Email}, but no enabled account has this email. Register it first.", email);
+                        continue;
+                    }
 
-                if (await users.IsInRoleAsync(account, RoleName))
-                {
-                    continue;
-                }
+                    if (await users.IsInRoleAsync(account, RoleName))
+                    {
+                        continue;
+                    }
 
-                var added = await users.AddToRoleAsync(account, RoleName);
-                if (added.Succeeded)
-                {
-                    _logger.LogInformation("{Email} is now a {Role}.", email, RoleName);
+                    var added = await users.AddToRoleAsync(account, RoleName);
+                    if (added.Succeeded)
+                    {
+                        _logger.LogInformation("{Email} is now a {Role}.", email, RoleName);
+                    }
+                    else
+                    {
+                        _logger.LogError("{Email} could not be made a {Role}.", email, RoleName);
+                    }
                 }
-                else
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    _logger.LogError("{Email} could not be made a {Role}.", email, RoleName);
+                    // one failing account must not stop the others
+                    _logger.LogError(ex, "{Email} could not be made a {Role}.", email, RoleName);
                 }
             }
         }

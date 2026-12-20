@@ -42,6 +42,9 @@ namespace Mahyar.Persistence.Translations
 
             builder.Ignore(t => t.DomainEvents);
 
+            // two reviews or two publications at once: only the first one is saved
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
+
             builder.Property(t => t.Language).HasConversion(new LanguageConverter()).HasMaxLength(5).IsRequired();
             builder.Property(t => t.Name).HasMaxLength(Translation.MaxTextLength).IsRequired();
             builder.Property(t => t.Publisher).HasMaxLength(Translation.MaxTextLength).IsRequired();

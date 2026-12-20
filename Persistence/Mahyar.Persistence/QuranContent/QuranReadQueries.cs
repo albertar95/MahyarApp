@@ -138,14 +138,16 @@ namespace Mahyar.Persistence.QuranContent
                 .ToListAsync(cancellationToken);
             var publishedIds = published.Select(t => t.Id).ToList();
             var texts = publishedIds.Count == 0
-                ? new Dictionary<TranslationId, string>()
+                ? new Dictionary<TranslationId, (string Text, string? Footnotes)>()
                 : await _context.Set<TranslationVerseRow>().AsNoTracking()
                     .Where(r => publishedIds.Contains(r.TranslationId) && r.Surah == surahColumn && r.Verse == verseColumn)
-                    .ToDictionaryAsync(r => r.TranslationId, r => r.Text, cancellationToken);
+                    .ToDictionaryAsync(r => r.TranslationId, r => (r.Text, r.Footnotes), cancellationToken);
             var translations = published
                 .Where(t => texts.ContainsKey(t.Id))
                 .OrderBy(t => t.Language.Code).ThenBy(t => t.Name)
-                .Select(t => new TranslationDto(t.Id.Value, t.Language.Code, t.Publisher, texts[t.Id]))
+                .Select(t => new TranslationDto(
+                    t.Id.Value, t.Language.Code, t.Publisher, texts[t.Id].Text,
+                    t.Name, t.SourceName, t.SourceUrl, t.Version, texts[t.Id].Footnotes))
                 .ToList();
 
             return new VerseDetailDto(verseDto, names.ArabicName, names.TransliteratedName, translations);
