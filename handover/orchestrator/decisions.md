@@ -168,3 +168,4 @@ See checkpoint message Q1–Q5.
 - F87 (default): UC-07 returns every published translation with name, publisher (Translator), source, URL, version and footnotes, so that the app can credit the source.
 - F88 (default): UC-21 answers 409 content.quran_not_imported before the Quran text is imported (F27).
 - D67: independent review of sprint 9, 7 findings: row version on translations, UC-07 attribution, null-safe input and https URL, request size limit 16 MB, bootstrap per account, documented error responses fixed; the unused SQL ordering and column projection in UC-07 left.
+- D68: Owner confirmed F81-F88 and the merge of PR #12 (2026-12-20).

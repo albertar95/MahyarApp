@@ -4,7 +4,7 @@ Repo: https://github.com/albertar95/MahyarApp. Branches orchestrator/sprint-6 ->
 
 ## In one minute
 Last time (2026-12-20, no orchestrator): sprint 9 on branch sprint-9: real Quran text and Persian translation (files in Content/QuranSources, import bodies built by tools/*.py), translations with two-person review (UC-49, UC-51, UC-08, UC-36), administrators from Admin:Emails (F46), F27. CI green; migration AddTranslations; contract file updated (additive).
-Now:       sprint 9 waits for the owner to approve F81-F88 (decisions.md) and the merge. After the merge the owner imports the Quran text, then the translation, through Swagger (needs two administrator emails).
+Now:       sprint 9 is done: merged into master (PR #12), F81-F88 confirmed 2026-12-20. Sprint 10 is not started. The owner imports the Quran text, then the translation, through Swagger (needs two administrator emails).
 Next:      sprint 10: tafsir (UC-50, UC-37), content correction with history (UC-52), review for all content types. Tafsir needs a source and licence first.
 
 ## Goal
@@ -18,7 +18,7 @@ Security review: handover/orchestrator/reviews/T39-security-review.md (S2-S5 Ver
 decisions.md D13-D57, F13-F65. Key: one branch + PR per sprint; owner makes EF migrations locally (D32); reading times read back as UTC (F42); E2E tests skip without ConnectionStrings__Mahyar; all test projects are in MahyarApp.sln; architecture tests enforce ADR-004 reference table; JWT key only from user-secrets; EF ctors marked "// EF Core materialisation only." approved (OD1).
 
 ## Waiting on the user
-0. Sprint 9: confirm F81-F88 and approve the merge of the pull request from sprint-9.
+0. Nothing for sprint 9: F81-F88 confirmed 2026-12-20.
 0b. appsettings.json on master holds the owner's local connection string (a dummy sa password, commit b2d8bb4); the owner said to leave it.
 0c. No NuGet or PowerShell on the owner's PC: migrations reach their database as idempotent SQL scripts built by CI on a temporary branch (dotnet ef migrations script --idempotent, both contexts). Needed again after every new migration.
 0d. QuranEnc terms were read from the translation page, not from a separate terms page; the owner should re-read them before the public release (Content/QuranSources/SOURCES.md). The app must show source, publisher and version of each translation (the API returns them).
