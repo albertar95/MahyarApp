@@ -297,6 +297,79 @@ namespace Mahyar.Persistence.Migrations
                     b.ToTable("Surahs", "quran");
                 });
 
+            modelBuilder.Entity("Mahyar.Domain.QuranContent.Tafsir", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Author")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("EntryCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("PublishedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReviewNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime?>("ReviewedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ReviewedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SourceName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SubmittedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("SubmittedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "Language", "SourceName", "Version" }, "IX_Tafsirs_Source")
+                        .IsUnique();
+
+                    b.ToTable("Tafsirs", "quran");
+                });
+
             modelBuilder.Entity("Mahyar.Domain.QuranContent.Translation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -451,6 +524,26 @@ namespace Mahyar.Persistence.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("ReadingSessions", "reading");
+                });
+
+            modelBuilder.Entity("Mahyar.Persistence.Tafsirs.TafsirVerseRow", b =>
+                {
+                    b.Property<Guid>("TafsirId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<short>("Surah")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("Verse")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("TafsirId", "Surah", "Verse");
+
+                    b.ToTable("TafsirVerses", "quran");
                 });
 
             modelBuilder.Entity("Mahyar.Persistence.Translations.TranslationVerseRow", b =>
@@ -775,6 +868,15 @@ namespace Mahyar.Persistence.Migrations
                         });
 
                     b.Navigation("LastPosition");
+                });
+
+            modelBuilder.Entity("Mahyar.Persistence.Tafsirs.TafsirVerseRow", b =>
+                {
+                    b.HasOne("Mahyar.Domain.QuranContent.Tafsir", null)
+                        .WithMany()
+                        .HasForeignKey("TafsirId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Mahyar.Persistence.Translations.TranslationVerseRow", b =>
