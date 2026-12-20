@@ -56,9 +56,10 @@ namespace Mahyar.Application.Tests.Tafsirs
             Assert.Equal(Author, result.SubmittedBy);
             Assert.Equal(_quran.Surahs.Sum(s => s.NumberOfVerses), _store.Count);
 
+            Assert.Single(_calls);
+
             // a partial tafsir is allowed
             Assert.Equal(TafsirStatus.InReview, (await ImportAsync(Command(AllVerses(_quran.Surahs).Take(2).ToList(), "v2"))).Status);
-            Assert.Single(_calls);
         }
 
         [Fact]
