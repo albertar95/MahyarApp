@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Mahyar.Application.Common;
+using Mahyar.Application.QuranContent;
 using Mahyar.Domain.Reading;
 using Mahyar.Domain.Reading.Services;
 using Mahyar.Domain.SharedKernel;
@@ -15,12 +16,14 @@ namespace Mahyar.Application.Reading.Uc21CreateReadingPlan
         private readonly IReadingPlanRepository _plans;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ReadingScheduleService _scheduleService;
+        private readonly IQuranReadQueries _quran;
 
-        public Uc21CreateReadingPlanHandler(IReadingPlanRepository plans, IUnitOfWork unitOfWork, ReadingScheduleService scheduleService)
+        public Uc21CreateReadingPlanHandler(IReadingPlanRepository plans, IUnitOfWork unitOfWork, ReadingScheduleService scheduleService, IQuranReadQueries quran)
         {
             _plans = plans;
             _unitOfWork = unitOfWork;
             _scheduleService = scheduleService;
+            _quran = quran;
         }
 
         public async Task<Uc21CreateReadingPlanResult> HandleAsync(Uc21CreateReadingPlanCommand command, CancellationToken cancellationToken)
@@ -31,6 +34,10 @@ namespace Mahyar.Application.Reading.Uc21CreateReadingPlan
             var target = ReadingRange.Create(from, to);
             var frequency = ParseFrequency(command.Frequency);
             var goal = ReadingGoal.Create(target, frequency, command.Deadline);
+
+            // F27: without the Quran text no range can be checked; say so instead of "invalid range"
+            if ((await _quran.ListSurahsAsync(cancellationToken)).Count == 0)
+                throw new ConflictException("content.quran_not_imported", "The Quran text has not been imported yet.");
 
             // (b) generate the schedule; this validates the target and must run before the plan is created
             var schedule = _scheduleService.Generate(goal, command.StartDate);

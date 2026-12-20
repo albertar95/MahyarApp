@@ -156,3 +156,15 @@ See checkpoint message Q1–Q5.
 - D63: independent review by one agent, 8 findings: 2, 3, 4, 5, 6, 8 fixed; 1 fixed except write rate limiting; 7 fixed for overlapping requests only.
 - D64: Owner confirmed F73-F80 and the merge of PR #11 (2026-12-14). CI green on master cc5dc0b.
 - D65 (2026-12-16): owner installed the API locally; database created from CI-generated SQL scripts; JWT key via user-secrets. See handover items 0b and 0c.
+
+## Sprint 9 (2026-12-16)
+- D66: Owner answered OD4: Arabic text from Tanzil (Uthmani Minimal 1.1, CC BY 3.0), one Persian translation only for now: QuranEnc persian_ih v1.1.3-xml.1. The app will be published, so both sources need visible credit. Files and terms are in Content/QuranSources/SOURCES.md. OD5 stays two-person review (D27).
+- F81 (default): an administrator is made by listing an existing, enabled account's email in the setting Admin:Emails; the role is granted at start-up. No password in settings; removing an email does not remove the role.
+- F82 (default): a translation covers exactly the verses of the imported Quran, one text per verse, texts and footnotes unchanged; max 10000 characters per text. Source URL must be https.
+- F83 (default): flow is Import (InReview) -> Approve/Reject (reviewer is not the submitter; rejection needs notes) -> Publish (only if approved). Rejected is final; a correction is imported as a new version. The same language, source and version can be imported once.
+- F84 (default): any ContentAdministrator can review; the two-person rule is the only separation of duty (OD5 answered).
+- F85 (default): selecting a translation (UC-08) is a read: the client asks for a translation by id. The choice is not stored on the server yet.
+- F86 (default): reading endpoints are anonymous like the rest of the Quran; unpublished translations answer 404.
+- F87 (default): UC-07 returns every published translation with name, publisher (Translator), source, URL, version and footnotes, so that the app can credit the source.
+- F88 (default): UC-21 answers 409 content.quran_not_imported before the Quran text is imported (F27).
+- D67: independent review of sprint 9, 7 findings: row version on translations, UC-07 attribution, null-safe input and https URL, request size limit 16 MB, bootstrap per account, documented error responses fixed; the unused SQL ordering and column projection in UC-07 left.

@@ -1,7 +1,9 @@
-﻿using Mahyar.Application.Common;
+using Mahyar.Application.Common;
 using Mahyar.Application.Identity;
 using Mahyar.Application.Identity.PersonalData;
 using Mahyar.Application.PersonalStudy;
+using Mahyar.Application.Translations;
+using Mahyar.Persistence.Translations;
 using Mahyar.Persistence.PersonalStudy;
 using Mahyar.Application.QuranContent;
 using Mahyar.Application.Reading;
@@ -33,6 +35,11 @@ namespace Mahyar.Persistence
             services.AddScoped<IDataExportStore, DataExportStore>();
             services.AddScoped<IAccountStatusQueries, AccountStatusQueries>();
             services.AddScoped<IPersonalDataSection, ReadingPersonalDataSection>();
+
+            // translations, UC-49, UC-51, UC-08, UC-36
+            services.AddScoped<ITranslationRepository, TranslationRepository>();
+            services.AddScoped<ITranslationVerseStore, TranslationVerseStore>();
+            services.AddScoped<ITranslationQueries, TranslationQueries>();
 
             // UC-12 to UC-19
             services.AddScoped<ICollectionRepository, CollectionRepository>();

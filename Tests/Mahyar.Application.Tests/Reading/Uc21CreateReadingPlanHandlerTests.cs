@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Mahyar.Application.Common;
@@ -18,13 +18,17 @@ namespace Mahyar.Application.Tests.Reading
         private readonly FakeReadingPlanRepository _plans;
         private readonly FakeUnitOfWork _unitOfWork;
         private readonly Uc21CreateReadingPlanHandler _handler;
+        private readonly Mahyar.Application.Tests.QuranContent.FakeQuranReadQueries _quran = new()
+        {
+            Surahs = new[] { Mahyar.Application.Tests.QuranContent.FakeQuranReadQueries.CreateSurahSummary(1, 7) },
+        };
 
         public Uc21CreateReadingPlanHandlerTests()
         {
             _plans = new FakeReadingPlanRepository(_calls);
             _unitOfWork = new FakeUnitOfWork(_calls);
             var scheduleService = new ReadingScheduleService(new FakeQuranStructure());
-            _handler = new Uc21CreateReadingPlanHandler(_plans, _unitOfWork, scheduleService);
+            _handler = new Uc21CreateReadingPlanHandler(_plans, _unitOfWork, scheduleService, _quran);
         }
 
         /// <summary>Surah 1 verses 1 to 7, daily, from 2026-01-01 to 2026-01-03.</summary>
@@ -66,6 +70,18 @@ namespace Mahyar.Application.Tests.Reading
             var evt = Assert.IsType<ReadingPlanCreated>(Assert.Single(plan.DomainEvents));
             Assert.Equal(plan.Id, evt.ReadingPlanId);
             Assert.Equal(plan.UserId, evt.UserId);
+        }
+
+        [Fact]
+        public async Task Before_the_quran_text_is_imported_the_error_says_so_and_nothing_is_saved()
+        {
+            _quran.Surahs = Array.Empty<Mahyar.Application.QuranContent.SurahSummaryDto>();
+
+            var ex = await Assert.ThrowsAsync<ConflictException>(
+                () => _handler.HandleAsync(ValidCommand(), CancellationToken.None));
+
+            Assert.Equal("content.quran_not_imported", ex.Code);
+            Assert.Empty(_plans.Added);
         }
 
         [Fact]

@@ -3,9 +3,9 @@ Prompt version: Orchestrator v6.8 - Last updated: 2026-11-16 15:20 Tehran - Mode
 Repo: https://github.com/albertar95/MahyarApp. Branches orchestrator/sprint-6 -> sprint-7 -> sprint-7b (holds 7b and 7c) are merged into master (PR #7, PR #8). CI builds every csproj and runs every Tests/*.csproj on .NET 8, now with a SQL Server service for the API E2E tests. No .NET SDK in the cloud session: CI is the validation; read results and job logs through the GitHub API (job logs are readable without a token).
 
 ## In one minute
-Last time (2026-12-14, no orchestrator): sprint 8 (Personal Study, UC-12..UC-19) and the API v1 contract (Documentations/05-Phase4/2.api/openapi-v1.json, checked by a test) on branch sprint-8, migration AddPersonalStudy included. CI green: 335 tests (Api 26, Application 145, Domain 91, Infrastructure 44, Persistence 29).
-Now:       sprint 8 is done: merged into master (PR #11), F73-F80 confirmed 2026-12-14. Sprint 9 is not started. The owner runs the API locally (Visual Studio, SQL Server 2017 instance, database made from the SQL scripts of the migrations; Swagger works).
-Next:      sprint 9 (real Quran content). Needs OD4/OD5 and a production way to create an admin account (F46). Re-importing text can invalidate highlight offsets.
+Last time (2026-12-20, no orchestrator): sprint 9 on branch sprint-9: real Quran text and Persian translation (files in Content/QuranSources, import bodies built by tools/*.py), translations with two-person review (UC-49, UC-51, UC-08, UC-36), administrators from Admin:Emails (F46), F27. CI green; migration AddTranslations; contract file updated (additive).
+Now:       sprint 9 waits for the owner to approve F81-F88 (decisions.md) and the merge. After the merge the owner imports the Quran text, then the translation, through Swagger (needs two administrator emails).
+Next:      sprint 10: tafsir (UC-50, UC-37), content correction with history (UC-52), review for all content types. Tafsir needs a source and licence first.
 
 ## Goal
 Build the MahyarApp MVP backend (Quran companion, .NET 8, DDD): the 36 use cases in Documentations/04-Phase3/2.mvp/MvpScope.txt. Sprint list for the owner: handover/sprints.md.
@@ -18,15 +18,14 @@ Security review: handover/orchestrator/reviews/T39-security-review.md (S2-S5 Ver
 decisions.md D13-D57, F13-F65. Key: one branch + PR per sprint; owner makes EF migrations locally (D32); reading times read back as UTC (F42); E2E tests skip without ConnectionStrings__Mahyar; all test projects are in MahyarApp.sln; architecture tests enforce ADR-004 reference table; JWT key only from user-secrets; EF ctors marked "// EF Core materialisation only." approved (OD1).
 
 ## Waiting on the user
-0. Nothing for sprint 8: F73-F80 confirmed 2026-12-14.
-0b. Owner's local setup (2026-12-16): appsettings.json on master now holds the owner's local SQL Server connection string with the sa password (commit b2d8bb4). Move it to user-secrets or an environment variable, put the localdb string back, and change that password. The JWT key is in user-secrets (UserSecretsId added to Mahyar.Api.csproj); launchSettings.json was added (ports 58004/58005).
-0c. No NuGet or PowerShell on the owner's PC: migrations reach their database as idempotent SQL scripts that CI builds on a temporary branch (sql-scripts, never merged): "dotnet ef migrations script --idempotent" for both contexts. Needed again for every new migration.
-1. Done: sprints 6, 7a, 7b, 7c, 7d are on master; initial migrations and F42-F46, F66-F72 confirmed.
-2. Before sprint 9: there is no production way to create an admin account (UC-48 is admin-only; only the E2E fixture does it, F46).
+0. Sprint 9: confirm F81-F88 and approve the merge of the pull request from sprint-9.
+0b. appsettings.json on master holds the owner's local connection string (a dummy sa password, commit b2d8bb4); the owner said to leave it.
+0c. No NuGet or PowerShell on the owner's PC: migrations reach their database as idempotent SQL scripts built by CI on a temporary branch (dotnet ef migrations script --idempotent, both contexts). Needed again after every new migration.
+0d. QuranEnc terms were read from the translation page, not from a separate terms page; the owner should re-read them before the public release (Content/QuranSources/SOURCES.md). The app must show source, publisher and version of each translation (the API returns them).
+1. Done: sprints 6 to 8 on master.
 
 To change the API on purpose: run Tests/Mahyar.Api.Tests with UPDATE_OPENAPI=1 and commit the contract file.
-Open (low), sprint 8: no rate limit on study writes; two devices editing one note overwrite each other silently (the rowversion only protects requests that overlap; a version field can be added later as optional); quota counts are not atomic.
-Open (low), sprint 7d: failing deletions can hold back others (oldest 50 first); an export whose package cannot be saved stays pending; export request history is not in the export.
+Open (low): no rate limit on study writes; two devices editing one note overwrite each other silently; quota counts are not atomic; deletion processor can hold back others; a failed export package stays pending. Sprint 9: translation verse texts are only readable per surah or verse (no search yet); UC-07 loads all published translation entities per call.
 
 ## How to run a sprint here (lessons)
 - Orchestrator tools are not in the synced skill folder: extract them from SKILL.md into /home/claude/orch/tools (D15).

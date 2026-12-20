@@ -78,6 +78,8 @@ namespace Mahyar.Persistence
 
             if (Violates(Identity.DataExportConfiguration.OnePendingIndex))
                 return new ConflictException("identity.export_in_progress", "An export is already being prepared.");
+            if (Violates(Translations.TranslationModel.SourceVersionIndex))
+                return new ConflictException("translation.already_imported", "This version of the translation was already imported.");
             if (Violates(PersonalStudy.PersonalStudyModel.BookmarkVerseIndex))
                 return new ConflictException("study.already_bookmarked", "The verse is already bookmarked there.");
             if (Violates(PersonalStudy.PersonalStudyModel.OneDefaultCollectionIndex))
