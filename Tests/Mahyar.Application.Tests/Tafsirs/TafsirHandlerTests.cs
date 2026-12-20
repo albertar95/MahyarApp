@@ -30,7 +30,7 @@ namespace Mahyar.Application.Tests.Tafsirs
             Enumerable.Range(1, 3).Select(n => FakeQuranReadQueries.CreateSurahSummary(n, 4 + n)).ToList();
 
         private static List<TafsirTextDto> AllVerses(IEnumerable<SurahSummaryDto> surahs) =>
-            surahs.SelectMany(s => Enumerable.Range(1, s.NumberOfVerses).Select(v => new TafsirTextDto(s.Number, v, $"t {s.Number}:{v}", null))).ToList();
+            surahs.SelectMany(s => Enumerable.Range(1, s.NumberOfVerses).Select(v => new TafsirTextDto(s.Number, v, $"t {s.Number}:{v}"))).ToList();
 
         private ImportTafsirCommand Command(List<TafsirTextDto>? verses = null, string version = "v1") =>
             new(Author, "fa", "Persian", "Rowad", "QuranEnc", "https://quranenc.com", version, verses ?? AllVerses(_quran.Surahs));
@@ -84,7 +84,7 @@ namespace Mahyar.Application.Tests.Tafsirs
             Assert.Equal("tafsir.duplicate_verse", (await Assert.ThrowsAsync<ValidationException>(() => ImportAsync(Command(duplicate)))).Code);
 
             var unknown = verses.ToList();
-            unknown[0] = new TafsirTextDto(1, 99, "x", null);
+            unknown[0] = new TafsirTextDto(1, 99, "x");
             Assert.Equal("tafsir.unknown_verse", (await Assert.ThrowsAsync<ValidationException>(() => ImportAsync(Command(unknown)))).Code);
 
             var empty = verses.ToList();
