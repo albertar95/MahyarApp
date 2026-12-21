@@ -2,8 +2,10 @@ using Mahyar.Application.Common;
 using Mahyar.Application.Identity;
 using Mahyar.Application.Identity.PersonalData;
 using Mahyar.Application.PersonalStudy;
+using Mahyar.Application.ContentRevisions;
 using Mahyar.Application.Tafsirs;
 using Mahyar.Application.Translations;
+using Mahyar.Persistence.ContentRevisions;
 using Mahyar.Persistence.Tafsirs;
 using Mahyar.Persistence.Translations;
 using Mahyar.Persistence.PersonalStudy;
@@ -47,6 +49,11 @@ namespace Mahyar.Persistence
             services.AddScoped<ITafsirRepository, TafsirRepository>();
             services.AddScoped<ITafsirVerseStore, TafsirVerseStore>();
             services.AddScoped<ITafsirQueries, TafsirQueries>();
+
+            // UC-52
+            services.AddScoped<IContentRevisionRepository, ContentRevisionRepository>();
+            services.AddScoped<IContentTexts, ContentTexts>();
+            services.AddScoped<IContentRevisionQueries, ContentRevisionQueries>();
 
             // UC-12 to UC-19
             services.AddScoped<ICollectionRepository, CollectionRepository>();
