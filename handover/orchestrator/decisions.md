@@ -169,3 +169,13 @@ See checkpoint message Q1–Q5.
 - F88 (default): UC-21 answers 409 content.quran_not_imported before the Quran text is imported (F27).
 - D67: independent review of sprint 9, 7 findings: row version on translations, UC-07 attribution, null-safe input and https URL, request size limit 16 MB, bootstrap per account, documented error responses fixed; the unused SQL ordering and column projection in UC-07 left.
 - D68: Owner confirmed F81-F88 and the merge of PR #12 (2026-12-20).
+
+## Sprint 10 (2026-12-21)
+- D69: Owner chose: tafsir mechanism first, content later; UC-52 only for translations and tafsirs (Arabic text correction and highlight offsets are later); search engine = SQL Server Full-Text with normalisation in the application (ADR-005, OD6 answered).
+- F89 (default): a tafsir may cover only some verses (at least one); text max 100000 characters; same flow as translations (import InReview -> approve by another person -> publish). Reader routes /api/v1/tafsirs (anonymous); admin routes /api/v1/content/tafsirs. Tafsir is not shown in UC-07.
+- F90 (default): no tafsir source is chosen yet; the mechanism is tested with test data only. QuranEnc also offers Arabic tafsir (Al-Muyassar); its licence must be read before use.
+- F91 (default): UC-52 revisions correct verse texts of a published translation or tafsir. A revision has a reason and 1-500 changed verses, each with old and new text kept for audit. Flow: create (InReview) -> approve by another person (rejection needs notes) -> apply. Only one unfinished revision per translation or tafsir. Readers see the old text until it is applied; applying checks the text is still the one reviewed (409 revision.stale). Admin routes /api/v1/content/revisions.
+- F92 (default): footnotes of translations are not changed by a revision.
+- ADR-005 written (search engine and normalisation); implementation is sprint 11.
+- D70: independent review of sprint 10 (10 findings). Fixed: an approved revision can still be rejected (no dead end); apply checks the content is still published; fewer rows loaded when applying; 32 MB request limit on revisions. Left (low): applier is not stored (only the review needs two people); verse rows have no row version (only revisions change them); revision list has no paging (max 200); an uncovered verse of a partial tafsir answers 400/404 with the generic code; 100000-char text limit to check against real tafsir data.
+
