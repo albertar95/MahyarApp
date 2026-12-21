@@ -215,9 +215,9 @@ namespace Mahyar.Persistence.ContentRevisions
                 _set = set;
             }
 
-            public short Surah { get; }
+            public int Surah { get; }
 
-            public short Verse { get; }
+            public int Verse { get; }
 
             public string Text
             {
