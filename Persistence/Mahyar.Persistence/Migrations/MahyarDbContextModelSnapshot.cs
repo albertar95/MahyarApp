@@ -606,6 +606,48 @@ namespace Mahyar.Persistence.Migrations
                     b.ToTable("ContentRevisionChanges", "quran");
                 });
 
+            modelBuilder.Entity("Mahyar.Persistence.Search.SearchDocument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NormalizedText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SourceName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<short>("Surah")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<short>("Verse")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Surah", "Verse");
+
+                    b.HasIndex("Kind", "SourceId", "Surah", "Verse")
+                        .IsUnique();
+
+                    b.ToTable("SearchDocuments", "quran");
+                });
+
             modelBuilder.Entity("Mahyar.Persistence.Tafsirs.TafsirVerseRow", b =>
                 {
                     b.Property<Guid>("TafsirId")
