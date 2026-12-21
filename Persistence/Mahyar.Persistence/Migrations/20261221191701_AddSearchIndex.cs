@@ -43,11 +43,30 @@ namespace Mahyar.Persistence.Migrations
                 schema: "quran",
                 table: "SearchDocuments",
                 columns: new[] { "Surah", "Verse" });
+
+            // ADR-005: the Full-Text index is made only when the feature is installed; without it the search
+            // falls back to LIKE. Dynamic SQL, and outside the transaction (a catalog cannot be made inside one).
+            migrationBuilder.Sql(
+                @"IF FULLTEXTSERVICEPROPERTY('IsFullTextInstalled') = 1
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM sys.fulltext_catalogs WHERE name = N'MahyarSearch')
+        EXEC(N'CREATE FULLTEXT CATALOG [MahyarSearch]');
+    IF NOT EXISTS (SELECT 1 FROM sys.fulltext_indexes WHERE object_id = OBJECT_ID(N'[quran].[SearchDocuments]'))
+        EXEC(N'CREATE FULLTEXT INDEX ON [quran].[SearchDocuments] ([NormalizedText] LANGUAGE 0) KEY INDEX [PK_SearchDocuments] ON [MahyarSearch] WITH CHANGE_TRACKING AUTO');
+END",
+                suppressTransaction: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql(
+                @"IF EXISTS (SELECT 1 FROM sys.fulltext_indexes WHERE object_id = OBJECT_ID(N'[quran].[SearchDocuments]'))
+    EXEC(N'DROP FULLTEXT INDEX ON [quran].[SearchDocuments]');
+IF EXISTS (SELECT 1 FROM sys.fulltext_catalogs WHERE name = N'MahyarSearch')
+    EXEC(N'DROP FULLTEXT CATALOG [MahyarSearch]');",
+                suppressTransaction: true);
+
             migrationBuilder.DropTable(
                 name: "SearchDocuments",
                 schema: "quran");
