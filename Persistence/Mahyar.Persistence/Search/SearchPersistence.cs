@@ -72,17 +72,23 @@ namespace Mahyar.Persistence.Search
             var kindValue = (int)kind;
             var documents = data.Entries.Select(e => Create(kindValue, sourceId, data.Name, e)).ToList();
 
-            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            try
+            {
+                await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 
-            await _context.Set<SearchDocument>()
-                .Where(d => d.Kind == kindValue && d.SourceId == sourceId)
-                .ExecuteDeleteAsync(cancellationToken);
+                await _context.Set<SearchDocument>()
+                    .Where(d => d.Kind == kindValue && d.SourceId == sourceId)
+                    .ExecuteDeleteAsync(cancellationToken);
 
-            _context.Set<SearchDocument>().AddRange(documents);
-            await _context.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-
-            Detach();
+                _context.Set<SearchDocument>().AddRange(documents);
+                await _context.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+            }
+            finally
+            {
+                // after a failure the documents must not stay in the tracker and be saved with something else
+                Detach();
+            }
         }
 
         public async Task UpdateEntriesAsync(
@@ -90,22 +96,29 @@ namespace Mahyar.Persistence.Search
         {
             var kindValue = (int)kind;
             var surahs = entries.Select(e => (short)e.Surah).Distinct().ToList();
-            var documents = await _context.Set<SearchDocument>()
-                .Where(d => d.Kind == kindValue && d.SourceId == sourceId && surahs.Contains(d.Surah))
-                .ToListAsync(cancellationToken);
-            var byKey = documents.ToDictionary(d => (d.Surah, d.Verse));
 
-            foreach (var entry in entries)
+            try
             {
-                if (byKey.TryGetValue(((short)entry.Surah, (short)entry.Verse), out var document))
-                {
-                    document.Text = entry.Text;
-                    document.NormalizedText = TextNormalizer.Normalize(entry.Text);
-                }
-            }
+                var documents = await _context.Set<SearchDocument>()
+                    .Where(d => d.Kind == kindValue && d.SourceId == sourceId && surahs.Contains(d.Surah))
+                    .ToListAsync(cancellationToken);
+                var byKey = documents.ToDictionary(d => (d.Surah, d.Verse));
 
-            await _context.SaveChangesAsync(cancellationToken);
-            Detach();
+                foreach (var entry in entries)
+                {
+                    if (byKey.TryGetValue(((short)entry.Surah, (short)entry.Verse), out var document))
+                    {
+                        document.Text = entry.Text;
+                        document.NormalizedText = TextNormalizer.Normalize(entry.Text);
+                    }
+                }
+
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+            finally
+            {
+                Detach();
+            }
         }
 
         public async Task<SearchResultDto> SearchAsync(
@@ -122,12 +135,14 @@ namespace Mahyar.Persistence.Search
             }
             else
             {
-                // without Full-Text installed the words are looked for anywhere in the text
+                // without Full-Text installed: the same prefix meaning with LIKE (slower, fine for this amount of text)
                 query = _context.Set<SearchDocument>();
                 foreach (var word in words)
                 {
-                    var pattern = "%" + word + "%";
-                    query = query.Where(d => EF.Functions.Like(d.NormalizedText, pattern));
+                    // same meaning as the Full-Text path: the word, or a word that starts with it
+                    var start = word + "%";
+                    var inside = "% " + word + "%";
+                    query = query.Where(d => EF.Functions.Like(d.NormalizedText, start) || EF.Functions.Like(d.NormalizedText, inside));
                 }
             }
 
@@ -140,10 +155,19 @@ namespace Mahyar.Persistence.Search
             if (sourceId is not null)
                 query = query.Where(d => d.SourceId == sourceId.Value);
 
-            var rows = await query.AsNoTracking()
-                .OrderBy(d => d.Surah).ThenBy(d => d.Verse).ThenBy(d => d.Kind).ThenBy(d => d.Id)
-                .Skip(offset).Take(limit + 1)
-                .ToListAsync(cancellationToken);
+            List<SearchDocument> rows;
+            try
+            {
+                rows = await query.AsNoTracking()
+                    .OrderBy(d => d.Surah).ThenBy(d => d.Verse).ThenBy(d => d.Kind).ThenBy(d => d.Id)
+                    .Skip(offset).Take(limit + 1)
+                    .ToListAsync(cancellationToken);
+            }
+            catch (Microsoft.Data.SqlClient.SqlException exception) when (exception.Number is 7619 or 7630 or 7637 or 7691)
+            {
+                // the query holds only noise words or cannot be used by Full-Text: nothing is found
+                return new SearchResultDto(new List<SearchHitDto>(), null);
+            }
 
             var items = rows.Take(limit)
                 .Select(d => new SearchHitDto(
@@ -153,9 +177,10 @@ namespace Mahyar.Persistence.Search
             return new SearchResultDto(items, rows.Count > limit ? offset + limit : null);
         }
 
+        // needs no special permission; true when Full-Text is installed and the column is indexed
         private async Task<bool> HasFullTextIndexAsync(CancellationToken cancellationToken) =>
             (await _context.Database
-                .SqlQuery<int>($"SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.fulltext_indexes WHERE object_id = OBJECT_ID(N'[quran].[SearchDocuments]')) THEN 1 ELSE 0 END AS [Value]")
+                .SqlQuery<int>($"SELECT CASE WHEN FULLTEXTSERVICEPROPERTY('IsFullTextInstalled') = 1 AND COLUMNPROPERTY(OBJECT_ID(N'[quran].[SearchDocuments]'), 'NormalizedText', 'IsFulltextIndexed') = 1 THEN 1 ELSE 0 END AS [Value]")
                 .ToListAsync(cancellationToken)).FirstOrDefault() == 1;
 
         // the documents are saved at once and not needed again (the Quran alone has 6236)

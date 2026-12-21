@@ -13,6 +13,9 @@ namespace Mahyar.Application.Search
             if (string.IsNullOrEmpty(text))
                 return string.Empty;
 
+            // presentation forms (U+FB50 to U+FEFF) become the plain letters
+            text = text.Normalize(NormalizationForm.FormKC);
+
             var builder = new StringBuilder(text.Length);
             var lastWasSpace = true;
 
@@ -43,12 +46,37 @@ namespace Mahyar.Application.Search
             return builder.ToString();
         }
 
-        /// <summary>The words of a normalised query. Only letters and digits are kept inside a word.</summary>
-        public static IReadOnlyList<string> Words(string? text) =>
-            Normalize(text).Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                .Select(w => new string(w.Where(char.IsLetterOrDigit).ToArray()))
-                .Where(w => w.Length > 0)
-                .ToList();
+        /// <summary>
+        /// The words of a normalised query. A word is a run of letters, digits and combining marks; anything else
+        /// separates words, as it does in the Full-Text word breaker.
+        /// </summary>
+        public static IReadOnlyList<string> Words(string? text)
+        {
+            var words = new List<string>();
+            var current = new StringBuilder();
+
+            foreach (var ch in Normalize(text))
+            {
+                if (char.IsLetterOrDigit(ch) || IsMark(ch))
+                {
+                    current.Append(ch);
+                }
+                else if (current.Length > 0)
+                {
+                    words.Add(current.ToString());
+                    current.Clear();
+                }
+            }
+
+            if (current.Length > 0)
+                words.Add(current.ToString());
+
+            return words;
+        }
+
+        private static bool IsMark(char ch) =>
+            char.GetUnicodeCategory(ch) is System.Globalization.UnicodeCategory.NonSpacingMark
+                or System.Globalization.UnicodeCategory.SpacingCombiningMark;
 
         // null = drop the character
         private static char? Map(char ch)

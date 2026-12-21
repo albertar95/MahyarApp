@@ -31,7 +31,7 @@ namespace Mahyar.Api.Search
             {
                 await _indexer.IndexQuranAsync(cancellationToken);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 _logger.LogError(exception, "The search index could not be updated; rebuild it.");
             }

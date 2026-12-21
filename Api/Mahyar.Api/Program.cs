@@ -186,6 +186,7 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddProblemDetails();
 builder.Services.AddIdentityRateLimiting(builder.Configuration);
+builder.Services.AddSearchRateLimiting(builder.Configuration);
 builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(OpenApi.Configure);

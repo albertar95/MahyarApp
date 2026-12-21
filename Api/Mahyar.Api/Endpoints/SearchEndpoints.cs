@@ -2,6 +2,7 @@ using Mahyar.Application.Common;
 using Mahyar.Application.Search;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Mahyar.Api.Endpoints
 {
@@ -15,7 +16,7 @@ namespace Mahyar.Api.Endpoints
         {
             var reader = app.MapGroup("/api/v1/search").WithTags("Search").AllowAnonymous();
             reader.WithMetadata(new ProducesResponseTypeAttribute(typeof(ProblemDetails), StatusCodes.Status400BadRequest));
-            reader.MapGet("/", SearchAsync).WithName("Search");
+            reader.MapGet("/", SearchAsync).WithName("Search").RequireRateLimiting(Mahyar.Api.RateLimiting.SearchRateLimiting.PolicyName);
 
             var admin = app.MapGroup("/api/v1/content/search").WithTags("Content").RequireAuthorization("ContentAdministrator");
             admin.WithMetadata(new ProducesResponseTypeAttribute(typeof(ProblemDetails), StatusCodes.Status403Forbidden));

@@ -44,5 +44,13 @@ namespace Mahyar.Application.Tests.Search
         [Fact]
         public void Words_keep_only_letters_and_digits() =>
             Assert.Equal(new[] { "الله", "اکبر", "12" }, TextNormalizer.Words("«اللَّه» اكبر! 12"));
+
+        [Fact]
+        public void Words_split_on_punctuation_like_the_word_breaker() =>
+            Assert.Equal(new[] { "don", "t", "well", "known" }, TextNormalizer.Words("don't well-known"));
+
+        [Fact]
+        public void Presentation_forms_become_plain_letters() =>
+            Assert.Equal(TextNormalizer.Normalize("الله"), TextNormalizer.Normalize("\uFDF2"));
     }
 }

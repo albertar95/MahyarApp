@@ -52,7 +52,7 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM sys.fulltext_catalogs WHERE name = N'MahyarSearch')
         EXEC(N'CREATE FULLTEXT CATALOG [MahyarSearch]');
     IF NOT EXISTS (SELECT 1 FROM sys.fulltext_indexes WHERE object_id = OBJECT_ID(N'[quran].[SearchDocuments]'))
-        EXEC(N'CREATE FULLTEXT INDEX ON [quran].[SearchDocuments] ([NormalizedText] LANGUAGE 0) KEY INDEX [PK_SearchDocuments] ON [MahyarSearch] WITH CHANGE_TRACKING AUTO');
+        EXEC(N'CREATE FULLTEXT INDEX ON [quran].[SearchDocuments] ([NormalizedText] LANGUAGE 0) KEY INDEX [PK_SearchDocuments] ON [MahyarSearch] WITH CHANGE_TRACKING AUTO, STOPLIST = OFF');
 END",
                 suppressTransaction: true);
         }

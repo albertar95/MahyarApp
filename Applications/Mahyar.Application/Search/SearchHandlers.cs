@@ -93,7 +93,7 @@ namespace Mahyar.Application.Search
         public const int MaxQueryLength = 100;
         public const int MaxWords = 8;
         public const int MaxLimit = 50;
-        public const int MaxOffset = 10_000;
+        public const int MaxOffset = 1_000;
 
         private readonly ISearchIndex _index;
 
