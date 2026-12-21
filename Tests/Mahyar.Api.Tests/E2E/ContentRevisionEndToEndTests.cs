@@ -113,6 +113,13 @@ namespace Mahyar.Api.Tests.E2E
             Assert.Equal(HttpStatusCode.BadRequest, (await reviewer.PostAsJsonAsync($"{Revisions}/{nextId}/review", new { approve = false }, E2EFixture.Json)).StatusCode);
             Assert.Equal(HttpStatusCode.OK, (await reviewer.PostAsJsonAsync($"{Revisions}/{nextId}/review", new { approve = false, notes = "no" }, E2EFixture.Json)).StatusCode);
             Assert.Equal(HttpStatusCode.Conflict, (await reviewer.PostAsync($"{Revisions}/{nextId}/apply", null)).StatusCode);
+
+            // an approved revision can be rejected by a reviewer, and the content is free for a new revision
+            var third = await author.PostAsJsonAsync(Revisions, Revision(id, (1, 3, "new 1:3")), E2EFixture.Json);
+            var thirdId = (await ReadAsync(third)).GetProperty("revision").GetProperty("id").GetGuid();
+            await reviewer.PostAsJsonAsync($"{Revisions}/{thirdId}/review", new { approve = true }, E2EFixture.Json);
+            Assert.Equal(HttpStatusCode.OK, (await reviewer.PostAsJsonAsync($"{Revisions}/{thirdId}/review", new { approve = false, notes = "mistake" }, E2EFixture.Json)).StatusCode);
+            Assert.Equal(HttpStatusCode.Created, (await author.PostAsJsonAsync(Revisions, Revision(id, (1, 3, "again")), E2EFixture.Json)).StatusCode);
             Assert.Equal("old 1:2", await VerseTextAsync(anonymous, id, 1, 2));
         }
 

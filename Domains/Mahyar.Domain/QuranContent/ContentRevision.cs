@@ -128,7 +128,10 @@ namespace Mahyar.Domain.QuranContent
 
         private void Review(UserId reviewer, string? notes, DateTime reviewedAtUtc, ContentRevisionStatus result)
         {
-            if (Status != ContentRevisionStatus.InReview)
+            // an approved revision can still be rejected (a mistaken approval), but not approved again
+            var canReview = Status == ContentRevisionStatus.InReview
+                || (Status == ContentRevisionStatus.Approved && result == ContentRevisionStatus.Rejected);
+            if (!canReview)
                 throw new InvalidOperationException("Only a revision that is in review can be reviewed.");
 
             if (reviewer == SubmittedBy)

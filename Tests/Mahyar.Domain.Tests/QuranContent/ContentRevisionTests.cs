@@ -78,5 +78,18 @@ namespace Mahyar.Domain.Tests.QuranContent
             Assert.Contains(revision.DomainEvents, e => e is ContentRevisionApplied);
             Assert.Throws<InvalidOperationException>(() => revision.Apply(Now));
         }
+
+        [Fact]
+        public void An_approved_revision_can_still_be_rejected_but_not_approved_twice()
+        {
+            var revision = Submitted();
+            revision.Approve(Reviewer, null, Now);
+
+            Assert.Throws<InvalidOperationException>(() => revision.Approve(UserId.New(), null, Now));
+            revision.Reject(UserId.New(), "mistake", Now);
+
+            Assert.Equal(ContentRevisionStatus.Rejected, revision.Status);
+            Assert.False(revision.IsActive);
+        }
     }
 }

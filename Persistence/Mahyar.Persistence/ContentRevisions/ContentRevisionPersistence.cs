@@ -181,19 +181,20 @@ namespace Mahyar.Persistence.ContentRevisions
         {
             var surahs = verses.Select(v => (short)v.Surah).Distinct().ToList();
             var wanted = verses.ToHashSet();
+            var verseNumbers = verses.Select(v => (short)v.Verse).Distinct().ToList();
             var result = new List<VerseText>();
 
             if (kind == ContentKind.Translation)
             {
                 var id = new TranslationId(targetId);
-                var query = _context.Set<TranslationVerseRow>().Where(r => r.TranslationId == id && surahs.Contains(r.Surah));
+                var query = _context.Set<TranslationVerseRow>().Where(r => r.TranslationId == id && surahs.Contains(r.Surah) && verseNumbers.Contains(r.Verse));
                 var rows = await (tracked ? query : query.AsNoTracking()).ToListAsync(cancellationToken);
                 result.AddRange(rows.Where(r => wanted.Contains((r.Surah, r.Verse))).Select(r => new VerseText(r.Surah, r.Verse, () => r.Text, t => r.Text = t)));
             }
             else
             {
                 var id = new TafsirId(targetId);
-                var query = _context.Set<TafsirVerseRow>().Where(r => r.TafsirId == id && surahs.Contains(r.Surah));
+                var query = _context.Set<TafsirVerseRow>().Where(r => r.TafsirId == id && surahs.Contains(r.Surah) && verseNumbers.Contains(r.Verse));
                 var rows = await (tracked ? query : query.AsNoTracking()).ToListAsync(cancellationToken);
                 result.AddRange(rows.Where(r => wanted.Contains((r.Surah, r.Verse))).Select(r => new VerseText(r.Surah, r.Verse, () => r.Text, t => r.Text = t)));
             }

@@ -26,6 +26,7 @@ namespace Mahyar.Api.Endpoints
 
             admin.MapGet("/", ListAsync).WithName("ListContentRevisions");
             admin.MapPost("/", CreateAsync).WithName("CreateContentRevision")
+                .WithMetadata(new RequestSizeLimitAttribute(32 * 1024 * 1024))
                 .Produces<ContentRevisionDetailDto>(StatusCodes.Status201Created);
             admin.MapGet("/{revisionId:guid}", ViewAsync).WithName("ViewContentRevision");
             admin.MapPost("/{revisionId:guid}/review", ReviewAsync).WithName("ReviewContentRevision");

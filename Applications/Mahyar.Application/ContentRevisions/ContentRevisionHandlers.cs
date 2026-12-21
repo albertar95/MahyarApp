@@ -148,6 +148,9 @@ namespace Mahyar.Application.ContentRevisions
         {
             var revision = await RevisionRules.RequireAsync(_revisions, command.RevisionId, cancellationToken);
 
+            if (!await _texts.IsPublishedAsync(revision.Kind, revision.TargetId, cancellationToken))
+                throw new ConflictException("revision.content_not_published", "The content is not published any more.");
+
             // the status check comes first: a revision that is not approved changes nothing
             revision.Apply(_timeProvider.GetUtcNow().UtcDateTime);
 
