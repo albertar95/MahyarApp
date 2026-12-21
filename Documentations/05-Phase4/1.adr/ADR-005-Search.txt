@@ -1,0 +1,35 @@
+# ADR-005: Search engine and Arabic/Persian text normalisation
+
+Status: Proposed
+Date: 2026-12-21
+
+## Context
+
+Search covers UC-32 (search Quran text), UC-34 (search translation) and UC-53 (search by topic, later). The data is small: 6236 Arabic verses, about 6236 verses per translation, and tafsir entries. The database is SQL Server (ADR-001); the owner confirmed on 2026-12-21 that search uses SQL Server Full-Text (open decision OD6). Hosting (OD9) is still open, so no extra service (Elasticsearch, Lucene server) is wanted.
+
+Arabic and Persian text has traps that a plain engine does not handle: diacritics (tashkeel) and Quranic marks, two forms of yeh (ي Arabic, ی Persian) and of kaf (ك Arabic, ک Persian), alef variants, tatweel, and zero-width characters. A reader types a word without marks and expects to find the verse that has them.
+
+## Decision
+
+1. Engine: SQL Server Full-Text Search, using a full-text index on a normalised text column. The search is behind a port in the application layer (for example IQuranSearch), so the engine can be changed without touching handlers.
+2. Normalisation is done in the application, not in the database. One pure function, TextNormalizer, is used both when text is stored and when a query is typed, so both sides always match:
+   - remove tashkeel and Quranic annotation marks (U+0610-U+061A, U+064B-U+065F, U+0670, U+06D6-U+06ED), and tatweel (U+0640);
+   - unify ي, ى and ی to ی; ك and ک to ک; أ, إ, آ and ٱ to ا; ة is kept (it carries meaning);
+   - map Arabic-Indic and Persian digits to one form;
+   - remove zero-width characters (ZWNJ is replaced by a space in the search column only);
+   - trim and collapse spaces.
+3. Storage: the normalised text is a separate column (for example NormalizedText) next to the original, filled when text is imported or a revision (UC-52) is applied. The original text is never changed by normalisation. Search results show the original text.
+4. The full-text index uses the neutral language (LCID 0) with no stop words, because SQL Server has no Arabic or Persian word breaker that is right for Quran text. Search is by words and prefixes ("word*"); results are ordered by surah and verse, not by a score.
+5. Paging uses the same cursor style as the other lists (ADR-003). A query has a minimum length of 2 characters and a maximum number of results per page.
+6. Deployment: Full-Text is an optional SQL Server feature. The migration that creates the index checks for it. CI uses the SQL Server image that has it; the installation steps for the owner's machine are written when the feature is built (sprint 11).
+
+## Consequences
+
+- No new service to host. Search quality for Arabic stays modest (no stemming); prefix search covers most needs. If it is not enough, the port allows a later change.
+- Normalised columns need a backfill when the normalisation rules change; the rules are versioned in code and a rebuild command is part of sprint 11.
+- Revisions of translations and tafsirs (UC-52) must update the normalised column when they apply.
+- Highlights and offsets are not affected: they use the original text.
+
+## Open
+
+- Whether UC-53 (topics) needs the same index or a tag model: decided in its own sprint.
