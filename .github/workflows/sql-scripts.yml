@@ -1,0 +1,25 @@
+# Temporary: builds idempotent SQL scripts of all migrations on branch sql-scripts-s10. Never merged.
+name: sql-scripts
+on:
+  push:
+    branches: [ "sql-scripts-s10" ]
+    paths: [ ".github/workflows/sql-scripts.yml" ]
+permissions:
+  contents: write
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: |
+          dotnet tool install --global dotnet-ef --version 8.0.11
+          export Jwt__SigningKey="$(openssl rand -base64 48)"
+          mkdir -p sql
+          dotnet ef migrations script --idempotent -p Persistence/Mahyar.Persistence -s Api/Mahyar.Api -c MahyarDbContext -o sql/1-main.sql
+          dotnet ef migrations script --idempotent -p Infrastructure/Mahyar.Infrastructure -s Api/Mahyar.Api -c MahyarIdentityDbContext -o sql/2-identity.sql
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sql && git commit -m "SQL scripts" && git push
