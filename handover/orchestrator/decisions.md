@@ -178,4 +178,5 @@ See checkpoint message Q1–Q5.
 - F92 (default): footnotes of translations are not changed by a revision.
 - ADR-005 written (search engine and normalisation); implementation is sprint 11.
 - D70: independent review of sprint 10 (10 findings). Fixed: an approved revision can still be rejected (no dead end); apply checks the content is still published; fewer rows loaded when applying; 32 MB request limit on revisions. Left (low): applier is not stored (only the review needs two people); verse rows have no row version (only revisions change them); revision list has no paging (max 200); an uncovered verse of a partial tafsir answers 400/404 with the generic code; 100000-char text limit to check against real tafsir data.
+- D71: Owner confirmed F89-F92 and the merge of PR #13 (2026-12-21). Tafsir content: the owner wants a Shia tafsir (target users are mostly Shia); no openly licensed one was found (Nemooneh, Al-Mizan, Noor are copyrighted; the app-furqan data repo licence covers only its own compilation). The mechanism ships without content; the owner will ask the rights holders for written permission and import later (F90).
 

@@ -4,7 +4,7 @@ Repo: https://github.com/albertar95/MahyarApp. Branches orchestrator/sprint-6 ->
 
 ## In one minute
 Last time (2026-12-21, no orchestrator): sprint 10 on branch sprint-10: tafsir (UC-50, UC-37) with two-person review, UC-52 revisions of translations and tafsirs, ADR-005 (search). CI green; migrations AddTafsirs and AddContentRevisions; contract file updated (additive).
-Now:       sprint 10 is done on branch sprint-10; PR waits for the owner's OK to merge; F89-F92 wait for confirmation. No tafsir source is chosen yet (content later).
+Now:       sprint 10 is done: merged into master (PR #13), F89-F92 confirmed 2026-12-21. Tafsir ships without content; the owner will get written permission for a Shia tafsir (Nemooneh, Al-Mizan or Noor) and import it later.
 Next:      sprint 11: search UC-32/34/53 with SQL Server Full-Text (ADR-005).
 
 ## Goal
@@ -18,7 +18,7 @@ Security review: handover/orchestrator/reviews/T39-security-review.md (S2-S5 Ver
 decisions.md D13-D57, F13-F65. Key: one branch + PR per sprint; owner makes EF migrations locally (D32); reading times read back as UTC (F42); E2E tests skip without ConnectionStrings__Mahyar; all test projects are in MahyarApp.sln; architecture tests enforce ADR-004 reference table; JWT key only from user-secrets; EF ctors marked "// EF Core materialisation only." approved (OD1).
 
 ## Waiting on the user
-0. Sprint 10: confirm F89-F92 and the merge of the sprint-10 PR. (Sprint 9 F81-F88 confirmed 2026-12-20.)
+0. Sprint 10: confirmed 2026-12-21. Owner: ask the rights holder for permission to use a Shia tafsir. (Sprint 9 F81-F88 confirmed 2026-12-20.)
 0b. appsettings.json on master holds the owner's local connection string (a dummy sa password, commit b2d8bb4); the owner said to leave it.
 0c. No NuGet or PowerShell on the owner's PC: migrations reach their database as idempotent SQL scripts built by CI on a temporary branch (dotnet ef migrations script --idempotent, both contexts). Needed again after every new migration.
 0d. QuranEnc terms were read from the translation page, not from a separate terms page; the owner should re-read them before the public release (Content/QuranSources/SOURCES.md). The app must show source, publisher and version of each translation (the API returns them).
