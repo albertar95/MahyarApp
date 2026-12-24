@@ -186,4 +186,4 @@ See checkpoint message Q1–Q5.
 - F95 (default): Full-Text index is made by the migration only when SQL Server has Full-Text installed; otherwise the search uses LIKE with the same prefix meaning. Full-Text fills its index a few seconds after a change. No stop words.
 - F96 (default): UC-34 Search by Topic is not built: the project has no topic data. It needs a topic source (like tafsir) and a licence; moved after the owner decides.
 - D72: independent review of sprint 11, 8 findings. Fixed: failed index write no longer leaves rows in the change tracker; Full-Text detection needs no special permission; LIKE and Full-Text have the same meaning; stoplist off and noise-word errors give an empty result; words split on punctuation, NFKC; rate limit; offset max 1000; cancellation is not swallowed. Left: index writes share the request's database connection (own context later); a delete+insert replace locks the table while a large source is replaced; no automatic repair when an update fails.
-
+- D73: Owner confirmed F93-F96 and the merge of PR #14 (2026-12-24).
