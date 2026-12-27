@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Mahyar.Domain.Common;
 using Mahyar.Domain.SharedKernel;
@@ -75,13 +76,22 @@ namespace Mahyar.Domain.Recitations
             urlTemplate = Required(urlTemplate, MaxUrlLength, nameof(urlTemplate));
             sourceUrl = Required(sourceUrl, MaxUrlLength, nameof(sourceUrl));
 
-            if (!IsHttps(sourceUrl))
-                throw new ArgumentException("The source address must be an https address.", nameof(sourceUrl));
+            CheckAddress(sourceUrl, nameof(sourceUrl));
 
-            // filled in with a sample verse the template must be a plain https address: no placeholder may be left
-            var sample = Fill(urlTemplate, 1, 1);
-            if (sample.Contains('{') || sample.Contains('}') || !IsHttps(sample))
-                throw new ArgumentException("The address template must be an https address with only {surah} and {verse} (or {surah3} and {verse3}) in it.", nameof(urlTemplate));
+            // the placeholders may be in the path or the query only, never in the host or the port
+            var authorityEnd = urlTemplate.IndexOf('/', urlTemplate.IndexOf("//", StringComparison.Ordinal) + 2);
+            if (authorityEnd < 0 || urlTemplate[..authorityEnd].Contains('{') || urlTemplate[..authorityEnd].Contains('}'))
+                throw new ArgumentException("The address template can hold {surah} and {verse} only after the host.", nameof(urlTemplate));
+
+            // filled in with the first and the last verse, the template must be a plain https address
+            foreach (var (surah, verse) in new[] { (1, 1), (114, 286) })
+            {
+                var sample = Fill(urlTemplate, surah, verse);
+                if (sample.Contains('{') || sample.Contains('}'))
+                    throw new ArgumentException("The address template can only have {surah}, {verse}, {surah3} and {verse3} in it.", nameof(urlTemplate));
+
+                CheckAddress(sample, nameof(urlTemplate));
+            }
 
             if (!Regex.IsMatch(urlTemplate, @"\{surah3?\}") || !Regex.IsMatch(urlTemplate, @"\{verse3?\}"))
                 throw new ArgumentException("The address template needs {surah} and {verse} (or {surah3} and {verse3}).", nameof(urlTemplate));
@@ -102,8 +112,23 @@ namespace Mahyar.Domain.Recitations
                 .Replace("{surah}", surah.ToString(), StringComparison.Ordinal)
                 .Replace("{verse}", verse.ToString(), StringComparison.Ordinal);
 
-        private static bool IsHttps(string value) =>
-            Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps;
+        // https, a named host (not localhost or an IP address), no user name, no other port, no spaces or backslashes
+        private static void CheckAddress(string value, string name)
+        {
+            var bad = value.Any(c => char.IsControl(c) || char.IsWhiteSpace(c) || c == '\\')
+                || !Uri.TryCreate(value, UriKind.Absolute, out var uri)
+                || uri.Scheme != Uri.UriSchemeHttps
+                || !string.IsNullOrEmpty(uri.UserInfo)
+                || !uri.IsDefaultPort
+                || uri.HostNameType != UriHostNameType.Dns
+                || !uri.Host.Contains('.')
+                || uri.IsLoopback
+                || uri.Host.EndsWith(".local", StringComparison.OrdinalIgnoreCase)
+                || uri.Host.EndsWith(".internal", StringComparison.OrdinalIgnoreCase);
+
+            if (bad)
+                throw new ArgumentException("The address must be a plain https address with a public host name.", name);
+        }
 
         private static string Required(string? value, int max, string name)
         {

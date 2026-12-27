@@ -42,11 +42,18 @@ namespace Mahyar.Application.Reminders
             return id;
         }
 
+        // IANA names only (Asia/Tehran, UTC, Etc/GMT+5): the same on every host
+        private static readonly System.Text.RegularExpressions.Regex IanaName =
+            new(@"^[A-Za-z][A-Za-z0-9_+\-]*(/[A-Za-z0-9_+\-]+){0,2}$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
         public static TimeZoneId Zone(string? value)
         {
+            if (value is null || value.Length > 100 || !IanaName.IsMatch(value))
+                throw new ValidationException("reminder.invalid_time_zone", "The time zone is not valid.");
+
             try
             {
-                return TimeZoneId.Create(value ?? string.Empty);
+                return TimeZoneId.Create(value);
             }
             catch (ArgumentException)
             {
@@ -273,31 +280,69 @@ namespace Mahyar.Application.Reminders
             _timeProvider = timeProvider;
         }
 
-        /// <summary>Delivers what is due now; returns the number delivered. Repeat while a full batch was found.</summary>
+        /// <summary>
+        /// Delivers what is due now; returns the number delivered. A conflict (another instance, or the user changed
+        /// the reminder) starts the batch again from a fresh read; a reminder that cannot be delivered is disabled, so
+        /// that it cannot block the others. Repeat while a full batch was found.
+        /// </summary>
         public async Task<int> DeliverDueAsync(CancellationToken cancellationToken)
         {
-            var now = _timeProvider.GetUtcNow().UtcDateTime;
-            var due = await _reminders.ListDueAsync(now, BatchSize, cancellationToken);
             var delivered = 0;
 
-            foreach (var reminder in due)
+            for (var round = 0; round < 5; round++)
             {
-                try
+                var now = _timeProvider.GetUtcNow().UtcDateTime;
+                var due = await _reminders.ListDueAsync(now, BatchSize, cancellationToken);
+                var restart = false;
+
+                foreach (var reminder in due)
                 {
-                    _notifications.Add(Notification.ForReminder(NotificationId.New(), reminder, now));
-                    reminder.MarkDelivered(now);
-                    await _unitOfWork.SaveChangesAsync(cancellationToken);
-                    delivered++;
+                    var id = reminder.Id;
+                    try
+                    {
+                        _notifications.Add(Notification.ForReminder(NotificationId.New(), reminder, now));
+                        reminder.MarkDelivered(now);
+                        await _unitOfWork.SaveChangesAsync(cancellationToken);
+                        delivered++;
+                    }
+                    catch (ConflictException)
+                    {
+                        // forgetting the changes also forgets the rest of the batch: read it again
+                        _unitOfWork.DiscardChanges();
+                        restart = true;
+                        break;
+                    }
+                    catch (Exception exception) when (exception is not OperationCanceledException)
+                    {
+                        _unitOfWork.DiscardChanges();
+                        await QuarantineAsync(id, cancellationToken);
+                        restart = true;
+                        break;
+                    }
                 }
-                catch (ConflictException)
-                {
-                    // another instance delivered it, or the user changed it just now: forget and go on
-                    _unitOfWork.DiscardChanges();
+
+                if (!restart)
                     break;
-                }
             }
 
             return delivered;
+        }
+
+        private async Task QuarantineAsync(ReminderId id, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var reminder = await _reminders.GetByIdAsync(id, cancellationToken);
+                if (reminder is null)
+                    return;
+
+                reminder.Disable();
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                _unitOfWork.DiscardChanges();
+            }
         }
 
         /// <summary>Removes old notifications, so the table does not grow without end.</summary>

@@ -53,21 +53,36 @@ public sealed class ReminderDeliveryHostedService : BackgroundService
 
     private async Task RunOnceAsync(CancellationToken cancellationToken)
     {
-        int delivered;
-        do
+        try
         {
-            // a new scope per batch: after a conflict the context starts clean
-            await using var scope = _scopeFactory.CreateAsyncScope();
-            var service = scope.ServiceProvider.GetRequiredService<ReminderDeliveryService>();
-            delivered = await service.DeliverDueAsync(cancellationToken);
+            int delivered;
+            do
+            {
+                // a new scope per batch: after a conflict the context starts clean
+                await using var scope = _scopeFactory.CreateAsyncScope();
+                var service = scope.ServiceProvider.GetRequiredService<ReminderDeliveryService>();
+                delivered = await service.DeliverDueAsync(cancellationToken);
+            }
+            while (delivered >= ReminderDeliveryService.BatchSize && !cancellationToken.IsCancellationRequested);
         }
-        while (delivered >= ReminderDeliveryService.BatchSize && !cancellationToken.IsCancellationRequested);
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Reminder delivery failed.");
+        }
 
+        // the cleanup does not depend on the delivery
         if (DateTime.UtcNow - _lastCleanupUtc > TimeSpan.FromHours(1))
         {
-            await using var scope = _scopeFactory.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<ReminderDeliveryService>().RemoveOldNotificationsAsync(cancellationToken);
-            _lastCleanupUtc = DateTime.UtcNow;
+            try
+            {
+                await using var scope = _scopeFactory.CreateAsyncScope();
+                await scope.ServiceProvider.GetRequiredService<ReminderDeliveryService>().RemoveOldNotificationsAsync(cancellationToken);
+                _lastCleanupUtc = DateTime.UtcNow;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Removing old notifications failed.");
+            }
         }
     }
 }

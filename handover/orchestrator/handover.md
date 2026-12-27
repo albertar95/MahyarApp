@@ -3,9 +3,9 @@ Prompt version: Orchestrator v6.8 - Last updated: 2026-11-16 15:20 Tehran - Mode
 Repo: https://github.com/albertar95/MahyarApp. Branches orchestrator/sprint-6 -> sprint-7 -> sprint-7b (holds 7b and 7c) are merged into master (PR #7, PR #8). CI builds every csproj and runs every Tests/*.csproj on .NET 8, now with a SQL Server service for the API E2E tests. No .NET SDK in the cloud session: CI is the validation; read results and job logs through the GitHub API (job logs are readable without a token).
 
 ## In one minute
-Last time (2026-12-21, no orchestrator): sprint 11 on branch sprint-11: keyword search UC-32 over Quran, translations and tafsirs, search index UC-53 (normaliser per ADR-005, SQL Server Full-Text when installed, LIKE otherwise), rebuild endpoint. CI green; migration AddSearchIndex (hand-edited with guarded Full-Text SQL); contract updated (additive).
-Now:       sprint 11 is done: merged into master (PR #14), F93-F96 confirmed 2026-12-24. UC-34 (topics) not built: no topic data.
-Next:      sprint 12: reminders UC-42/43, audio UC-09 (OD8 source and licence), copy/share UC-10/11.
+Last time (2026-12-27, no orchestrator): sprint 12 on branch sprint-12: reading reminders UC-42 with in-app delivery UC-43 (background service), recitation catalogue UC-09 (no audio stored, no source registered yet), copy and share UC-10/11. Migrations AddReminders and AddRecitations; contract updated (additive).
+Now:       sprint 12 is done on branch sprint-12; PR waits for the owner's OK to merge; F97-F100 and D74 wait for confirmation.
+Next:      sprint 13: release readiness (security review, backup, logging, OD9 hosting decision, remaining MVP gaps).
 
 ## Goal
 Build the MahyarApp MVP backend (Quran companion, .NET 8, DDD): the 36 use cases in Documentations/04-Phase3/2.mvp/MvpScope.txt. Sprint list for the owner: handover/sprints.md.
@@ -18,7 +18,7 @@ Security review: handover/orchestrator/reviews/T39-security-review.md (S2-S5 Ver
 decisions.md D13-D57, F13-F65. Key: one branch + PR per sprint; owner makes EF migrations locally (D32); reading times read back as UTC (F42); E2E tests skip without ConnectionStrings__Mahyar; all test projects are in MahyarApp.sln; architecture tests enforce ADR-004 reference table; JWT key only from user-secrets; EF ctors marked "// EF Core materialisation only." approved (OD1).
 
 ## Waiting on the user
-0. Sprint 11 confirmed 2026-12-24. Owner: ask the rights holder for permission to use a Shia tafsir (sprint 10, D71). After the merge run the new SQL script and POST /api/v1/content/search/rebuild once. (Sprint 9 F81-F88 confirmed 2026-12-20.)
+0. Sprint 12: confirm F97-F100 and the merge of the sprint-12 PR. Owner: to play audio, get permission from a reciter or source and register it (POST /api/v1/content/recitations). Earlier (sprint 11 confirmed 2026-12-24): ask the rights holder for permission to use a Shia tafsir (sprint 10, D71). After the merge run the new SQL script and POST /api/v1/content/search/rebuild once. (Sprint 9 F81-F88 confirmed 2026-12-20.)
 0b. appsettings.json on master holds the owner's local connection string (a dummy sa password, commit b2d8bb4); the owner said to leave it.
 0c. No NuGet or PowerShell on the owner's PC: migrations reach their database as idempotent SQL scripts built by CI on a temporary branch (dotnet ef migrations script --idempotent, both contexts). Needed again after every new migration.
 0d. QuranEnc terms were read from the translation page, not from a separate terms page; the owner should re-read them before the public release (Content/QuranSources/SOURCES.md). The app must show source, publisher and version of each translation (the API returns them).

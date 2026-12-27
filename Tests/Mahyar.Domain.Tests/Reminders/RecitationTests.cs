@@ -37,6 +37,14 @@ namespace Mahyar.Domain.Tests.Reminders
         [InlineData("https://audio.example/{surah}/{verse}/{other}.mp3")]
         [InlineData("audio/{surah}/{verse}.mp3")]
         [InlineData("")]
+        [InlineData("https://127.{surah}.{verse}.1/a.mp3")]
+        [InlineData("https://example.com:{verse}/{surah}.mp3")]
+        [InlineData("https://trusted.org@evil.example/{surah}/{verse}")]
+        [InlineData("https://localhost/{surah}/{verse}")]
+        [InlineData("https://10.0.0.1/{surah}/{verse}")]
+        [InlineData("https://example.com:8443/{surah}/{verse}")]
+        [InlineData("https://intranet/{surah}/{verse}")]
+        [InlineData("https://good.example\\@evil.example/{surah}/{verse}")]
         public void A_bad_template_is_refused(string template) =>
             Assert.Throws<ArgumentException>(() => Register(template));
 

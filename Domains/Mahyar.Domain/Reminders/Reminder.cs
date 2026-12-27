@@ -90,9 +90,12 @@ namespace Mahyar.Domain.Reminders
         public void Update(
             TimeOnly timeOfDay, TimeZoneId timeZone, ReminderDays days, ReadingPlanId? readingPlanId, string? message, DateTime nowUtc)
         {
+            var scheduleChanged = new TimeOnly(timeOfDay.Hour, timeOfDay.Minute) != TimeOfDay || !timeZone.Equals(TimeZone) || days != Days;
+
             Set(timeOfDay, timeZone, days, readingPlanId, message);
 
-            if (IsEnabled)
+            // a change of text or plan keeps the time that is already waiting
+            if (IsEnabled && (scheduleChanged || NextDueUtc is null))
                 NextDueUtc = ComputeNextDue(nowUtc);
         }
 
@@ -105,6 +108,10 @@ namespace Mahyar.Domain.Reminders
 
         public void Enable(DateTime nowUtc)
         {
+            // enabling an enabled reminder changes nothing (a due reminder must not be skipped)
+            if (IsEnabled && NextDueUtc is not null)
+                return;
+
             IsEnabled = true;
             NextDueUtc = ComputeNextDue(nowUtc);
         }
@@ -129,7 +136,7 @@ namespace Mahyar.Domain.Reminders
         /// <summary>The first chosen day/time strictly after the given instant.</summary>
         public DateTime ComputeNextDue(DateTime afterUtc)
         {
-            var zone = TimeZoneInfo.FindSystemTimeZoneById(TimeZone.Value);
+            var zone = ResolveZone(TimeZone.Value);
             var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(afterUtc, DateTimeKind.Utc), zone);
 
             for (var offset = 0; offset <= 8; offset++)
@@ -140,9 +147,9 @@ namespace Mahyar.Domain.Reminders
 
                 var candidate = date.ToDateTime(TimeOfDay, DateTimeKind.Unspecified);
 
-                // a time that does not exist (clock moves forward) fires one hour later
-                if (zone.IsInvalidTime(candidate))
-                    candidate = candidate.AddHours(1);
+                // a time that does not exist (the clock moves forward) fires when the gap ends
+                for (var step = 0; step < 48 && zone.IsInvalidTime(candidate); step++)
+                    candidate = candidate.AddMinutes(30);
 
                 var utc = TimeZoneInfo.ConvertTimeToUtc(candidate, zone);
                 if (utc > afterUtc)
@@ -151,6 +158,19 @@ namespace Mahyar.Domain.Reminders
 
             // unreachable while at least one day is chosen
             throw new InvalidOperationException("No next time was found.");
+        }
+
+        // a zone that the server cannot resolve (changed tz data) must not break delivery for everybody: UTC is used
+        private static TimeZoneInfo ResolveZone(string id)
+        {
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById(id);
+            }
+            catch (Exception exception) when (exception is TimeZoneNotFoundException or InvalidTimeZoneException)
+            {
+                return TimeZoneInfo.Utc;
+            }
         }
 
         private void Set(TimeOnly timeOfDay, TimeZoneId timeZone, ReminderDays days, ReadingPlanId? readingPlanId, string? message)

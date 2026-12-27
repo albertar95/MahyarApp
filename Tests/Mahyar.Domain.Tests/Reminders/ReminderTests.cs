@@ -97,12 +97,12 @@ namespace Mahyar.Domain.Tests.Reminders
         [Fact]
         public void A_time_that_does_not_exist_fires_an_hour_later()
         {
-            // Europe/London clocks go forward on 2026-03-29 at 01:00 UTC: 01:30 local does not exist, so 02:30 BST = 01:30 UTC
+            // Europe/London clocks go forward on 2026-03-29 at 01:00 UTC: 01:30 local does not exist, so it fires when the gap ends: 02:00 BST = 01:00 UTC
             var london = TimeZoneId.Create("Europe/London");
             var reminder = Reminder.Create(
                 ReminderId.New(), User, new TimeOnly(1, 30), london, ReminderDays.All, null, null, Utc(2026, 3, 29, 0, 0));
 
-            Assert.Equal(Utc(2026, 3, 29, 1, 30), reminder.NextDueUtc);
+            Assert.Equal(Utc(2026, 3, 29, 1, 0), reminder.NextDueUtc);
         }
 
         [Fact]
@@ -120,6 +120,30 @@ namespace Mahyar.Domain.Tests.Reminders
             notification.MarkRead(Utc(2026, 12, 25, 5, 0));
             notification.MarkRead(Utc(2026, 12, 25, 6, 0));
             Assert.Equal(Utc(2026, 12, 25, 5, 0), notification.ReadAtUtc);
+        }
+
+        [Fact]
+        public void Enabling_an_enabled_reminder_does_not_skip_a_due_time()
+        {
+            var reminder = Daily(Utc(2026, 12, 24, 3, 0));
+            var due = reminder.NextDueUtc;
+
+            reminder.Enable(Utc(2026, 12, 24, 5, 0)); // later than the due time
+
+            Assert.Equal(due, reminder.NextDueUtc);
+        }
+
+        [Fact]
+        public void Changing_only_the_message_keeps_the_waiting_time()
+        {
+            var reminder = Daily(Utc(2026, 12, 24, 3, 0));
+            var due = reminder.NextDueUtc;
+
+            reminder.Update(new TimeOnly(7, 30), Tehran, ReminderDays.All, null, "new text", Utc(2026, 12, 24, 5, 0));
+            Assert.Equal(due, reminder.NextDueUtc);
+
+            reminder.Update(new TimeOnly(8, 0), Tehran, ReminderDays.All, null, "new text", Utc(2026, 12, 24, 5, 0));
+            Assert.Equal(Utc(2026, 12, 25, 4, 30), reminder.NextDueUtc);
         }
     }
 }
