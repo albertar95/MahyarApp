@@ -78,6 +78,8 @@ namespace Mahyar.Persistence
 
             if (Violates(Identity.DataExportConfiguration.OnePendingIndex))
                 return new ConflictException("identity.export_in_progress", "An export is already being prepared.");
+            if (Violates(Recitations.RecitationModel.SourceIndex))
+                return new ConflictException("recitation.already_registered", "This reciter from this source is already registered.");
             if (Violates(ContentRevisions.ContentRevisionModel.OneActiveIndex))
                 return new ConflictException("revision.already_active", "Another revision of this content is not finished yet.");
             if (Violates(Tafsirs.TafsirModel.SourceVersionIndex))

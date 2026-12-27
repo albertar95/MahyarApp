@@ -2,6 +2,7 @@ using Mahyar.Application.Common;
 using Mahyar.Application.Identity;
 using Mahyar.Application.Identity.PersonalData;
 using Mahyar.Application.PersonalStudy;
+using Mahyar.Application.Recitations;
 using Mahyar.Application.Reminders;
 using Mahyar.Application.ContentRevisions;
 using Mahyar.Application.Search;
@@ -12,6 +13,7 @@ using Mahyar.Persistence.Search;
 using Mahyar.Persistence.Tafsirs;
 using Mahyar.Persistence.Translations;
 using Mahyar.Persistence.PersonalStudy;
+using Mahyar.Persistence.Recitations;
 using Mahyar.Persistence.Reminders;
 using Mahyar.Application.QuranContent;
 using Mahyar.Application.Reading;
@@ -58,6 +60,10 @@ namespace Mahyar.Persistence
             services.AddScoped<IContentRevisionRepository, ContentRevisionRepository>();
             services.AddScoped<IContentTexts, ContentTexts>();
             services.AddScoped<IContentRevisionQueries, ContentRevisionQueries>();
+
+            // UC-09
+            services.AddScoped<IRecitationRepository, RecitationRepository>();
+            services.AddScoped<IRecitationQueries, RecitationQueries>();
 
             // UC-42, UC-43
             services.AddScoped<IReminderRepository, ReminderRepository>();
