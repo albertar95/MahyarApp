@@ -32,6 +32,18 @@ namespace Mahyar.Api.Tests.E2E
         public HttpClient CreateClient() =>
             (_factory ?? throw new InvalidOperationException("The end-to-end fixture is not running.")).CreateClient();
 
+        /// <summary>A service scope of the running API host (the caller disposes it).</summary>
+        public IServiceScope CreateScope() =>
+            (_factory ?? throw new InvalidOperationException("The end-to-end fixture is not running.")).Services.CreateScope();
+
+        /// <summary>Runs one SQL statement on the test database, for example to move a time into the past.</summary>
+        public async Task ExecuteSqlAsync(string sql)
+        {
+            using var scope = CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<MahyarDbContext>();
+            await context.Database.ExecuteSqlRawAsync(sql);
+        }
+
         /// <summary>
         /// Starts a second API host on the fixture's database with extra settings (the caller disposes it).
         /// Used by tests that need their own configuration, such as a low rate limit.
