@@ -30,6 +30,7 @@ namespace Mahyar.Api.ErrorHandling
             {
                 AuthenticationFailedException authentication => (StatusCodes.Status401Unauthorized, authentication.Code),
                 ValidationException validation => (StatusCodes.Status400BadRequest, validation.Code),
+                BadHttpRequestException { StatusCode: StatusCodes.Status413PayloadTooLarge } => (StatusCodes.Status413PayloadTooLarge, "validation.request_too_large"),
                 BadHttpRequestException => (StatusCodes.Status400BadRequest, "validation.invalid_request"),
                 ArgumentException => (StatusCodes.Status400BadRequest, "validation.invalid_argument"),
                 ConflictException conflict => (StatusCodes.Status409Conflict, conflict.Code),
@@ -106,6 +107,7 @@ namespace Mahyar.Api.ErrorHandling
                     StatusCodes.Status403Forbidden => "دسترسی مجاز نیست",
                     StatusCodes.Status404NotFound => "پیدا نشد",
                     StatusCodes.Status409Conflict => "تداخل",
+                    StatusCodes.Status413PayloadTooLarge => "حجم درخواست بیش از حد مجاز است",
                     StatusCodes.Status429TooManyRequests => "تعداد درخواست‌ها بیش از حد مجاز است",
                     StatusCodes.Status503ServiceUnavailable => "سرویس در دسترس نیست",
                     _ => "خطای داخلی سرور",
@@ -117,6 +119,7 @@ namespace Mahyar.Api.ErrorHandling
                     StatusCodes.Status403Forbidden => "Forbidden",
                     StatusCodes.Status404NotFound => "Not Found",
                     StatusCodes.Status409Conflict => "Conflict",
+                    StatusCodes.Status413PayloadTooLarge => "Payload Too Large",
                     StatusCodes.Status429TooManyRequests => "Too Many Requests",
                     StatusCodes.Status503ServiceUnavailable => "Service Unavailable",
                     _ => "Internal Server Error",

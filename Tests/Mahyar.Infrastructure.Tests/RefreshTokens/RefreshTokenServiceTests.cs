@@ -227,6 +227,10 @@ namespace Mahyar.Infrastructure.Tests.RefreshTokens
             var rotation = await RotateAsync(issued.Token);
 
             AssertFailure(rotation, RefreshTokenFailure.AccountUnavailable);
+
+            // a lockout is temporary (anyone can cause one by sending wrong passwords): the session survives it
+            Assert.True((await _users.SetLockoutEndDateAsync(account, null)).Succeeded);
+            Assert.True((await RotateAsync(issued.Token)).Succeeded);
         }
 
         [Fact]

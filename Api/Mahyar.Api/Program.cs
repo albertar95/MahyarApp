@@ -220,6 +220,8 @@ builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options =>
 var app = builder.Build();
 
 app.UseMahyarForwardedHeaders();
+if (!app.Environment.IsDevelopment() && (app.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? Array.Empty<string>()).Length == 0)
+    app.Logger.LogWarning("ForwardedHeaders:KnownProxies is empty. Behind a reverse proxy every client then shares one rate-limit bucket; list the proxy addresses.");
 
 if (app.Environment.IsDevelopment())
 {

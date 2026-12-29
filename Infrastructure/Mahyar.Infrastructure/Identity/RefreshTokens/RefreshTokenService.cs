@@ -92,9 +92,15 @@ namespace Mahyar.Infrastructure.Identity.RefreshTokens
             }
 
             var account = await _userManager.FindByIdAsync(record.AccountId.ToString());
-            if (account is null || !account.IsEnabled || await _userManager.IsLockedOutAsync(account))
+            if (account is null || !account.IsEnabled)
             {
                 await RevokeFamilyAsync(record.FamilyId, now, cancellationToken);
+                return RefreshTokenRotation.Failed(RefreshTokenFailure.AccountUnavailable);
+            }
+
+            // a lockout is temporary and can be caused by anyone sending wrong passwords: refuse, but keep the sessions
+            if (await _userManager.IsLockedOutAsync(account))
+            {
                 return RefreshTokenRotation.Failed(RefreshTokenFailure.AccountUnavailable);
             }
 
