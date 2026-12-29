@@ -14,14 +14,17 @@ public sealed class ReminderDeliveryHostedService : BackgroundService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IConfiguration _configuration;
     private readonly ILogger<ReminderDeliveryHostedService> _logger;
+    private readonly Mahyar.Api.Operations.MahyarMetrics _metrics;
     private DateTime _lastCleanupUtc = DateTime.MinValue;
 
     public ReminderDeliveryHostedService(
-        IServiceScopeFactory scopeFactory, IConfiguration configuration, ILogger<ReminderDeliveryHostedService> logger)
+        IServiceScopeFactory scopeFactory, IConfiguration configuration, ILogger<ReminderDeliveryHostedService> logger,
+        Mahyar.Api.Operations.MahyarMetrics metrics)
     {
         _scopeFactory = scopeFactory;
         _configuration = configuration;
         _logger = logger;
+        _metrics = metrics;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -62,6 +65,7 @@ public sealed class ReminderDeliveryHostedService : BackgroundService
                 await using var scope = _scopeFactory.CreateAsyncScope();
                 var service = scope.ServiceProvider.GetRequiredService<ReminderDeliveryService>();
                 delivered = await service.DeliverDueAsync(cancellationToken);
+                _metrics.RemindersDelivered(delivered);
             }
             while (delivered >= ReminderDeliveryService.BatchSize && !cancellationToken.IsCancellationRequested);
         }

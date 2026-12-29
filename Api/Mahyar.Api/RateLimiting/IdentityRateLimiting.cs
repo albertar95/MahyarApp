@@ -66,6 +66,7 @@ namespace Mahyar.Api.RateLimiting
                 {
                     var httpContext = context.HttpContext;
                     httpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                    httpContext.Response.Headers.ContentLanguage = Mahyar.Api.ErrorHandling.ProblemDetailsExceptionHandler.Language(httpContext);
 
                     if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
                     {
@@ -77,7 +78,9 @@ namespace Mahyar.Api.RateLimiting
                     var problem = new ProblemDetails
                     {
                         Status = StatusCodes.Status429TooManyRequests,
-                        Title = "Too Many Requests",
+                        Title = Mahyar.Api.ErrorHandling.ProblemDetailsExceptionHandler.TitleFor(
+                            StatusCodes.Status429TooManyRequests,
+                            Mahyar.Api.ErrorHandling.ProblemDetailsExceptionHandler.Language(httpContext)),
                         Instance = httpContext.Request.Path.Value,
                     };
                     problem.Extensions["code"] = TooManyRequestsCode;
