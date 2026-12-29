@@ -1,0 +1,28 @@
+name: publish-package
+
+# Builds the API for a Windows/IIS host and keeps the result as a downloadable zip (Actions -> run -> Artifacts).
+# Run it by hand ("Run workflow") or by pushing a tag such as v1.0.0.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publish (framework-dependent, Windows x64)
+        run: dotnet publish Api/Mahyar.Api/Mahyar.Api.csproj -c Release -r win-x64 --self-contained false -o publish
+      - name: Remove development settings from the package
+        run: rm -f publish/appsettings.Development.json
+      - name: Zip
+        run: cd publish && zip -r ../mahyar-api-${{ github.sha }}.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mahyar-api-iis
+          path: mahyar-api-${{ github.sha }}.zip
+          retention-days: 30
