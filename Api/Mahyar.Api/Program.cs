@@ -18,6 +18,7 @@ using Mahyar.Application.QuranContent.Uc07OpenVerse;
 using Mahyar.Application.QuranContent.Uc48ImportQuranContent;
 using Mahyar.Application.ContentRevisions;
 using Mahyar.Api.Search;
+using Mahyar.Api.Operations;
 using Mahyar.Application.Recitations;
 using Mahyar.Application.Reminders;
 using Mahyar.Application.VerseSharing;
@@ -205,6 +206,7 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("ContentAdministrator", policy => policy.RequireRole("ContentAdministrator"));
 });
 
+builder.AddMahyarOperations();
 builder.Services.AddProblemDetails();
 builder.Services.AddIdentityRateLimiting(builder.Configuration);
 builder.Services.AddSearchRateLimiting(builder.Configuration);
@@ -217,12 +219,17 @@ builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options =>
 
 var app = builder.Build();
 
+app.UseMahyarForwardedHeaders();
+if (!app.Environment.IsDevelopment() && (app.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? Array.Empty<string>()).Length == 0)
+    app.Logger.LogWarning("ForwardedHeaders:KnownProxies is empty. Behind a reverse proxy every client then shares one rate-limit bucket; list the proxy addresses.");
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
+app.UseMahyarOperations();
 app.UseExceptionHandler();
 
 // Transport security outside Development (security review S5, F52). CORS is not changed here (S11 waits for OD10).
@@ -249,6 +256,7 @@ app.MapReadingEndpoints();
 app.MapUserEndpoints();
 app.MapPersonalDataEndpoints();
 app.MapPersonalStudyEndpoints();
+app.MapMahyarHealth();
 
 app.Run();
 
